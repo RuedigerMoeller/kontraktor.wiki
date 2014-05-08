@@ -9,11 +9,11 @@ An exception to this are designs (e.g. gaming servers) where one uses actors to 
 
 Kontrakor has an explicit model to assign actors to threads, there is no magic thread pool or implicit dispatch logic. The programmer may choose to assign a dedicated Thread to an actor or assign multiple actors to a single thread.
 
-Classes+Object should still model data, business entities and processing logic, Actors model the threading architecture and dataflow of your application by coupling data structures to an executing thread thereby enabling
+Classes+Objects still make up data structures, business entities and processing logic, Actors model the threading architecture and dataflow of your application by coupling data structures to an executing thread thereby enabling
 
 * mostly or completely single threaded logic 
 * no or rare need to synchonize on shared structures
-* maintainable applications, as its typically clear which thread executes a given peace of code and which thread accesses a given piece of data.
+* maintainable applications, as its typically clear which thread executes a given piece of code and which thread accesses a given piece of data.
 * good scalability and performance are the byproduct of the properties above. Of course there are problem domains where specialized structures such as Disruptor, ForkJoin, ThreadPools may execute a given task better. However from my testing & experience a clean actor design typically will not be behind that much compared to a "tailored" solution. Well, of course its easy to mess up :-)
 
 
