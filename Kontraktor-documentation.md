@@ -18,7 +18,10 @@ Classes+Object should still model data, business entities and processing logic, 
 
 ##Kontraktor's actor model
 
+An actor in kontraktor defines its set of messages by `public void` methods. Calls done on the actor get enqued on the 'mailbox' (workqueue) of an actor and are executed in the thread the actor is assigned to (`DispatcherThread`).
+Kontraktor uses a high performance bounded (currently statically sized) queue implementation from the Jaq-in-A-Box project. 
+
 <div align="center"><img align="middle" src="https://github.com/RuedigerMoeller/kontraktor/raw/master/doc/img/actor.png" alt="kontraktor aktor"/></div>
  
-
+In order to avoid common misbehaviour and reduce queue size requirements, an actor has a second queue for callbacks coming in from different actors/threads ('callback queue'). 
 
