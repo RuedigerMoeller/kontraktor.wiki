@@ -12,7 +12,12 @@ Classes+Object should still model data, business entities and processing logic, 
 
 * mostly or complete single threaded logic 
 * no or rare need to synchonize on shared structures
-* easy to maintain applications, as its typically clear which thread executes a given peace of code and which thread accesses a given piece of data.
+* maintainable applications, as its typically clear which thread executes a given peace of code and which thread accesses a given piece of data.
+* good scalability and performance are the byproduct of the properties above. Of course there are problem domains where specialized structures such as Disruptor, ForkJoin, ThreadPools may execute a given task faster. However from my testing & experience a clean actor design typically will not be behind that much compared to a "tailored" solution. Well, of course its easy to mess up :-)
+
+
+
+
  
 
 
