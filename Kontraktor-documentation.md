@@ -4,8 +4,15 @@
 
 Kontraktor aims to provide a light weight, transparent, high performance and non-invasive implementation of the actor pattern. Kontraktor does not aim to take over your application, nor do I advise you to convert all  classes to actors. Kontraktor can be used in mixed threading model applications in a non-dogmatic fashion, allowing for stepwise transition & cleanup of messy or out-of-control application threading models.
 
-For Kontraktor, an actor should be weighted similar to a Thread or kind of an application-embedded independent process. So don't go overboard with the number of actors, a typical well thought designed application has 3-10 independent actors. 
+For Kontraktor, an actor should be weighted similar to a thread or kind of an application-embedded independent process. So don't go overboard with the number of actors, a typical well thought designed application has 3-10 independent actors. 
 An exception to this are designs (e.g. gaming servers) where one uses actors to simulate a lots of independent interacting entities.
-Kontrakor has an explicit model to assign actors to threads, there is no magic Threadpool or implicit dispatch logic. The programmer may choose to assign a dedicated Thread to an actor or assign multiple actors to a single thread.
+Kontrakor has an explicit model to assign actors to threads, there is no magic thread pool or implicit dispatch logic. The programmer may choose to assign a dedicated Thread to an actor or assign multiple actors to a single thread.
 
-Classes+Object should still model data, business entities and processing logic, Actors model the threading architecture and dataflow of your application.
+Classes+Object should still model data, business entities and processing logic, Actors model the threading architecture and dataflow of your application by coupling data structures to an executing thread thereby enabling
+
+* mostly or complete single threaded logic 
+* no or rare need to synchonize on shared structures
+* easy to maintain applications, as its typically clear which thread executes a given peace of code and which thread accesses a given piece of data.
+ 
+
+
