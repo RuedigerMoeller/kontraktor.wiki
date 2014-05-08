@@ -23,5 +23,29 @@ Kontraktor uses a high performance bounded (currently statically sized) queue im
 
 <div align="center"><img align="middle" src="https://github.com/RuedigerMoeller/kontraktor/raw/master/doc/img/actor.png" alt="kontraktor aktor"/></div>
  
-In order to avoid common misbehaviour and reduce queue size requirements, an actor has a second queue for callbacks coming in from different actors/threads ('callback queue'). 
+In order to avoid common misbehaviour and reduce queue size requirements, an actor has a second queue for callbacks coming in from different actors/threads ('callback queue'). Messages in the callback queue have priority. Reason is a frequent deadlock / unnecessary queue growth pattern:
+
+'''
+public static class MyActor extends Actor {
+    int count = 0;
+    public void getResult( Callback<Integer> cb ) {
+        cb.receiveResult(count++,null);
+    }
+}
+
+public static class MyOtherActor extends Actor {
+
+    MyActor service;
+    [...]
+
+    public void doStuff() {
+        service.getResult( 
+            (result,error) -> {
+                // this gets executed in this MyOtherActor's thread, *not*
+                // in MyActor's one.
+            }
+        );
+    }
+}
+'''
 
