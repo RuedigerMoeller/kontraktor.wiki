@@ -57,5 +57,7 @@ for ( many times ) {
 }
 ```
 
-Without a callback queues, the bottom loop would fill up MyOtherActors queue. The callback messages created when 'sending' `getResult()` to MyActor would enqueue in the queue of `MyOtherActor` *behind* the `doStuff()` messages.
+Its a simple example where `MyOtherActor` retrieves the result of a message (=method) from `MyActor` using a callback scheme. The callback method `resultReceived()` is not executed directly in the thread of `MyActor` but behind the scenes kontraktor puts the callback as a new message onto the caller's (=`MyOtherActor`) mailbox to keep actors single threaded.
+
+Without a dedicated callback queue, the bottom loop would fill up MyOtherActors queue. The callback messages created when 'sending' `getResult()` to MyActor would enqueue in the queue of `MyOtherActor` *behind* the `doStuff()` messages.
 However by adding the second prioritized queue to an actor, callback responses are processed faster. Additionally this prevents 'deadlocks'. With a single queue, the loop at the bottom might fill MyActors bounded queue completely, so it can't accept any callback messages in turn leading to a deadlock.
