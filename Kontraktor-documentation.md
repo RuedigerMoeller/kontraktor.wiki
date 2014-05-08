@@ -30,7 +30,7 @@ In order to avoid common misbehaviour and reduce queue size requirements, an act
 public static class MyActor extends Actor {
     int count = 0;
     public void getResult( Callback<Integer> cb ) {
-        cb.receiveResult(count++,null);
+        cb.receiveResult(count++,null); // enqueues message to callback queue of callee
     }
 }
 
@@ -48,5 +48,13 @@ public static class MyOtherActor extends Actor {
         );
     }
 }
+
+...
+// from somewhere outside
+MyOtherActor act = AsActor(MyOtherActor.class);
+for ( many times ) {
+   act.doStuff(); // enqueues message to workqueue of act
+}
 ```
 
+Without a callback queues, the bottom loop would fill up MyOtherActors queue. The callback messages created when 'sending' `getResult()` to MyActor would enqueue then *behind* the `doStuff()` messages.
