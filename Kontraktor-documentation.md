@@ -18,7 +18,7 @@ Classes+Object should still model data, business entities and processing logic, 
 
 ##Kontraktor's actor model
 
-<img align="center" src="https://github.com/RuedigerMoeller/kontraktor/raw/master/doc/img/actor.png" alt="kontraktor aktor"/>
+<img align="middle" src="https://github.com/RuedigerMoeller/kontraktor/raw/master/doc/img/actor.png" alt="kontraktor aktor"/>
  
 
 
