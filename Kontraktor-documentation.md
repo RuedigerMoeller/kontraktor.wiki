@@ -65,14 +65,15 @@ Its a simple example where `MyOtherActor` retrieves the result of a message (=me
 Without a dedicated callback queue, the bottom loop would fill up MyOtherActors queue. The callback messages created when 'sending' `getResult()` to MyActor would enqueue in the queue of `MyOtherActor` *behind* the `doStuff()` messages. With a single queue, the loop at the bottom might fill MyActors bounded queue completely, so it can't accept any callback messages in turn leading to a deadlock. The dual queue approach is an implementation trickery to avoid/reduce cyclic actor communication issues.
 By adding the second prioritized queue to an actor, callback responses are processed 'earlier' resulting in a lower max queue size. 
 
-Guarantees:
+Guarantees/Properties of a 'kontrActor':
 
 * callback code always runs in sender's (=caller's) thread.
 * messages are received by the actor in the order they are send to the actor
 * if a message can't be sent, its an error
 * messages should be immutable to avoid hidden sharing of state. For kontraktor this means arguments passed to an actor call must be immutable.
-* kontraktor does no automatic copying of message data. Parameters of a message-method are passed by reference same as with ordinary method calls.
+* kontraktor does no hidden copying of message data. Parameters of a message-method are passed by reference same as with ordinary method calls.
 * code of an callback runs 'later'.
+* there is no concept of 'blocking' or waiting (like `Future.get()`). Blocking inside an actor's implementation is an error. There are special utilities (`Actor.Exec()`) to support calls to traditional synchronous blocking API.
 
 
 ## How actors are scheduled
