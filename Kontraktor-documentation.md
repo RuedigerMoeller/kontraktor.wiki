@@ -128,10 +128,19 @@ Using `SpawnActor()` one can create an actor. 'Spawn' always implies creating a 
         // message executed in the actors thread
         logger.init("./log/log.txt"); 
         // message executed in the actors thread
-        logger.infoTim( System.currentTimeMillis(), "Hello" ); 
+        logger.infoTim( System.currentTimeMillis(), "Hello" );
+        [..]
+        logger.stop();
 ```
 
 Note that the `init()` method already is a message put onto the new actor's queue.
+
+### SpawnActor vs AsActor
+
+
+
+### Callerside Methods
+
 When logging asynchronously one actually wants to use the timestamp at caller side, therefore it needs to
 be provided with each call to the logger.
 To ease this, there is the possibility to execute methods in the callers threads using the @CallerSideMethod annotation. **Callerside methods have no access to the state of the actor, they only may call other methods of an actor**. This is enforced by the runtime as a callerside method is invoked on the wrapping 'proxy' object of an actor, holding no state.
