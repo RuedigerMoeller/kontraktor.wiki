@@ -63,6 +63,8 @@ Without a dedicated callback queue, the bottom loop would fill up MyOtherActors 
 However by adding the second prioritized queue to an actor, callback responses are processed earlier resulting in a lower max queue size. 
 Additionally this prevents 'deadlocks': With a single queue, the loop at the bottom might fill MyActors bounded queue completely, so it can't accept any callback messages in turn leading to a deadlock. The dual queue approach is an implementation trickery to avoid/reduce cyclic actor communication patterns.
 
-## The truth about kontraktors actor model
+## How DispatcherThread schedules actors
+
+In contradiction to the image above, 'work queue' and 'callback queue' are not kept per Actor instance, instead a so-called `DispatcherThread` owns those queues. A `DispatcherThread` can run an arbitrary number of actors, however frequently you might want to use one thread per actor.
 
 <div align="center"><img align="middle" src="https://github.com/RuedigerMoeller/kontraktor/raw/master/doc/img/Reality.png" alt="kontraktor aktor dispatcher thread"/></div>
