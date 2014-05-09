@@ -137,12 +137,38 @@ Note that the `init()` method already is a message put onto the new actor's queu
 
 ### SpawnActor vs AsActor
 
+Actors can be created:
+* from inside another actor
+* from 'outside' the actor system (e.g. in `main(String arg[])` thread)
 
+If created from outside the actor system, `AsActor()` and `SpawnActor()` behave identical.
+If created from inside an actor, `AsActor()` schedules the newly created actor on the DispatchingThread of the current actor (no thread created) whereas `SpawnActor` always creates a new DispatchingThread for the newly created actor.
+Note there are also ways to explicitely pass the DispatchingThread an Actor is run off to theses methods. The DispatchingThread of an actor can be obtained from an actor using `getDispatcher()`.
+
+Example:
+```java
+public class HttpActorServer extends Actor {
+
+    AsyncLogger logger;
+    RequestProcessor processor;
+    ServerSocketChannel socket;
+    Selector selector;
+    SelectionKey serverkey;
+    ByteBuffer buffer = ByteBuffer.allocate(1024*1024);
+
+    public void init(int port) {
+        // use my thread:
+        logger = Actors.AsActor(AsyncLogger.class);
+        logger.init();
+
+        // use a separate thread
+        processor = Actors.SpawnActor(RequestProcessor.class);
+```
 
 ### Callerside Methods
 
 When logging asynchronously one actually wants to use the timestamp at caller side, therefore it needs to
-be provided with each call to the logger.
+be provided with each call to our synchronous logger.
 To ease this, there is the possibility to execute methods in the callers threads using the @CallerSideMethod annotation. **Callerside methods have no access to the state of the actor, they only may call other methods of an actor**. This is enforced by the runtime as a callerside method is invoked on the wrapping 'proxy' object of an actor, holding no state.
 
 ```java
@@ -171,6 +197,5 @@ CallerSideMethods are rarely used, however they come in handy if you need them.
 
 ## Callbacks
 
-## Invoking blocking operations
+## Invoking blocking operations, dealing with blocking API
 
-## Actor to DispatcherThread assignment
