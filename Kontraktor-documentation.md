@@ -69,8 +69,8 @@ In contradiction to the image above, 'work queue' and 'callback queue' are not k
 
 <div align="center"><img align="middle" src="https://github.com/RuedigerMoeller/kontraktor/raw/master/doc/img/Reality.png" alt="kontraktor aktor dispatcher thread"/></div>
 
-## Setting up an actor
+## Setting up an Actor
 
 ## Callbacks
 
-## actor to DispatcherThread assignment
+## Actor to DispatcherThread assignment
