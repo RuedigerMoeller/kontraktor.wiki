@@ -2,7 +2,7 @@
 
 ##Introduction
 
-Kontraktor aims to provide a light weight, transparent, high performance and non-invasive implementation of the actor pattern. Kontraktor does not aim to take over your application, nor do I advise you to convert all  classes to actors. Kontraktor can be used in mixed threading model applications in a non-dogmatic fashion, allowing for stepwise transition & cleanup of messy or out-of-control multi threaded applications.
+Kontraktor aims to provide a light weight, high performance and non-invasive implementation of the actor pattern. Kontraktor does not aim to take over your application, nor do I advise you to convert all  classes to actors. Kontraktor can be used in mixed threading model applications in a non-dogmatic fashion, allowing for stepwise transition & cleanup of messy or out-of-control multi threaded applications.
 
 For Kontraktor, an actor should be weighted similar to a thread or kind of an application-embedded independent process. So don't go overboard with the number of actors, a well designed application typically has 3-10 independent actors. 
 An exception to this are designs (e.g. gaming servers) where one uses actors to simulate a lot of independent interacting entities, in these cases one might schedule many actors on a single thread.
