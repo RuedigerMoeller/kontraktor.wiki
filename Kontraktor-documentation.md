@@ -84,6 +84,42 @@ In contradiction to the image above, 'work queue' and 'callback queue' are not k
 
 ## Setting up an Actor
 
+I choose the implementation of an asynchronous logger as an example.
+
+```java
+public class AsyncLogger extends Actor {
+
+    Logger logger;
+
+    public void init() {
+        logger = Logger.getGlobal();
+        logger.setLevel(Level.INFO);
+        try {
+            new File("./log").mkdir();
+            logger.addHandler( new FileHandler("./log/log.txt") );
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+    }
+
+    public void infoTim(long time, String s) {
+        logger.info(new Date(time) + " " + s);
+    }
+
+    public void warnTim(long time, String s) {
+        logger.warning(new Date(time)+" " + s);
+    }
+
+    public void severeTim(long time, String s) {
+        logger.severe(new Date(time) + " " + s);
+    }
+```
+
+* all actors have to extend `Actor`
+* actors cannot have constructors. Instead initialization is done using a init method. Reason is, the init() method gets dispatched as a message to the actor, so run's in the actor's dispatcher thread.
+
+
+
 ## Callbacks
 
 ## Invoking blocking operations
