@@ -174,6 +174,55 @@ Note that Actors need explicit termination if you they should get stopped. If An
     }
 ```
 
+### this and self()
+
+While the standard java 'this' references directly to the actor implementation, the `self()` call
+refers to the queue backed proxy object of an actor. 
+In order to avoid casts, just add a correctly typed getter to your actor:
+
+```java
+public class HttpActorServer extends Actor {
+    [...]
+    @Override protected HttpActorServer self() {
+        return super.self();
+    }
+    [...]
+}
+```
+
+example for `self()` vs this
+```java
+    public void someActorMethod(int x) {
+        if ( x == 0 )
+            return;
+        else if ( x < 100 ) {
+            computeSomething(x); // normal direct method call
+        } else {
+            self().someActorMethod(100);   // enqueue message to this instance
+            self().someActorMethod(x-100); // enqueue message to this instance
+        }
+    }
+```
+
+usage of `self()` to have kind of a main loop():
+```java
+    public void mainLoop() {
+        [..stuff, e.g. poll network adaptor..]
+        // free CPU in case nothing to do
+        // note you'd probably use some kind of exponential backoff using an idleCounter
+        if ( noStuffHappened ) {
+            LockSupport.parkNanos(1000*500); 
+        }
+        if ( ! terminated ) {
+            self().mainLoop();
+            //calling without self() would brake system as the queue gets not polled anymore
+        }
+    }
+```
+
+
+
+
 ### Callerside Methods
 
 When logging asynchronously one actually wants to use the timestamp at caller side, therefore it needs to
@@ -207,4 +256,3 @@ CallerSideMethods are rarely used, however they come in handy if you need them.
 ## Callbacks
 
 ## Invoking blocking operations, dealing with blocking API
-
