@@ -436,3 +436,12 @@ be modified using Actors.setDefaultQueueSize(). Additionally on may specify diff
 Kontraktor uses spinlocks for efficiency reasons. The backdraw of spin locks is Idle CPU consumption. By default a strategy is employed which degrades stepwise from busyspin => yield => park => sleep in order to free CPU consumption. The backdraw of this is increased latency in sudden burst scenarios.
 
 The Backoffstrategy can be set on the DispatcherThread object obtained by actor.getDispatcher();. In order to lower idle CPU consumption decrease the number of busy spins and yield cycles.
+
+## Golden rules
+
+* Never ever block inside an actor method. This includes calls to blocking systems as well as long running loops. Try to give back control as fast as possible, so the next message or callback can be processed. Consider splitting large jobs/iterations into several smaller invocations on self(). Use Actors.Execute in order to isolate blocking code.
+* Don't mess up with callbacks and get a second thread into an actor's code. Stay single threaded inside an actor
+* Don't modify data object passed to an actor method. This way you silently introduce shared data. Copy if you cannot avoid it.
+* If you cannot avoid shared global data, use lock free structures for them. Treat any external data accessed from within an actor as 'shared'. Apply concurrency control for those data structures.
+* Avoid cyclic direct actor calls e.g. actor A messages actor B, inside B's message handler message actor A. Use callbacks instead
+* If passing an actor references, pass "self()" not "this"
