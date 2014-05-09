@@ -16,12 +16,11 @@ Classes+Objects still make up data structures, business entities and processing 
 * maintainable applications, as its typically clear which thread executes a given piece of code and which thread accesses a given piece of data.
 * good scalability and performance are the byproduct of the properties above. Of course there are problem domains where specialized structures such as Disruptor, ForkJoin, ThreadPools may execute a given task better. However from my testing & experience a clean actor design typically will not be behind that much compared to a "tailored" solution. Well, of course its easy to mess up :-)
 
+From an academical point of view kontraktors actor model is not a pure actor model as it provides stronger guarantees regarding message ordering, there are no 'Futures' and overall a kontraktor-actor can be seen as replacement/sepcialization of a thread. Actually it shares many properties with CSP.
 
 ##Kontraktor's actor model
 
 An actor in kontraktor defines its set of messages by `public void` methods. Calls done on the actor get enqued on the 'mailbox' (workqueue) of an actor and are executed in the thread the actor is assigned to (`DispatcherThread`).
-
-From an academical point of view kontraktors actor model is not a pure actor model as it provides stronger guarantees regarding message ordering, there are no 'Futures' and overall a kontraktor-actor can be seen as replacement/sepcialization of a thread. In kontraktor an actor is not a fundamental building block element aiming to replace classes and objects. Actually it shares some properties with CSP.
  
 Kontraktor uses a high performance bounded (currently statically sized) queue implementation from the Jaq-in-A-Box project. 
 
