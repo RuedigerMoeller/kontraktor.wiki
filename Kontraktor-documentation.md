@@ -308,9 +308,58 @@ if this still completely annoys you, create a @CallersideMethod, and wrap the La
 
 ```java
 public static interface SomeCallbackHandler {
-    public void callbackReceived( Object callback );
+    public void callbackReceived( Object result );
 }
+
+public static class Sample extends Actor {
+    int count = 13;
+    public void getResult( @InThread SomeCallbackHandler cb ) {
+        cb.callbackReceived(count);
+    }
+}
+
+```java
+[code in a sending actor]
+Sample bs = SpawnActor(Sample.class);
+bs.getResult( (result) -> {
+        int res = result.intValue(); // runs in my thread
+        [...]
+    });
 ```
 
+**Warning:** if @InThread is ommited, the callback will be run unqeued directly in SampleActor's thread, so your actor code becomes multithreaded.
 
-## Invoking blocking operations, dealing with blocking API
+Alternatively you may also use `Actor.InThread()` on caller side to achieve the same without using the
+annotation.
+```java
+public static class Sample extends Actor {
+    int count = 13;
+    public void getResult( SomeCallbackHandler cb ) { // no annotation !
+        cb.callbackReceived(count);
+    }
+}
+
+```java
+[code in a sending actor]
+Sample bs = SpawnActor(Sample.class);
+bs.getResult( Actors.InThread( (result) -> {
+        int res = result.intValue(); // runs in my thread
+        [...]
+    }));
+```
+
+*Note:* if you both annotate and use Actors.InThread(), the result will be enqeued twice to the sender's queue.
+
+*Note:* Using Actors.InThread() one can keep actors single threaded even when calling non-actor asynchronous APIs.
+
+```java
+[code inside actor]
+SomeAsyncNonActorService badService ...;
+badService.query( Actors.InThread( (result) -> {
+        // runs in my thread
+        [processing]
+    }));
+```
+Note that this does not work with synchronous services (e.g. a blocking WebService call). Actor code is not allowed to block as this quickly will mess up your application (see mext chaper on that).
+
+## Invoking blocking operations
