@@ -68,3 +68,9 @@ Additionally this prevents 'deadlocks': With a single queue, the loop at the bot
 In contradiction to the image above, 'work queue' and 'callback queue' are not kept per actor instance. Instead a *`DispatcherThread`* owns those 2 queues. A `DispatcherThread` can run an arbitrary number of actors all sharing the thread and the queues. Frequently you might want to use one thread per actor.
 
 <div align="center"><img align="middle" src="https://github.com/RuedigerMoeller/kontraktor/raw/master/doc/img/Reality.png" alt="kontraktor aktor dispatcher thread"/></div>
+
+## Setting up an actor
+
+## Callbacks
+
+## actor to DispatcherThread assignment
