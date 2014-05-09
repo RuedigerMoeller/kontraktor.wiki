@@ -7,9 +7,9 @@ Kontraktor aims to provide a light weight, high performance and non-invasive imp
 For Kontraktor, an actor should be weighted similar to a thread or kind of an application-embedded independent process. So don't go overboard with the number of actors, a well designed application typically has 3-10 independent actors. 
 An exception to this are designs (e.g. gaming servers) where one uses actors to simulate a lot of independent interacting entities, in these cases one might schedule many actors on a single thread.
 
-Kontrakor has an explicit model to assign actors to threads, there is no magic thread pool or implicit dispatch logic. The programmer may choose to assign a dedicated Thread to an actor or assign multiple actors to a single thread.
+Kontrakor has an explicit model to assign actors to threads, there is no automatic scheduling. The programmer may choose to assign a dedicated thread to an actor or assign multiple actors to a single thread.
 
-Classes+Objects still make up data structures, business entities and processing logic, Actors model the threading architecture and dataflow of your application by coupling data structures to an executing thread thereby enabling
+Classes+Objects still make up data structures, business entities and processing logic. Actors then model the threading architecture and work flow of your application. By binding data structures to an executing thread we get:
 
 * mostly or completely single threaded logic 
 * no or rare need to synchonize on shared structures
