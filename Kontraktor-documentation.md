@@ -209,7 +209,8 @@ usage of `self()` to have kind of a main loop():
     public void mainLoop() {
         [..stuff, e.g. poll network adaptor..]
         // free CPU in case nothing to do
-        // note you'd probably use some kind of exponential backoff using an idleCounter
+        // note you'd probably use some kind of exponential backoff 
+        // using an idleCounter
         if ( noStuffHappened ) {
             LockSupport.parkNanos(1000*500); 
         }
