@@ -86,4 +86,6 @@ In contradiction to the image above, 'work queue' and 'callback queue' are not k
 
 ## Callbacks
 
+## Invoking blocking operations
+
 ## Actor to DispatcherThread assignment
