@@ -67,7 +67,7 @@ By adding the second prioritized queue to an actor, callback responses are proce
 Guarantees/Properties of a 'kontrActor':
 
 * callback code always runs in sender's (=caller's) thread.
-* messages are received by the actor in the order they are send to the actor
+* messages are received by the actor in the order they have been sent to the actor
 * if a message can't be sent, its an error
 * messages should be immutable to avoid hidden sharing of state. For kontraktor this means arguments passed to an actor call must be immutable.
 * kontraktor does no hidden copying of message data. Parameters of a message-method are passed by reference same as with ordinary method calls.
