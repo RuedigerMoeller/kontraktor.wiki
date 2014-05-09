@@ -304,7 +304,21 @@ bs.getResult( new LambdaCB<Integer>( (result,error) -> {
 
 if this still completely annoys you, create a @CallersideMethod, and wrap the LambdaCB.CB before actually enqueuing the call.
 
+```java
+public static class Sample extends Actor {
+    [...]
+    @CallersideMethod public void getLdaResult( LambdaCB.CB<Integer> cb ) {
+        getResult( new LambdaCB(lambda) );
+    }
+}
+...
+sample.getLdaResult( (result) -> { .. } );
+```
+
 ### Using arbitrary callback interfaces
+
+Using the @InThread parameter annotation one can tell kontraktor to manage transfer of a
+call back call to the senders thread.
 
 ```java
 public static interface SomeCallbackHandler {
@@ -363,3 +377,4 @@ badService.query( Actors.InThread( (result) -> {
 Note that this does not work with synchronous services (e.g. a blocking WebService call). Actor code is not allowed to block as this quickly will mess up your application (see mext chaper on that).
 
 ## Invoking blocking operations
+
