@@ -61,4 +61,4 @@ Its a simple example where `MyOtherActor` retrieves the result of a message (=me
 
 Without a dedicated callback queue, the bottom loop would fill up MyOtherActors queue. The callback messages created when 'sending' `getResult()` to MyActor would enqueue in the queue of `MyOtherActor` *behind* the `doStuff()` messages.
 However by adding the second prioritized queue to an actor, callback responses are processed earlier resulting in a lower max queue size. 
-Additionally this prevents 'deadlocks': With a single queue, the loop at the bottom might fill MyActors bounded queue completely, so it can't accept any callback messages in turn leading to a deadlock.
+Additionally this prevents 'deadlocks': With a single queue, the loop at the bottom might fill MyActors bounded queue completely, so it can't accept any callback messages in turn leading to a deadlock. The dual queue approach is an implementation trickery to avoid/reduce cyclic actor communication patterns.
