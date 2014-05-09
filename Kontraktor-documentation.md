@@ -91,33 +91,72 @@ public class AsyncLogger extends Actor {
 
     Logger logger;
 
-    public void init() {
+    public void init(String filename) {
         logger = Logger.getGlobal();
         logger.setLevel(Level.INFO);
         try {
-            new File("./log").mkdir();
-            logger.addHandler( new FileHandler("./log/log.txt") );
+            logger.addHandler( new FileHandler(filename) );
         } catch (IOException e) {
             e.printStackTrace();
         }
     }
 
     public void infoTim(long time, String s) {
+        logCount++;
         logger.info(new Date(time) + " " + s);
     }
 
     public void warnTim(long time, String s) {
+        logCount++;
         logger.warning(new Date(time)+" " + s);
     }
 
     public void severeTim(long time, String s) {
+        logCount++;
         logger.severe(new Date(time) + " " + s);
     }
+
 ```
 
 * all actors have to extend `Actor`
 * actors cannot have constructors. Instead initialization is done using a init method. Reason is, the init() method gets dispatched as a message to the actor, so run's in the actor's dispatcher thread.
+* overloading is *not* supported. This means each method has to have a unique name.
 
+Using `SpawnActor()` one can create an actor. 'Spawn' always implies creating a new `DispatcherThread` scheduling the newly created actor.
+
+```java
+        AsyncLogger logger = Actors.SpawnActor(AsyncLogger.class);
+        logger.init("./log/log.txt"); // = message executed in the actors thread
+        logger.infoTim( System.currentTimeMillis(), "Hello" ); // = message executed in the actors thread
+```
+
+Note that the `init()` method already is a message put onto the new actor's queue.
+When logging asynchronously one actually wants to use the timestamp at caller side, therefore it needs to
+be provided with each call to the logger.
+To ease this, there is the possibility to execute methods in the callers threads using the @CallerSideMethod annotation. **Callerside methods have no access to the state of the actor, they only may call other methods of an actor**. This is enforced by the runtime as a callerside method is invoked on the wrapping 'proxy' object of an actor, holding no state.
+
+```
+    @CallerSideMethod public void info(String s) {
+        // logCount variable will be 0 always here as this method is executed in the proxy,
+        // not the actual actor
+        infoTim(System.currentTimeMillis(), s);
+    }
+
+    @CallerSideMethod public void warn(String s) {
+        warnTim(System.currentTimeMillis(), s);
+    }
+
+    @CallerSideMethod public void severe(String s) {
+        severeTim(System.currentTimeMillis(), s);
+    }
+```
+
+Invoking ´logger.info("Hello");` will do the following:
+
+* invoke the `info()` method on the actor proxy in the current thread.
+* inside the `info()` method a call to 'infoTim()' is done. This is a regular actor method, so a message is enqueued to the actor's mailbox and processed in the actor's dispatcherthread later on.
+
+CallerSideMethods are rarely used, however they come in handy if you need them.
 
 
 ## Callbacks
