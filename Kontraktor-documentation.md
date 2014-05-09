@@ -20,7 +20,7 @@ From an academical point of view kontraktors actor model is not a pure actor mod
 
 ##Kontraktor's actor model
 
-An actor in kontraktor defines its set of messages by `public void` methods. Calls done on the actor get enqued on the 'mailbox' (workqueue) of an actor and are executed in the thread the actor is assigned to (`DispatcherThread`).
+An actor in kontraktor defines its set of messages by `public void` methods. Calls done on the actor get enqueued on the 'mailbox' (workqueue) of an actor and are executed in the thread the actor is assigned to (`DispatcherThread`).
  
 Kontraktor uses a high performance bounded (currently statically sized) queue implementation from the Jaq-in-A-Box project. 
 
