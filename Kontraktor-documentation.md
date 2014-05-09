@@ -256,7 +256,7 @@ CallerSideMethods are rarely used, however they come in handy if you need them (
 
 ## Callbacks
 
-Kontraktor requires a non-blocking style of operation. However of course it must be possible to retrieve 
+Kontraktor requires a non-blocking style of operation. However it must be possible to retrieve 
 results or value from an actor. Kontraktor uses callbacks for that.
 There are two kinds of callbacks:
 
