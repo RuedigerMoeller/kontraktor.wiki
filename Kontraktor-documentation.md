@@ -126,8 +126,10 @@ Using `SpawnActor()` one can create an actor. 'Spawn' always implies creating a 
 
 ```java
         AsyncLogger logger = Actors.SpawnActor(AsyncLogger.class);
-        logger.init("./log/log.txt"); // = message executed in the actors thread
-        logger.infoTim( System.currentTimeMillis(), "Hello" ); // = message executed in the actors thread
+        // message executed in the actors thread
+        logger.init("./log/log.txt"); 
+        // message executed in the actors thread
+        logger.infoTim( System.currentTimeMillis(), "Hello" ); 
 ```
 
 Note that the `init()` method already is a message put onto the new actor's queue.
