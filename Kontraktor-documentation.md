@@ -251,9 +251,66 @@ Invoking ´logger.info("Hello");` will do the following:
 * invoke the `info()` method on the actor proxy in the current thread.
 * inside the `info()` method a call to 'infoTim()' is done. This is a regular actor method, so a message is enqueued to the actor's mailbox and processed in the actor's dispatcherthread later on.
 
-CallerSideMethods are rarely used, however they come in handy if you need them.
+CallerSideMethods are rarely used, however they come in handy if you need them (e.g. do sanity checks int the sender's thread).
 
 
 ## Callbacks
+
+Kontraktor requires a non-blocking style of operation. However of course it must be possible to retrieve 
+results or value from an actor. Kontraktor uses callbacks for that.
+There are two kinds of callbacks:
+
+* built in high performance `Callback` class
+* wrap arbitrary callback interfaces using `Actor.InThread()` or `@InThread` annotation (slightly more expensive than the hardwired variant).
+
+### Callback
+
+```java
+public static class Sample extends Actor {
+    int count = 13;
+    public void getResult( Callback<Integer> cb ) {
+        cb.receiveResult(count,null);
+    }
+}
+```
+
+on the caller (sender) side:
+
+```java
+Sample bs = SpawnActor(Sample.class);
+bs.getResult( new Callback<Integer>() {
+        @Override
+        public void receiveResult(Integer result, Object error) {
+            int res = result.intValue();
+            [...]
+        }
+    });
+```
+
+The callback is executed in the thread of the caller/sender. Behind the scenes a wrapper is created. Once the receiver calls `receiveResult()` on the callback, a new message is created and put onto the (callback) queue of the sender.
+
+If the sending code is **not part** of an actor (non-actor world), the callback is done in the thread of the receiver, so you get the usual implicit callback-induced multithreading many java applications suffer from in this case. 
+
+Unfortunately Callback has to be an abstract class (performance issues with interfaces). Therefore
+one can't use JDK8 Lambda's directly. I added a LambdaCB wrapper class, so you can use:
+
+```java
+Sample bs = SpawnActor(Sample.class);
+bs.getResult( new LambdaCB<Integer>( (result,error) -> {
+        int res = result.intValue();
+        [...]
+    }));
+```
+
+if this still completely annoys you, create a @CallersideMethod, and wrap the LambdaCB.CB before actually enqueuing the call.
+
+### Using arbitrary callback interfaces
+
+```java
+public static interface SomeCallbackHandler {
+    public void callbackReceived( Object callback );
+}
+```
+
 
 ## Invoking blocking operations, dealing with blocking API
