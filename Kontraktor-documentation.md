@@ -164,6 +164,15 @@ public class HttpActorServer extends Actor {
         // use a separate thread
         processor = Actors.SpawnActor(RequestProcessor.class);
 ```
+Note that Actors need explicit termination if you they should get stopped. If An Actor spawns sub-actors, it should also terminate those e.g.:
+
+```java
+    public void stop() {
+        super.stop();
+        processor.stop();
+        logger.stop();
+    }
+```
 
 ### Callerside Methods
 
