@@ -378,3 +378,52 @@ Note that this does not work with synchronous services (e.g. a blocking WebServi
 
 ## Invoking blocking operations
 
+```java   
+public static class TestBlockingAPI extends Actor {
+    public void get( final String url, final Callback<String> content ) {
+        final Thread myThread = getDispatcher();
+        Actors.Execute(
+                new Callable<String>() {
+                    @Override
+                    public String call() throws Exception {
+                        // here goes the synchronous blocking code
+                        // get string of an url from the web
+                        return new Scanner( 
+                            new URL(url).openStream(), "UTF-8" )
+                                .useDelimiter("\\A")
+                                .next();
+                    }
+                },
+                new Callback<String>() {
+                    @Override
+                    public void receiveResult(String result, Object error) {
+                        // processing this is in actor thread
+                        System.out.println("content:"+result);
+                    }
+            });
+    }
+}
+```
+
+same using lambdas (I really like them)
+```java   
+public static class TestBlockingAPI extends Actor {
+    public void get( final String url, final Callback<String> content ) {
+        final Thread myThread = getDispatcher();
+        Actors.Execute( 
+                () -> {
+                    // here goes the synchronous blocking code inside a threadpools thread
+                    // get string of an url from the web
+                    return new Scanner( 
+                        new URL(url).openStream(), "UTF-8" )
+                            .useDelimiter("\\A")
+                            .next();
+                },
+                new LambdaCB<String>( (result, error) -> {
+                    // processing this is in actor thread
+                    System.out.println("content:"+result);
+                })
+            );
+    }
+}
+```
