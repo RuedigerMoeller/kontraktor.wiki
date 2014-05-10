@@ -2,9 +2,11 @@
 
 ##Introduction
 
-Kontraktor aims to provide a light weight, high performance and non-invasive implementation of the actor pattern. Kontraktor does not take over your application, nor do I advise you to convert all  classes to actors. Kontraktor can be used in mixed threading model applications in a non-dogmatic fashion, allowing for stepwise transition & cleanup of messy or out-of-control multi threaded applications.
+Kontraktor aims to provide a light weight, high performance and non-invasive implementation of the actor pattern (with some modifications). Kontraktor does not take over your application, nor do I advise you to convert all  classes to actors. 
 
-For Kontraktor, an actor should be weighted similar to a thread or kind of an application-embedded independent process. So don't go overboard with the number of actors, a well designed application typically has 3-10 independent actors. 
+Kontraktor can be used in mixed threading model applications in a non-dogmatic fashion, allowing for stepwise transition & cleanup of messy or out-of-control multi threaded applications.
+
+For Kontraktor, an actor can be seen similar to an advanced version of a thread. So don't go overboard with the number of actors: a well designed application typically only has 3-10 independent actors. 
 An exception to this are designs (e.g. gaming servers) where one uses actors to simulate a lot of independent interacting entities, in these cases one might schedule many actors on a single thread.
 
 Kontrakor has an explicit model to assign actors to threads, there is no automatic scheduling. The programmer may choose to assign a dedicated thread to an actor or assign multiple actors to a single thread.
@@ -14,65 +16,32 @@ Classes+Objects still make up data structures, business entities and processing 
 * mostly or completely single threaded logic 
 * no or rare need to synchonize on shared structures
 * maintainable applications, as its typically clear which thread executes a given piece of code and which thread accesses a given piece of data.
-* good scalability and performance are the byproduct of the properties above. Of course there are problem domains where specialized structures such as Disruptor, ForkJoin, ThreadPools may execute a given task better. However from my testing & experience a clean actor design typically will not be behind that much compared to a "tailored" solution. Well, of course its easy to mess up :-)
+* good scalability and performance are the byproduct of the properties above.
 
-From an academical point of view kontraktors actor model is not a pure actor model as it provides stronger guarantees regarding message ordering, there are no 'Futures' and overall a kontraktor-actor can be seen as replacement/sepcialization of a thread. Actually it shares many properties with CSP.
+From an academical point of view, Kontraktor's actor model is not an exact implementation of the 'official' actor model. It provides 
+* strong guarantees regarding message ordering
+* there are no 'Futures', results of a message are passed to the sender in a callback style
+* dual mailbox system to avoid deadlock issues with simple interaction patterns
+* Aims to structure the threading architecture only (us actors course grained)
 
 ##Kontraktor's actor model
 
-An actor in kontraktor defines its set of messages by `public void` methods. Calls done on the actor get enqueued on the 'mailbox' (workqueue) of an actor and are executed in the thread the actor is assigned to (`DispatcherThread`).
+An actor class in kontraktor defines its set of messages by defining `public void` methods. When the actor gets created, the kontraktor framework generates a proxy wrapping the actor implementation. Calls done on the actor(-proxy) get enqueued on the 'mailbox' (workqueue) of an actor and are executed in the thread the actor is assigned to (`DispatcherThread`).
  
 Kontraktor uses a high performance bounded (currently statically sized) queue implementation from the Jaq-in-A-Box project. 
 
 <div align="center"><img align="middle" src="https://github.com/RuedigerMoeller/kontraktor/raw/master/doc/img/actor.png" alt="kontraktor aktor"/></div>
  
-In order to avoid common misbehaviour and reduce queue size requirements, an actor has a second queue for callbacks coming in from different actors/threads ('callback queue'). Messages in the callback queue have priority. Reason is a frequent deadlock / unnecessary queue growth pattern:
-
-```java
-public static class MyActor extends Actor {
-    int count = 0;
-    public void getResult( Callback<Integer> cb ) {
-        cb.receiveResult(count++,null); // enqueues message to callback queue of callee
-    }
-}
-
-public static class MyOtherActor extends Actor {
-
-    MyActor service;
-    [...]
-
-    public void doStuff() {
-        service.getResult( 
-            (result,error) -> {
-                // this gets executed in this MyOtherActor's thread, *not*
-                // in MyActor's one.
-            }
-        );
-    }
-}
-
-...
-// from somewhere outside
-MyOtherActor act = AsActor(MyOtherActor.class);
-for ( many times ) {
-   act.doStuff(); // enqueues message to workqueue of act
-}
-```
-
-Its a simple example where `MyOtherActor` retrieves the result of a message (=method) from `MyActor` using a callback scheme. The callback method `resultReceived()` is not executed directly in the thread of `MyActor` but behind the scenes kontraktor puts the callback as a new message onto the caller's (=`MyOtherActor`) mailbox to keep actors single threaded.
-
-Without a dedicated callback queue, the bottom loop would fill up MyOtherActors queue. The callback messages created when 'sending' `getResult()` to MyActor would enqueue in the queue of `MyOtherActor` *behind* the `doStuff()` messages. With a single queue, the loop at the bottom might fill MyActors bounded queue completely, so it can't accept any callback messages in turn leading to a deadlock. The dual queue approach is an implementation trickery to avoid/reduce cyclic actor communication issues.
-By adding the second prioritized queue to an actor, callback responses are processed 'earlier' resulting in a lower max queue size. 
+In order to avoid common deadlock patterns and reduce queue size requirements, an actor has a second queue for callbacks coming in from different actors/threads ('callback queue'). Messages in the callback queue have priority. 
 
 Guarantees/Properties of a 'kontrActor':
 
 * callback code always runs in sender's (=caller's) thread.
 * messages are received by the actor in the order they have been sent to the actor
-* if a message can't be sent, its an error
 * messages should be immutable to avoid hidden sharing of state. For kontraktor this means arguments passed to an actor call must be immutable.
 * kontraktor does no hidden copying of message data. Parameters of a message-method are passed by reference same as with ordinary method calls.
-* code of an callback runs 'later'.
-* there is no concept of 'blocking' or waiting (like `Future.get()`). Blocking inside an actor's implementation is an error. There are special utilities (`Actor.Exec()`) to support calls to traditional synchronous blocking API.
+* code of a callback runs 'later' (gets enqueued).
+* there is no concept of 'blocking' or waiting (like `Future.get()`) as blocking inside an actor's implementation is the root of all evil. There are special utilities (`Actors.Execute()`) to support calls to traditional synchronous blocking API.
 
 
 ## How actors are scheduled
