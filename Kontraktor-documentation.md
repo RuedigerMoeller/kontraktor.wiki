@@ -2,7 +2,7 @@
 
 ###Introduction
 
-Kontraktor aims to provide a light weight, high performance and non-invasive implementation of the actor pattern (with some modifications). Kontraktor does not take over your application, nor do I advise you to convert all  classes to actors. 
+Kontraktor aims to provide a light weight, high performance and non-invasive implementation of the actor pattern (with some modifications, its actually a mixture of actors and CSP with many similarities to Go and node.js). Kontraktor does not take over your application, nor do I advise you to convert all  classes to actors. 
 
 Kontraktor can be used in mixed threading model applications in a non-dogmatic fashion, allowing for stepwise transition & cleanup of messy or out-of-control multi threaded applications.
 
