@@ -235,8 +235,8 @@ There are two kinds of callbacks:
 
 #### Using arbitrary callback interfaces
 
-Using the **@InThread** parameter annotation one can tell kontraktor to manage transfer of a
-call back call to the senders thread (by enqueuing on the callback 'mailbox').
+Using the **`@InThread`** parameter annotation advises kontraktor to transfer execution of a
+callback to the senders thread (by enqueuing a message on the sender's callback 'mailbox').
 
 ```java
 public static interface SomeCallbackHandler {
@@ -251,7 +251,7 @@ public static class Sample extends Actor {
 }
 
 ```java
-[code in a sending actor]
+// code in a sending actor, retrieve a value from Sample asynchronously
 Sample bs = SpawnActor(Sample.class);
 bs.getResult( (result) -> {
         int res = result.intValue(); // runs in my thread
@@ -259,7 +259,7 @@ bs.getResult( (result) -> {
     });
 ```
 
-**Warning:** if @InThread is ommited, the callback will be run unqeued directly in SampleActor's thread, so your actor code becomes multithreaded.
+**Warning:** if `@InThread` is ommited, the callback will be run directly in Sample's thread, so the sending code becomes multithreaded.
 
 Alternatively you may also use `Actor.InThread()` on caller side to achieve the same without using the
 annotation.
