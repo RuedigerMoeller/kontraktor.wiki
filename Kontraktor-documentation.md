@@ -349,7 +349,7 @@ badService.query( Actors.InThread( (result) -> {
     }));
 ```
 
-the `InThread` method ensures the callback coming in some arbitrary thread schedules an message in your actors mailbox, so the actor code stays single threaded.
+the `InThread` method ensures the callback coming in some arbitrary thread schedules a message in your actors mailbox, so the actor code stays single threaded.
 
 ### Invoking blocking operations
 
