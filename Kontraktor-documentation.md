@@ -22,7 +22,7 @@ From an academical point of view, Kontraktor's actor model is not an exact imple
 * strong guarantees regarding message ordering
 * there are no 'Futures', results of a message are passed to the sender in a callback style
 * dual mailbox system to avoid deadlock issues with simple interaction patterns
-* Aims to structure the threading architecture only (us actors course grained)
+* Aims to structure the threading architecture only (usage of actors course grained, no replacement for classes)
 
 ###Kontraktor's actor model
 
