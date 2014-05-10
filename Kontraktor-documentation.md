@@ -431,7 +431,7 @@ public static class TestBlockingAPI extends Actor {
 ## Queue size + Lock Backoff
 
 By default the mailbox is limited to the size of DispatcherThread.DEFAULT_QUEUE_SIZE. The default size can
-be modified using Actors.setDefaultQueueSize(). Additionally on may specify different queue sizes when creating an actor.
+be modified using Actors.setDefaultQueueSize(). Additionally one may specify different queue sizes when creating an actor.
 
 Kontraktor uses spinlocks for efficiency reasons. The backdraw of spin locks is Idle CPU consumption. By default a strategy is employed which degrades stepwise from busyspin => yield => park => sleep in order to free CPU consumption. The backdraw of this is increased latency in sudden burst scenarios.
 
