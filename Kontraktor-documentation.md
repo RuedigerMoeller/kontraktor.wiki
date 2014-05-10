@@ -280,11 +280,11 @@ bs.getResult( Actors.InThread( (result) -> {
     }));
 ```
 
-*Note:* if you both annotate and use Actors.InThread(), the result will be enqeued twice to the sender's queue.
-
-*Note:* Using Actors.InThread() one can keep actors single threaded even when calling non-actor asynchronous APIs.
+**Note:** if you both annotate and use Actors.InThread(), the result will be enqeued twice to the sender's queue.
 
 #### Built in Callback class
+
+The `Callback` class is known to the internal framework of kontraktor. Execution is scheduled by kontraktor without the need for annotation.
 
 ```java
 public static class Sample extends Actor {
@@ -304,15 +304,15 @@ bs.getResult( new Callback<Integer>() {
         public void receiveResult(Integer result, Object error) {
             int res = result.intValue();
             [...]
-        }
+        } or special handling
     });
 ```
 
 The callback is executed in the thread of the caller/sender. Behind the scenes a wrapper is created. Once the receiver calls `receiveResult()` on the callback, a new message is created and put onto the (callback) queue of the sender.
 
-If the sending code is **not part** of an actor (non-actor world), the callback is done in the thread of the receiver, so you get the usual implicit callback-induced multithreading many java applications suffer from in this case. 
+If the sending code is **not part** of an actor (non-actor world), the callback is done in the thread of the receiver, so you get the usual implicit callback-induced multithreading many java applications suffer from. 
 
-Unfortunately Callback has to be an abstract class (performance issues with interfaces). Therefore
+Unfortunately, Callback has to be an abstract class (performance issues with interfaces). Therefore
 one can't use JDK8 Lambda's directly. I added a LambdaCB wrapper class, so you can use:
 
 ```java
@@ -336,6 +336,9 @@ public static class Sample extends Actor {
 sample.getLdaResult( (result) -> { .. } );
 ```
 
+### Calling non-Actor asynchronous API
+
+Using Actors.InThread() one can keep actors single threaded even when calling non-actor asynchronous APIs.
 
 ```java
 [code inside actor]
@@ -345,7 +348,8 @@ badService.query( Actors.InThread( (result) -> {
         [processing]
     }));
 ```
-Note that this does not work with synchronous services (e.g. a blocking WebService call). Actor code is not allowed to block as this quickly will mess up your application (see mext chaper on that).
+
+the `InThread` method ensures the callback coming in some arbitrary thread schedules an message in your actors mailbox, so the actor code stays single threaded.
 
 ### Invoking blocking operations
 
