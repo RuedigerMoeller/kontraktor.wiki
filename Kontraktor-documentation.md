@@ -232,7 +232,58 @@ There are two kinds of callbacks:
 * built in high performance `Callback` class
 * wrap arbitrary callback interfaces using `Actor.InThread()` or `@InThread` annotation (slightly more expensive than the hardwired variant).
 
-#### Callback
+#### Using arbitrary callback interfaces
+
+Using the @InThread parameter annotation one can tell kontraktor to manage transfer of a
+call back call to the senders thread.
+
+```java
+public static interface SomeCallbackHandler {
+    public void callbackReceived( Object result );
+}
+
+public static class Sample extends Actor {
+    int count = 13;
+    public void getResult( @InThread SomeCallbackHandler cb ) {
+        cb.callbackReceived(count);
+    }
+}
+
+```java
+[code in a sending actor]
+Sample bs = SpawnActor(Sample.class);
+bs.getResult( (result) -> {
+        int res = result.intValue(); // runs in my thread
+        [...]
+    });
+```
+
+**Warning:** if @InThread is ommited, the callback will be run unqeued directly in SampleActor's thread, so your actor code becomes multithreaded.
+
+Alternatively you may also use `Actor.InThread()` on caller side to achieve the same without using the
+annotation.
+```java
+public static class Sample extends Actor {
+    int count = 13;
+    public void getResult( SomeCallbackHandler cb ) { // no annotation !
+        cb.callbackReceived(count);
+    }
+}
+
+```java
+[code in a sending actor]
+Sample bs = SpawnActor(Sample.class);
+bs.getResult( Actors.InThread( (result) -> {
+        int res = result.intValue(); // runs in my thread
+        [...]
+    }));
+```
+
+*Note:* if you both annotate and use Actors.InThread(), the result will be enqeued twice to the sender's queue.
+
+*Note:* Using Actors.InThread() one can keep actors single threaded even when calling non-actor asynchronous APIs.
+
+#### Built in Callback class
 
 ```java
 public static class Sample extends Actor {
@@ -284,56 +335,6 @@ public static class Sample extends Actor {
 sample.getLdaResult( (result) -> { .. } );
 ```
 
-#### Using arbitrary callback interfaces
-
-Using the @InThread parameter annotation one can tell kontraktor to manage transfer of a
-call back call to the senders thread.
-
-```java
-public static interface SomeCallbackHandler {
-    public void callbackReceived( Object result );
-}
-
-public static class Sample extends Actor {
-    int count = 13;
-    public void getResult( @InThread SomeCallbackHandler cb ) {
-        cb.callbackReceived(count);
-    }
-}
-
-```java
-[code in a sending actor]
-Sample bs = SpawnActor(Sample.class);
-bs.getResult( (result) -> {
-        int res = result.intValue(); // runs in my thread
-        [...]
-    });
-```
-
-**Warning:** if @InThread is ommited, the callback will be run unqeued directly in SampleActor's thread, so your actor code becomes multithreaded.
-
-Alternatively you may also use `Actor.InThread()` on caller side to achieve the same without using the
-annotation.
-```java
-public static class Sample extends Actor {
-    int count = 13;
-    public void getResult( SomeCallbackHandler cb ) { // no annotation !
-        cb.callbackReceived(count);
-    }
-}
-
-```java
-[code in a sending actor]
-Sample bs = SpawnActor(Sample.class);
-bs.getResult( Actors.InThread( (result) -> {
-        int res = result.intValue(); // runs in my thread
-        [...]
-    }));
-```
-
-*Note:* if you both annotate and use Actors.InThread(), the result will be enqeued twice to the sender's queue.
-
-*Note:* Using Actors.InThread() one can keep actors single threaded even when calling non-actor asynchronous APIs.
 
 ```java
 [code inside actor]
