@@ -1,6 +1,6 @@
-#kontraktor documentation
+##kontraktor documentation
 
-##Introduction
+###Introduction
 
 Kontraktor aims to provide a light weight, high performance and non-invasive implementation of the actor pattern (with some modifications). Kontraktor does not take over your application, nor do I advise you to convert all  classes to actors. 
 
@@ -24,7 +24,7 @@ From an academical point of view, Kontraktor's actor model is not an exact imple
 * dual mailbox system to avoid deadlock issues with simple interaction patterns
 * Aims to structure the threading architecture only (us actors course grained)
 
-##Kontraktor's actor model
+###Kontraktor's actor model
 
 An actor class in kontraktor defines its set of messages by defining `public void` methods. When the actor gets created, the kontraktor framework generates a proxy wrapping the actor implementation. Calls done on the actor(-proxy) get enqueued on the 'mailbox' (workqueue) of an actor and are executed in the thread the actor is assigned to (`DispatcherThread`).
  
@@ -44,13 +44,13 @@ Guarantees/Properties of a 'kontrActor':
 * there is no concept of 'blocking' or waiting (like `Future.get()`) as blocking inside an actor's implementation is the root of all evil. There are special utilities (`Actors.Execute()`) to support calls to traditional synchronous blocking API.
 
 
-## How actors are scheduled
+### How actors are scheduled
 
 In contradiction to the image above, 'work queue' and 'callback queue' are not kept per actor instance. Instead a *`DispatcherThread`* owns those 2 queues. A `DispatcherThread` can run an arbitrary number of actors all sharing the thread and the queues. Frequently you might want to use one thread per actor.
 
 <div align="center"><img align="middle" src="https://github.com/RuedigerMoeller/kontraktor/raw/master/doc/img/Reality.png" alt="kontraktor aktor dispatcher thread"/></div>
 
-## Setting up an Actor
+### Setting up an Actor
 
 I choose the implementation of an asynchronous logger as an example.
 
@@ -104,7 +104,7 @@ Using `SpawnActor()` one can create an actor. 'Spawn' always implies creating a 
 
 Note that the `init()` method already is a message put onto the new actor's queue.
 
-### SpawnActor vs AsActor
+#### SpawnActor vs AsActor
 
 Actors can be created:
 * from inside another actor
@@ -143,7 +143,7 @@ Note that Actors need explicit termination if you they should get stopped. If An
     }
 ```
 
-### this and self()
+#### this and self()
 
 While the standard java 'this' references directly to the actor implementation, the `self()` call
 refers to the queue backed proxy object of an actor. 
@@ -193,7 +193,7 @@ usage of `self()` to have kind of a main loop():
 
 
 
-### Callerside Methods
+#### Callerside Methods
 
 When logging asynchronously one actually wants to use the timestamp at caller side, therefore it needs to
 be provided with each call to our synchronous logger.
@@ -223,7 +223,7 @@ Invoking ´logger.info("Hello");` will do the following:
 CallerSideMethods are rarely used, however they come in handy if you need them (e.g. do sanity checks int the sender's thread).
 
 
-## Callbacks
+### Callbacks
 
 Kontraktor requires a non-blocking style of operation. However it must be possible to retrieve 
 results or value from an actor. Kontraktor uses callbacks for that.
@@ -232,7 +232,7 @@ There are two kinds of callbacks:
 * built in high performance `Callback` class
 * wrap arbitrary callback interfaces using `Actor.InThread()` or `@InThread` annotation (slightly more expensive than the hardwired variant).
 
-### Callback
+#### Callback
 
 ```java
 public static class Sample extends Actor {
@@ -284,7 +284,7 @@ public static class Sample extends Actor {
 sample.getLdaResult( (result) -> { .. } );
 ```
 
-### Using arbitrary callback interfaces
+#### Using arbitrary callback interfaces
 
 Using the @InThread parameter annotation one can tell kontraktor to manage transfer of a
 call back call to the senders thread.
@@ -345,7 +345,7 @@ badService.query( Actors.InThread( (result) -> {
 ```
 Note that this does not work with synchronous services (e.g. a blocking WebService call). Actor code is not allowed to block as this quickly will mess up your application (see mext chaper on that).
 
-## Invoking blocking operations
+### Invoking blocking operations
 
 ```java   
 public static class TestBlockingAPI extends Actor {
@@ -397,7 +397,7 @@ public static class TestBlockingAPI extends Actor {
 }
 ```
 
-## Queue size + Lock Backoff
+### Queue size + Lock Backoff
 
 By default the mailbox is limited to the size of DispatcherThread.DEFAULT_QUEUE_SIZE. The default size can
 be modified using Actors.setDefaultQueueSize(). Additionally one may specify different queue sizes when creating an actor.
@@ -406,7 +406,7 @@ Kontraktor uses spinlocks for efficiency reasons. The backdraw of spin locks is 
 
 The Backoffstrategy can be set on the DispatcherThread object obtained by actor.getDispatcher();. In order to lower idle CPU consumption decrease the number of busy spins and yield cycles.
 
-## Golden rules
+### Golden rules
 
 * Never ever block inside an actor method. This includes calls to blocking systems as well as long running loops. Try to give back control as fast as possible, so the next message or callback can be processed. Consider splitting large jobs/iterations into several smaller invocations on self(). Use Actors.Execute in order to isolate blocking code.
 * Don't mess up with callbacks and get a second thread into an actor's code. Stay single threaded inside an actor
