@@ -226,7 +226,8 @@ CallerSideMethods are rarely used, however they come in handy if you need them (
 ### Callbacks
 
 Kontraktor requires a non-blocking style of operation. However it must be possible to retrieve 
-results or value from an actor. Kontraktor uses callbacks for that.
+results or values from an actor. Kontraktor uses callbacks for that.
+
 There are two kinds of callbacks:
 
 * built in high performance `Callback` class
@@ -234,8 +235,8 @@ There are two kinds of callbacks:
 
 #### Using arbitrary callback interfaces
 
-Using the @InThread parameter annotation one can tell kontraktor to manage transfer of a
-call back call to the senders thread.
+Using the **@InThread** parameter annotation one can tell kontraktor to manage transfer of a
+call back call to the senders thread (by enqueuing on the callback 'mailbox').
 
 ```java
 public static interface SomeCallbackHandler {
