@@ -164,7 +164,7 @@ example for `self()` vs this
     public void someActorMethod(int x) {
         if ( x == 0 )
             return;
-        else if ( x < 100 ) {
+        else if ( x <= 100 ) {
             computeSomething(x); // normal direct method call
         } else {
             self().someActorMethod(100);   // enqueue message to this instance
