@@ -181,7 +181,7 @@ usage of `self()` to have kind of a main loop():
         // note you'd probably use some kind of exponential backoff 
         // using an idleCounter
         if ( noStuffHappened ) {
-            LockSupport.parkNanos(1000*500); 
+            LockSupport.parkNanos(1000*50); 
         }
         if ( ! terminated ) {
             self().mainLoop();
@@ -230,7 +230,7 @@ results or values from an actor. Kontraktor uses callbacks for that.
 
 There are two kinds of callbacks:
 
-* built in high performance `Callback` class
+* built in `Callback` class, acknowledged and handled automatically by kontraktor framework
 * wrap arbitrary callback interfaces using `Actor.InThread()` or `@InThread` annotation (slightly more expensive than the hardwired variant).
 
 #### Using arbitrary callback interfaces
@@ -240,13 +240,13 @@ callback to the senders thread (by enqueuing a message on the sender's callback 
 
 ```java
 public static interface SomeCallbackHandler {
-    public void callbackReceived( Object result );
+    public void myCallback( Object result );
 }
 
 public static class Sample extends Actor {
     int count = 13;
     public void getResult( @InThread SomeCallbackHandler cb ) {
-        cb.callbackReceived(count);
+        cb.myCallback(count);
     }
 }
 
@@ -272,7 +272,7 @@ public static class Sample extends Actor {
 }
 
 ```java
-[code in a sending actor]
+[code in a sending actor]callbackReceived
 Sample bs = SpawnActor(Sample.class);
 bs.getResult( Actors.InThread( (result) -> {
         int res = result.intValue(); // runs in my thread
@@ -308,33 +308,18 @@ bs.getResult( new Callback<Integer>() {
     });
 ```
 
+nicer with lambdas:
+```java
+Sample bs = SpawnActor(Sample.class);
+bs.getResult( (result, error) -> {
+         int res = result.intValue();
+         [...]
+    });
+```
+
 The callback is executed in the thread of the caller/sender. Behind the scenes a wrapper is created. Once the receiver calls `receiveResult()` on the callback, a new message is created and put onto the (callback) queue of the sender.
 
 If the sending code is **not part** of an actor (non-actor world), the callback is done in the thread of the receiver, so you get the usual implicit callback-induced multithreading many java applications suffer from. 
-
-Unfortunately, Callback has to be an abstract class (performance issues with interfaces). Therefore
-one can't use JDK8 Lambda's directly. I added a LambdaCB wrapper class, so you can use:
-
-```java
-Sample bs = SpawnActor(Sample.class);
-bs.getResult( new LambdaCB<Integer>( (result,error) -> {
-        int res = result.intValue();
-        [...]
-    }));
-```
-
-if this still completely annoys you, create a @CallersideMethod, and wrap the LambdaCB.CB before actually enqueuing the call.
-
-```java
-public static class Sample extends Actor {
-    [...]
-    @CallersideMethod public void getLdaResult( LambdaCB.CB<Integer> cb ) {
-        getResult( new LambdaCB(lambda) );
-    }
-}
-...
-sample.getLdaResult( (result) -> { .. } );
-```
 
 ### Calling non-Actor asynchronous API
 
