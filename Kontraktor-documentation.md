@@ -379,7 +379,7 @@ public static class TestBlockingAPI extends Actor {
                             .useDelimiter("\\A")
                             .next();
                 },
-                new LambdaCB<String>( (result, error) -> {
+                (result, error) -> {
                     // processing this is in actor thread
                     System.out.println("content:"+result);
                 })
