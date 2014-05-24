@@ -220,7 +220,7 @@ CallerSideMethods are rarely used, however they come in handy if you need them (
 ### Callbacks
 
 Kontraktor requires a non-blocking style of operation. However it must be possible to retrieve 
-results or values from an actor. Kontraktor uses callbacks for that.
+results or values from an actor. Kontraktor uses callbacks or futures/promises for that.
 
 There are two kinds of callbacks:
 
@@ -230,8 +230,11 @@ There are two kinds of callbacks:
 #### Using arbitrary callback interfaces
 
 Using the **`@InThread`** parameter annotation advises kontraktor to transfer execution of a
-callback to the senders thread (by enqueuing a message on the sender's callback 'mailbox'). This feature
-exists to ease integration of non-actor interfaces. Frequently methods of e.g. a listener interfaces are delivered in a foreign thread thereby forcing your class/actor into multithreading. @InThread manages to schedule calls onto an actors DispatcherThread.
+callback to the senders thread (by enqueuing a message on the sender's callback 'mailbox'). 
+
+> This feature exists to ease integration of non-actor interfaces. Frequently methods of e.g. a listener interfaces are delivered in a foreign thread thereby forcing your class/actor into multithreading. @InThread manages to schedule calls onto an actors DispatcherThread.
+
+If you write an actor based application from scratch, it is favorable to use futures and promises. However frequently one has to deal with mixed threading models if one migrates to actor-style incrementally. Additional we have to be able to deal with non-actor-based libraries.
 
 ```java
 public static interface SomeCallbackHandler {
