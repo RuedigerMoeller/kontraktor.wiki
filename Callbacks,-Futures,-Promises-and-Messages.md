@@ -35,8 +35,7 @@ Another hard-to-achieve task is to send a message to several other actors and co
    // ? how to continue once all results are there ?
 ```
 
-We can create a class implementing Callback and a new variable 'myResult' to save the result received when called back.
-1st try:
+We can create a class implementing Callback and a new variable 'myResult' to save the result received when called back:
 ```java
    CountDownLatch latch = new CountDownLatch(3);
    MyCallback cb1 = (result,error) -> { 
@@ -60,9 +59,9 @@ We can create a class implementing Callback and a new variable 'myResult' to sav
    // TERRIBLY WRONG. NEVER BLOCK OR WAIT !!!!!!!!
    latch.await();
 ```
-Pretty messy and terribly wrong (because: "Never block"). 
-In order to avoid clutter and ease the caller side's code, we can use a Promise.
-Using a Promise we can move creation of the Callback (Promise is a subclass of Callback) from callerside inside the 'computeSomething()' method.
+Pretty messy and **terribly wrong** (because: **"Never block"**). 
+In order to avoid clutter and ease the caller side's code, we can use a `Promise`.
+Using a `Promise`, we can move creation of the `Callback` from sender side to inside the `computeSomething()` method. `Promise` implements `Future` which is a subclass of `Callback`.
 
 ```java
 // note Future is the interface, Promise the implementation
@@ -71,19 +70,22 @@ public Future<Double> computeSomething() {
    return new Promise( result );
 }
 ```
-Since a Future inherits call back, the caller can now write:
-the caller then does something like:
+Since `Future` inherits `Callback`, the caller can now write:
 ```java
    Future result = actor.computeSomething();
    result.then((result,error) -> System.out.print("result:"+result) );
 ```
 or more elegant:
 ```java
-   actor.computeSomething().then((result,error) -> System.out.print("result:"+result) );
+   actor.computeSomething().then(
+      (result,error) -> System.out.print("result:"+result) 
+   );
 ```
-Actually we just moved the callback code outside the '()' of the method call, thereby reducing code nesting.
 
-We can take this a step further. Consider the computation involves calling another asynchronous method on another actor. We can now return an 'empty, unfulfilled' Promise which is fulfilled later on.
+We just moved the callback code outside the '(..)' of the method call, thereby reducing code nesting by one level.
+
+We can take this a step further. Consider the computation involves calling another asynchronous method on another actor. We can return an 'unfulfilled' `Promise` immediately which is fulfilled later on (by calling `resultReceived` on the `Promise`).
+
 ```java
 public Future<Double> computeSomething() {
    Promise promise = new Promise<Double>();
