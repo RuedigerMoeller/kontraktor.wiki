@@ -181,7 +181,7 @@ Message msg = currentMsg();
 
 > **`$$()`** is a static method of the `Actors` class, its favorable to `import static` the `Actors` class. Messages obtained with `$$()` have a `null`-target, so you have to provide a target actor later on like `message.send(actor)`
 
-While $$() creates Message Objects with null target, there is the `$()` at the `Actor` class. With `$()` message object have the target of the actor instance the `$()` is called on.
+While `$$()` creates Message Objects with null target, there is the `$()` at the `Actor` class. With `$()` message object have the target of the actor instance the `$()` is called on.
 
 #### Message Sequence
 
