@@ -145,7 +145,11 @@ act[0].sleep()
   .then( (r,e) -> act[2].sleep() )
 ...
 ```
+
+
 #### `then` vs `filter`
+
+[pending]
 
 #### Conclusion
 
