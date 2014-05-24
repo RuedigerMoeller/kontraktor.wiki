@@ -21,7 +21,7 @@ Classes+Objects still make up data structures, business entities and processing 
 From an academical point of view, Kontraktor's actor model is not an exact implementation of the 'official' actor model. It provides 
 * strong guarantees regarding message ordering
 * results of a message are passed to the sender in a callback style for high performance, (with Kontraktor
-1.1 Promise and Futures are introduced). See CallbacksPromiseAndFutures.
+1.1 [Promise and Futures]() are introduced).
 * dual mailbox system to avoid deadlock issues with simple interaction patterns
 * Aims to structure the threading architecture only (usage of actors course grained, no replacement for classes)
 
