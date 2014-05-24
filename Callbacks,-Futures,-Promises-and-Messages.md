@@ -204,7 +204,7 @@ MessageSequence sequence = currentSequence();
 `Messages` and `MessageSequence`'s can be sent, yielded, exec'ed (executed one after another) and manipulated.
 I admit I have not yet discovered the potential of this feature, however in general having another level of abstraction can help to implement elegant concepts.
 
-Example on how to init a hoarde of SubActors, wait for them then signal completion to a `finished` `Promise`:
+Example on how to init a hoarde of sub actors, after they signal completion, fulfil a `finished` `Promise`:
 ```java
 final SleepActor sleepers[] = new SleepActor[4];
 for (int i = 0; i < sleepers.length; i++) {
