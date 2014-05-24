@@ -56,7 +56,7 @@ In contradiction to the image above, 'work queue' and 'callback queue' are not k
 I choose the implementation of an asynchronous logger as an example.
 
 ```java
-public class AsyncLogger extends Actor {
+public class AsyncLogger extends Actor<AsyncLogger> {
 
     Logger logger;
 
@@ -243,7 +243,7 @@ public static interface SomeCallbackHandler {
     public void myCallback( Object result );
 }
 
-public static class Sample extends Actor {
+public static class Sample extends Actor<Sample> {
     int count = 13;
     public void getResult( @InThread SomeCallbackHandler cb ) {
         cb.myCallback(count);
@@ -264,7 +264,7 @@ bs.getResult( (result) -> {
 Alternatively you may also use `Actor.InThread()` on caller side to achieve the same without using the
 annotation.
 ```java
-public static class Sample extends Actor {
+public static class Sample extends Actor<Sample> {
     int count = 13;
     public void getResult( SomeCallbackHandler cb ) { // no annotation !
         cb.callbackReceived(count);
@@ -286,7 +286,7 @@ bs.getResult( Actors.InThread( (result) -> {
 The `Callback` class is known to the internal framework of kontraktor. Execution is scheduled by kontraktor without the need for annotation.
 
 ```java
-public static class Sample extends Actor {
+public static class Sample extends Actor<Sample> {
     int count = 13;
     public void getResult( Callback<Integer> cb ) {
         cb.receiveResult(count,null);
@@ -343,7 +343,7 @@ the `InThread` method ensures the callback coming in some arbitrary thread sched
 ### Invoking blocking operations
 
 ```java   
-public static class TestBlockingAPI extends Actor {
+public static class TestBlockingAPI extends Actor<TestBlockingAPI> {
     public void get( final String url, final Callback<String> content ) {
         final Thread myThread = getDispatcher();
         Actors.Execute(
@@ -371,7 +371,7 @@ public static class TestBlockingAPI extends Actor {
 
 same using lambdas (I really like them)
 ```java   
-public static class TestBlockingAPI extends Actor {
+public static class TestBlockingAPI extends Actor<TestBlockingAPI> {
     public void get( final String url, final Callback<String> content ) {
         final Thread myThread = getDispatcher();
         Actors.Execute( 
