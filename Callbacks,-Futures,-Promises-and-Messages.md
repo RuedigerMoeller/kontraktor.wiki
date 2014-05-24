@@ -168,7 +168,9 @@ import static de.ruedigermoeller.kontraktor.Actors.*;
 [...]
 Message msg = msg($$(SleepActor.class).init("saved message"));
 ```
-Technically $$() creates a proxy class which enqueues incoming method calls into a thread local array.
+Technically $$() creates a proxy class which enqueues incoming method calls into a thread local array, which then is cleared using one of the `msg(), currentMsg(), seq(), currentSeq()` methods. Therefore its pointless to try to build up MessageSequences across a complete call chain.
+
+> Only regular public messages (=methods in kontraktor) can be used this way. Messages or `@Callerside` or built in Actor methods cannot be obtained. There are only a few sanity checks, so take care.
 
 This gets clearer if you want to obtain a message object for a 'void' method (somewhat ugly, but not 'workaroundable' [cannot pass void as parameter type to a method] ).
 ```java
