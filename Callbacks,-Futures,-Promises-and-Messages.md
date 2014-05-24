@@ -187,6 +187,6 @@ for (int i = 0; i < sleepers.length; i++) {
     sleepers[i] = SpawnActor(SleepActor.class);
 }
 
-msg( $$(SleepActor.class).getName() ).yield( sleepers ).then( finished );
+msg( $$(SleepActor.class).init() ).yield( sleepers ).then( finished );
 ```
 
