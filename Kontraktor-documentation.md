@@ -318,6 +318,10 @@ The callback is executed in the thread of the caller/sender. Behind the scenes a
 
 If the sending code is **not part** of an actor (non-actor world), the callback is done in the thread of the receiver, so you get the usual implicit callback-induced multithreading many java applications suffer from. 
 
+#### Futures and Promises
+
+
+
 ### Calling non-Actor asynchronous API
 
 Using Actors.InThread() one can keep actors single threaded even when calling non-actor asynchronous APIs.
