@@ -188,16 +188,16 @@ While `$$()` creates Message Objects with null target, there is the `$()` at the
 ```java
 [...]
 MessageSequence sequence = 
-  seq( workA.$().doWork(..),
-       workB.$().doSomething(...),
-       workC.$().doDifferentWork(...),
+  seq( workerA.$().doWork(..),
+       workerB.$().doSomething(...),
+       workerC.$().doDifferentWork(...),
   );
 ```
 again if 'void' returning messages are involved you need:
 ```java
-workA.$().doWork(..);
-workB.$().doSomething(...);
-workC.$().doDifferentWork(...);
+workerA.$().doWork(..);
+workerB.$().doSomething(...);
+workerC.$().doDifferentWork(...);
 MessageSequence sequence = currentSequence();
 ```
 
