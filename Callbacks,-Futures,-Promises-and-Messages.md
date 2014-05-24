@@ -155,7 +155,7 @@ act[0].sleep()
 
 #### Conclusion
 
-Futures are much more convenient once you get used to them, however its easy to create mind-boggling code using futures. My advise is to start with plain Callback's, you'll find yourself when you need futures.
+Futures are much more convenient once you get used to them, however its easy to create mind-boggling code using futures. My advise is to start with plain Callback's, you'll find out yourself when you need futures.
 By the time you'll probably use messages returning futures everywhere.
 
 #### Performance
