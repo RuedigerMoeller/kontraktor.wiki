@@ -189,7 +189,9 @@ usage of `self()` to have kind of a main loop():
 
 When logging asynchronously one actually wants to use the timestamp at caller side, therefore it needs to
 be provided with each call to our synchronous logger.
-To ease this, there is the possibility to execute methods in the callers threads using the @CallerSideMethod annotation. **Callerside methods have no access to the state of the actor, they only may call other methods of an actor**. This is enforced by the runtime as a callerside method is invoked on the wrapping 'proxy' object of an actor, holding no state.
+To ease this, there is the possibility to execute methods in the callers threads using the @CallerSideMethod annotation. 
+
+> **Callerside methods have no access to the state of the actor, they only may call other methods of an actor**. This is enforced by the runtime as a callerside method is invoked on the wrapping 'proxy' object of an actor, holding no state.
 
 ```java
     @CallerSideMethod public void info(String s) {
