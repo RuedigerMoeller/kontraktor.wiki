@@ -96,7 +96,9 @@ public Future<Double> computeSomething() {
 ```
 so the caller will enter his "then" action once the two nested asynchronous calls have completed.
 
-But back to the problem of waiting for several calls to complete. With Futures this is much easier to achieve:
+But back to the problem of waiting for several calls to complete. With Futures this is much easier to achieve.
+Consider this actor which emulates having some computational work in its 'sleep' message handler.
+
 ```java
     // sample actor to simulate some random work
     public static class SleepActor extends Actor<SleepActor> {
@@ -132,7 +134,9 @@ inside a calling actor:
 ```
 the 'then' closure will be executed once all operations (which run in parallel) are completed.
 
-BTW: executing in order one after another:
+> Side note: `class SleepActor extends Actor<SleepActor>` is a trick to enable correct typing of the `self()` method.
+
+> Side note: executing in order one after another:
 ```java
 act[0].sleep()
   .then( (r,e) -> act[1].sleep() )
