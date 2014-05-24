@@ -232,7 +232,7 @@ There are two kinds of callbacks:
 Using the **`@InThread`** parameter annotation advises kontraktor to transfer execution of a
 callback to the senders thread (by enqueuing a message on the sender's callback 'mailbox'). 
 
-> This feature exists to ease integration of non-actor interfaces. Frequently methods of e.g. a listener interfaces are delivered in a foreign thread thereby forcing your class/actor into multithreading. @InThread manages to schedule calls onto an actors DispatcherThread.
+> This feature exists to ease integration with non-actor code. Frequently methods of e.g. a listener interfaces are delivered in a foreign thread thereby forcing your class/actor into multithreading. @InThread manages to schedule calls onto an actors DispatcherThread.
 
 If you write an actor based application from scratch, it is favorable to use futures and promises. However frequently one has to deal with mixed threading models if one migrates to actor-style incrementally. Additional we have to be able to deal with non-actor-based libraries.
 
