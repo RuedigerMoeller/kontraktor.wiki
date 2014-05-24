@@ -42,7 +42,7 @@ Guarantees/Properties of a 'kontrActor':
 * messages should be immutable to avoid hidden sharing of state. For kontraktor this means arguments passed to an actor call must be immutable.
 * kontraktor does no hidden copying of message data. Parameters of a message-method are passed by reference same as with ordinary method calls.
 * code of a callback runs 'later' (gets enqueued).
-* there is no concept of 'blocking' or waiting (like `Future.get()`) as blocking inside an actor's implementation is the root of all evil. There are special utilities (`Actors.Execute()`) to support calls to traditional synchronous blocking API.
+* there is no concept of 'blocking' or waiting (like `java.conc.Future.get()`) as blocking inside an actor's implementation is the root of all evil. There are special utilities (`Actors.Execute()`) to support calls to traditional synchronous blocking API.
 
 
 ### How actors are scheduled
@@ -90,6 +90,8 @@ public class AsyncLogger extends Actor {
 * all actors have to extend `Actor`
 * actors cannot have constructors. Instead initialization is done using a init method. Reason is, the init() method gets dispatched as a message to the actor, so run's in the actor's dispatcher thread.
 * overloading is *not* supported. This means each method has to have a unique name.
+* all public methods become 'messages' of the actor. If they are called from outside, they are executed asynchronously by adding the call as a message to the Actors queue.
+* a message (=public method) has to return either `void` or `Future<>`, else an exception will be raised at instantiation time.
 
 Using `SpawnActor()` one can create an actor. 'Spawn' always implies creating a new `DispatcherThread` scheduling the newly created actor.
 
