@@ -3,9 +3,9 @@ Callbacks are the most honest and easiest to understand method on how to pass re
 ###What is a Future
 
 To avoid metaphysics here ("a handle for a computational result avaiable in the future"), I'll try to explain it from a very technical perspective.
-Note that in Kontraktor 'Future' is an interface and 'Promise' is the implementation of that interface. So they are kind of synonym.
+Note that in Kontraktor, 'Future' is an interface and 'Promise' is the implementation of that interface. So they are kind of synonym.
 
-think of the followoing actor method:
+think of the following actor method:
 
 ```java
 public void computeSomething( Callback resultReceiver ) {
@@ -15,7 +15,7 @@ public void computeSomething( Callback resultReceiver ) {
 ```
 the caller then does something like:
 ```java
-   actor.computeSomething( (result,error) -> { System.out.print("result:"+result) } );
+   actor.computeSomething( (result,error) -> System.out.print("result:"+result) );
 ```
 
 This seems ok, however what if I want to execute three tasks in order, before continuing ? I'd get awkward nested code, as the 2cnd call has to be done inside the callback handler of the first and so on ..
@@ -70,14 +70,15 @@ Since a Future inherits call back, the caller can now write:
 the caller then does something like:
 ```java
    Future result = actor.computeSomething();
-   result.then((result,error) -> { System.out.print("result:"+result) } );
+   result.then((result,error) -> System.out.print("result:"+result) );
 ```
 or more elegant:
 ```java
-   actor.computeSomething().then((result,error) -> { System.out.print("result:"+result) } );
+   actor.computeSomething().then((result,error) -> System.out.print("result:"+result) );
 ```
-Actually we just moved the callback code outside the '()' of the method call, thereby reducing nesting.
-We can take this a step further. Consider the computation involves calling another asynchronous method on another actor, we can even return an 'empty' promise which is fulfilled later on.
+Actually we just moved the callback code outside the '()' of the method call, thereby reducing code nesting.
+
+We can take this a step further. Consider the computation involves calling another asynchronous method on another actor. We can now return an 'empty, unfulfilled' Promise which is fulfilled later on.
 ```java
 public Future<Double> computeSomething() {
    Promise promise = new Promise<Double>();
@@ -89,7 +90,6 @@ public Future<Double> computeSomething() {
 so the caller will enter his "then" action once the two nested asynchronous calls have completed.
 
 But back to the problem of waiting for several calls to complete. With Futures this is much easier to achieve:
-
 ```java
     // sample actor to simulate some random work
     public static class SleepActor extends Actor<SleepActor> {
@@ -124,14 +124,69 @@ inside a calling actor:
        });
 ```
 the 'then' closure will be executed once all operations (which run in parallel) are completed.
-Executing them in order one after another:
+
+BTW: executing in order one after another:
 ```java
 act[0].sleep()
   .then( (r,e) -> act[1].sleep() )
   .then( (r,e) -> act[2].sleep() )
 ...
 ```
+#### `then` vs `filter`
 
+#### Conclusion
 
+Futures are much more convenient once you get used to them, however its easy to create mind-boggling code using futures. My advise is to start with plain Callback's, you'll find yourself when you need futures.
+By the time you'll probably use messages returning futures everywhere.
 
+#### Performance
+
+Pure Callbacks are preferable when you have very time critical code and there is not much work to do inside an actor's message. Because an actor's message implementation cannot know wether the caller needs a future, it always has to create the resulting Promise, even if it is not used later on.
+
+###Messages
+
+As public methods of an actor are always treated as messages, there is no natural way of obtaining a 'message Object'. However there is a solution:
+```java
+import static de.ruedigermoeller.kontraktor.Actors.*;
+[...]
+Message msg = msg($$(SleepActor.class).init("saved message"));
+```
+Technically $$() creates a proxy class which enqueues incoming method calls into a thread local array.
+
+This gets clearer if you want to obtain a message object for a 'void' method (somewhat ugly, but not 'workaroundable' [cannot pass void as parameter type to a method] ).
+```java
+[...]
+$$(SleepActor.class).voidMethod("saved message");
+Message msg = currentMsg();
+```
+
+its also possible to record a sequence of message calls. While $$() creates Message Objects with a null-target, so you have to provide a target actor later on like `message.send(actor)`, there is the $() method defined at each actor, which creates a list of messages with a preset target:
+```java
+[...]
+MessageSequence sequence = 
+  seq( workA.$().doWork(..),
+       workB.$().doSomething(...),
+       workC.$().doDifferentWork(...),
+  );
+```
+again if 'void' returning messages are involved you need:
+```java
+workA.$().doWork(..);
+workB.$().doSomething(...);
+workC.$().doDifferentWork(...);
+MessageSequence sequence = currentSequence();
+```
+
+Messages and MessageSequences can be sent, yielded, exec'ed (executed one after another) and manipulated.
+I admit I myself have not yet discovered a lot of meaningful applications, however like always: Having a another meta-level enables elegant concepts.
+
+Example on how to init a hoarde of SubActors, wait for them then signal completion to a `finished` `Promise`:
+```java
+final SleepActor sleepers[] = new SleepActor[4];
+for (int i = 0; i < sleepers.length; i++) {
+    sleepers[i] = SpawnActor(SleepActor.class);
+}
+
+msg( $$(SleepActor.class).getName() ).yield( sleepers ).then( finished );
+```
 
