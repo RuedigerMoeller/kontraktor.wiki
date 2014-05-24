@@ -237,7 +237,8 @@ There are two kinds of callbacks:
 #### Using arbitrary callback interfaces
 
 Using the **`@InThread`** parameter annotation advises kontraktor to transfer execution of a
-callback to the senders thread (by enqueuing a message on the sender's callback 'mailbox').
+callback to the senders thread (by enqueuing a message on the sender's callback 'mailbox'). This feature
+exists to ease integration of non-actor interfaces. Frequently methods of e.g. a listener interfaces are delivered in a foreign thread thereby forcing your class/actor into multithreading. @InThread manages to schedule calls onto an actors DispatcherThread.
 
 ```java
 public static interface SomeCallbackHandler {
