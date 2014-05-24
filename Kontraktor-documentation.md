@@ -269,7 +269,6 @@ public static class Sample extends Actor {
     }
 }
 
-```java
 [code in a sending actor]callbackReceived
 Sample bs = SpawnActor(Sample.class);
 bs.getResult( Actors.InThread( (result) -> {
