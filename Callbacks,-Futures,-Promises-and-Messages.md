@@ -23,7 +23,7 @@ the caller then does something like:
    actor.computeSomething( (result,error) -> System.out.print("result:"+result) );
 ```
 
-But what if I want to wait before for three tasks in non-concurrently in order, before continuing ? I'd get awkward nested code, as the 2cnd call has to be done inside the callback handler of the first and so on.
+But what if I want to execute three tasks sequentially before continuing ? I'd get awkward nested code, as the 2cnd call has to be done inside the callback handler of the first one and so on.
 
 > With actor's its easy to write asynchronous calls, but it can be tricky to write synchronous, ordered sequences.
 
