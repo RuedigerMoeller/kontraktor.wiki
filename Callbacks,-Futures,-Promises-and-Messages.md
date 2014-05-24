@@ -115,6 +115,10 @@ Consider this actor which emulates having some computational work in its 'sleep'
 
     }
 ```
+
+> Side note: `class SleepActor extends Actor<SleepActor>` is a trick to enable correct typing of the `self()` method.
+
+
 inside a calling actor:
 ```java
    // somewhere in init
@@ -133,9 +137,6 @@ inside a calling actor:
        });
 ```
 the 'then' closure will be executed once all operations (which run in parallel) are completed.
-
-> Side note: `class SleepActor extends Actor<SleepActor>` is a trick to enable correct typing of the `self()` method.
-
 
 > Side note: executing in order one after another:
 ```java
