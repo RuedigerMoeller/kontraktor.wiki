@@ -115,7 +115,7 @@ Actors can be created:
 
 If created from outside the actor system, `AsActor()` and `SpawnActor()` behave identical.
 If created from inside an actor, `AsActor()` schedules the newly created actor on the DispatchingThread of the current actor (no thread created) whereas `SpawnActor` always creates a new DispatchingThread for the newly created actor.
-Note there are also ways to explicitely pass the DispatchingThread an Actor is run off to theses methods. The DispatchingThread of an actor can be obtained from an actor using `getDispatcher()`.
+Note there are also ways to explicitely pass the DispatchingThread an Actor is run off. The DispatchingThread of an actor can be obtained from an actor using `getDispatcher()`.
 
 Example:
 ```java
@@ -198,7 +198,7 @@ To ease this, there is the possibility to execute methods in the callers threads
 ```java
     @CallerSideMethod public void info(String s) {
         // logCount variable will be 0 always here as this method is executed in the proxy,
-        // not the actual actor
+        // not the actual actor to these methods
         infoTim(System.currentTimeMillis(), s);
     }
 
@@ -322,6 +322,7 @@ If the sending code is **not part** of an actor (non-actor world), the callback 
 
 #### Futures and Promises
 
+(see also [Callbacks,-Futures,-Promises-and-Messages](https://github.com/RuedigerMoeller/kontraktor/wiki/Callbacks,-Futures,-Promises-and-Messages) )
 
 
 ### Calling non-Actor asynchronous API
