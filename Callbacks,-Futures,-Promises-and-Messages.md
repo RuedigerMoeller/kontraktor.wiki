@@ -201,8 +201,8 @@ workC.$().doDifferentWork(...);
 MessageSequence sequence = currentSequence();
 ```
 
-Messages and MessageSequences can be sent, yielded, exec'ed (executed one after another) and manipulated.
-I admit I myself have not yet discovered a lot of meaningful applications, however like always: Having a another meta-level enables elegant concepts.
+`Messages` and `MessageSequence`'s can be sent, yielded, exec'ed (executed one after another) and manipulated.
+I admit I have not yet discovered the potential of this feature, however in general having another level of abstraction can help to implement elegant concepts.
 
 Example on how to init a hoarde of SubActors, wait for them then signal completion to a `finished` `Promise`:
 ```java
@@ -211,6 +211,6 @@ for (int i = 0; i < sleepers.length; i++) {
     sleepers[i] = SpawnActor(SleepActor.class);
 }
 
-msg( $$(SleepActor.class).init() ).yield( sleepers ).then( finished );
+msg( $$(SleepActor.class).init() ).yield( sleepers ).then( finished ); // yay !
 ```
 
