@@ -1,7 +1,7 @@
 Callbacks are a 'honest' and easy to understand methodology to pass results from an asynchronous actor-message-call back to the calling actor. 
 However there are use cases, where things get messy if solved with callbacks. Therefore Futures/Promises have been introduced with Kontraktor 1.1.
 
-###What is a Future
+###What is a Future ?
 
 To avoid mystic explanations ("a handle for a computational result avaiable in the future"), I'll try to explain it from a very technical perspective.
 
@@ -135,6 +135,7 @@ inside a calling actor:
 the 'then' closure will be executed once all operations (which run in parallel) are completed.
 
 > Side note: `class SleepActor extends Actor<SleepActor>` is a trick to enable correct typing of the `self()` method.
+
 
 > Side note: executing in order one after another:
 ```java
