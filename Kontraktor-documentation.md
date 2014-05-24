@@ -154,7 +154,7 @@ In order to avoid casts, use `extends Actor<[your actor class here]>`.
 public class HttpActorServer extends Actor<HttpActorServer> { ..
 ```
 
-example for `self()` vs this
+example for `self()` vs `this`
 ```java
     public void someActorMethod(int x) {
         if ( x == 0 )
