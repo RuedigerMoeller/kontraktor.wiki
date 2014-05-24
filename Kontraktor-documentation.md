@@ -117,7 +117,7 @@ Note there are also ways to explicitely pass the DispatchingThread an Actor is r
 
 Example:
 ```java
-public class HttpActorServer extends Actor {
+public class HttpActorServer extends Actor<HttpActorServer> {
 
     AsyncLogger logger;
     RequestProcessor processor;
@@ -148,16 +148,10 @@ Note that Actors need explicit termination if they should stop. If An Actor spaw
 
 While the standard java 'this' references directly to the actor implementation, the `self()` call
 refers to the queue backed proxy object of an actor. 
-In order to avoid casts, just add a correctly typed getter to your actor:
+In order to avoid casts, use `extends Actor<[your actor class here]>`.
 
 ```java
-public class HttpActorServer extends Actor {
-    [...]
-    @Override protected HttpActorServer self() {
-        return super.self();
-    }
-    [...]
-}
+public class HttpActorServer extends Actor<HttpActorServer> { ..
 ```
 
 example for `self()` vs this
@@ -190,9 +184,6 @@ usage of `self()` to have kind of a main loop():
         }
     }
 ```
-
-
-
 
 #### Callerside Methods
 
