@@ -1,11 +1,14 @@
-Callbacks are the most honest and easiest to understand method on how to pass results from an asynchronous call back to the calling actor. However there are frequent use cases, where things get messy if solved with callbacks. Therefore Futures/Promises have been introduced with Kontraktor 1.1.
+Callbacks are a 'honest' and easy to understand methodology to pass results from an asynchronous actor-message-call back to the calling actor. 
+However there are use cases, where things get messy if solved with callbacks. Therefore Futures/Promises have been introduced with Kontraktor 1.1.
 
 ###What is a Future
 
-To avoid metaphysics here ("a handle for a computational result avaiable in the future"), I'll try to explain it from a very technical perspective.
-Note that in Kontraktor, 'Future' is an interface and 'Promise' is the implementation of that interface. So they are kind of synonym.
+To avoid mystic explanations ("a handle for a computational result avaiable in the future"), I'll try to explain it from a very technical perspective.
 
-think of the following actor method:
+> In Kontraktor, `Future` is an interface and `Promise` is the implementation of that interface. 
+> So they are kind of synonym.
+
+think of the following actor method (or message):
 
 ```java
 public void computeSomething( Callback resultReceiver ) {
@@ -18,7 +21,9 @@ the caller then does something like:
    actor.computeSomething( (result,error) -> System.out.print("result:"+result) );
 ```
 
-This seems ok, however what if I want to execute three tasks in order, before continuing ? I'd get awkward nested code, as the 2cnd call has to be done inside the callback handler of the first and so on ..
+But what if I want to wait before for three tasks in non-concurrently in order, before continuing ? I'd get awkward nested code, as the 2cnd call has to be done inside the callback handler of the first and so on.
+
+> With actor's its easy to write asynchronous calls, but it can be tricky to write synchronous, ordered sequences.
 
 Another hard-to-achieve task is to send a message to several other actors and continue processing (without blocking or waiting) once all messages have been replied:
 
