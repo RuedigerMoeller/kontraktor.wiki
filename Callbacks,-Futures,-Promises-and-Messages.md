@@ -206,13 +206,13 @@ MessageSequence sequence = currentSequence();
 `Messages` and `MessageSequence`'s can be sent, yielded, exec'ed (executed one after another) and manipulated.
 I admit I have not yet discovered the potential of this feature, however in general having another level of abstraction can help to implement elegant concepts.
 
-Example on how to init a hoarde of sub actors, after they signal completion, fulfil a `finished` `Promise`:
+Example on how to init a hoarde of sub actors, after they signal completion, fullfil a `finished` `Promise`:
 ```java
-final SleepActor sleepers[] = new SleepActor[4];
-for (int i = 0; i < sleepers.length; i++) {
-    sleepers[i] = SpawnActor(SleepActor.class);
+final SleepActor workers[] = new SleepActor[4];
+for (int i = 0; i < workers.length; i++) {
+    workers[i] = SpawnActor(SleepActor.class);
 }
 
-msg( $$(SleepActor.class).init() ).yield( sleepers ).then( finished ); // yay !
+msg( $$(SleepActor.class).init() ).yield( workers ).then( finished ); // yay !
 ```
 
