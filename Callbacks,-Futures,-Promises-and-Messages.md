@@ -25,7 +25,7 @@ the caller then does something like:
 
 But what if I want to execute three tasks sequentially before continuing ? I'd get awkward nested code, as the 2cnd call has to be done inside the callback handler of the first one and so on.
 
-> With actor's its easy to write asynchronous calls, but it can be tricky to write synchronous, ordered sequences.
+> With actor's its easy to write asynchronous calls, but it can be tricky to write sequential, ordered execution sequences.
 
 Another hard-to-achieve task is to send a message to several other actors and continue processing (without blocking or waiting) once all messages have been replied:
 
