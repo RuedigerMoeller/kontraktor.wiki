@@ -344,14 +344,15 @@ the `InThread` method ensures the callback coming in some arbitrary thread sched
 
 ```java   
 public static class TestBlockingAPI extends Actor<TestBlockingAPI> {
-    public Future<String> get( final String url ) {
-        Promise<String> content = new Promise();
-        Execute( // execute a blocking call async using Actors.Execute
-                () -> new Scanner( new URL(url).openStream(), "UTF-8" ).useDelimiter("\\A").next() 
-            )
-            .then(content); // fulfill promise
-        return content;
-    }
+  public Future<String> get( final String url ) {
+    Promise<String> content = new Promise();
+
+    Execute( // execute a blocking call async using Actors.Execute
+      () -> new Scanner( new URL(url).openStream(), "UTF-8" ).useDelimiter("\\A").next() 
+    ).then(content); // fulfill promise
+
+    return content;
+  }
 }
 ```
 
