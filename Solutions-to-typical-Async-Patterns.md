@@ -10,11 +10,15 @@ While price events covering different stocks can be executed out-of-order concur
 
 e.g. 
 ```
-2 Events: [BMW,100,12.14], [FDAX,500,1.14] => make async calls => "BMW" query response is received first, so reordering happens.
+2 Events: [BMW,100,12.14], [FDAX,500,1.14] 
+=> make async calls 
+=> "BMW" query response is received first, so reordering happens.
 ```
 This case is not problematic, but now this one should not happen:
 ```
-2 Events: [BMW,100,12.14], [BMW,500,12.16] => make async calls => "BMW,100,12.14" query response is received first, so reordering happens. But we would have need to process [BMW,500,12.16] first !!
+2 Events: [BMW,100,12.14], [BMW,500,12.16] 
+=> make async calls 
+=> "BMW,100,12.14" query response is received first, so reordering happens. But we would have need to process [BMW,500,12.16] first !!
 ```
 So you have a stream of events containing an 'item'-bound requirement for ordered execution.
 
@@ -27,19 +31,21 @@ The ticket machine schedules processing such that all processing to a single ite
 
 ```java
 public void $process( StockEvent stock, final long sequence ) {
-    machine.getTicket(stock.getName()).then( (Future finSignal, Object error) -> {
-        // async query
-        grid.$query("some query where x=$stock.quantity").then( (queryresult, error) -> {
-            // query result received
-            // compute, compute, compute
-            // update something
+  machine.getTicket(stock.getName()).then( (Future finSignal, Object error) -> {
+    // async query
+    grid.$query("some query where x=$stock.quantity").then( (queryresult, error) -> {
+      // query result received
+      [compute, compute, compute];
+      [other async stuff might be here];
+      [update something]
 
-            // now tell ticket machine you are done and it might trigger the next event for
-            // this stock if present
-            finSignal.receiveResult("done", null); // "done" is just a dummy, only signal needed
-        });
+      // now tell ticket machine you are done and it might trigger the next event for
+      // this stock if present
+      finSignal.receiveResult("done", null); // "done" is just a dummy, only signal needed
     });
+  });
 }
 ```
 
+Note the ticket machine only holds queues in case a second price event for "BM" comes in while the previous one is still being processed. So even if there are 100k different stocks, you won't get into memory trouble.
 
