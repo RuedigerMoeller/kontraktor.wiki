@@ -29,7 +29,7 @@ The ticket machine now helps in ordering.
  2. you receive a future and register your processing routine as callback on this future.
  3. the ticket machine calls your processing closure giving in a new future you have to call once processing of your item is finished.
 
-The ticket machine schedules processing such that all processing to a single item are processed in order, events to unrelated items are processed concurrently.
+The ticket machine schedules processing such that all events to a single item are processed in order, events to unrelated items are processed concurrently.
 
 ```java
 public void $process( StockEvent stock, long sequence ) {
