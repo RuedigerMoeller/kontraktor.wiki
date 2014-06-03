@@ -56,4 +56,4 @@ Note the ticket machine only holds queues in case a second price event for e.g. 
 
 Note this problem could also be solved by having a dedicated actor for each Stock, however this will be problematic once you face streams with a huge amount of different items (=stocks).
 
-A full example can be found [here](https://github.com/RuedigerMoeller/kontraktor/blob/master/src/test/java/kontraktor/TicketMachineTest.java)
+A full (unfortunately jdk7-no-lambdas-style) example can be found [here](https://github.com/RuedigerMoeller/kontraktor/blob/master/src/test/java/kontraktor/TicketMachineTest.java)
