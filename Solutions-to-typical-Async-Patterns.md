@@ -18,7 +18,9 @@ This case is not problematic, but now this one should not happen:
 ```
 2 Events: [BMW,100,12.14], [BMW,500,12.16] 
 => make async calls 
-=> "BMW,100,12.14" query response is received first, so reordering happens. But we would have need to process [BMW,500,12.16] first !!
+=> "BMW,100,12.14" query response is received first, 
+so reordering happens. But we would have need to 
+process [BMW,500,12.16] first !!
 ```
 So you have a stream of events containing an 'item'-bound requirement for ordered execution.
 
@@ -33,19 +35,25 @@ The ticket machine schedules processing such that all processing to a single ite
 public void $process( StockEvent stock, final long sequence ) {
   machine.getTicket(stock.getName()).then( (Future finSignal, Object error) -> {
     // async query
-    grid.$query("some query where x=$stock.quantity").then( (queryresult, error) -> {
-      // query result received
-      [compute, compute, compute];
-      [other async stuff might be here];
-      [update something]
+    grid.$query("some query where x=$stock.quantity").then( 
+      (queryresult, error) -> {
+        // query result received
+        [compute, compute, compute];
+        [other async stuff might be here];
+        [update something]
 
-      // now tell ticket machine you are done and it might trigger the next event for
-      // this stock if present
-      finSignal.receiveResult("done", null); // "done" is just a dummy, only signal needed
+        // now tell ticket machine you are done and it 
+        // might trigger the next event for
+        // this stock if present
+        // "done" is just a dummy, only signal needed
+        finSignal.receiveResult("done", null); 
     });
   });
 }
 ```
 
-Note the ticket machine only holds queues in case a second price event for "BM" comes in while the previous one is still being processed. So even if there are 100k different stocks, you won't get into memory trouble.
+Note the ticket machine only holds queues in case a second price event for e.g. "BMW" comes in while the previous one is still being processed. So even if there are 100k different stocks, you won't get into memory trouble. This way processing can be single threaded and asynchronous, only in rare cases (e.g. you receive a sequence for a single stock) your actor thread will be idle.
 
+Note this problem could also be solved by having a dedicated actor for each Stock, however this will be problematic once you face streams with a huge amount of different items (=stocks).
+
+A full example can be found [here](https://github.com/RuedigerMoeller/kontraktor/blob/master/src/test/java/kontraktor/TicketMachineTest.java)
