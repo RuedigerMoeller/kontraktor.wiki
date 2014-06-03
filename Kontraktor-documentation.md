@@ -42,7 +42,7 @@ Guarantees/Properties of a 'kontrActor':
 * messages should be immutable to avoid hidden sharing of state. For kontraktor this means arguments passed to an actor call must be immutable.
 * kontraktor does no hidden copying of message data. Parameters of a message-method are passed by reference same as with ordinary method calls.
 * code of a callback runs 'later' (gets enqueued).
-* there is no concept of 'blocking' or waiting (like `java.conc.Future.get()`) as blocking inside an actor's implementation is the root of all evil. There are special utilities (`Actors.Execute()`) to support calls to traditional synchronous blocking API.
+* there is no concept of 'blocking' or waiting (like `java.conc.Future.get()`) as blocking inside an actor's implementation is the root of all evil. There are special utilities (`Actors.Async()`) to support calls to traditional synchronous blocking API.
 
 
 ### How actors are scheduled
@@ -348,7 +348,7 @@ public static class TestBlockingAPI extends Actor<TestBlockingAPI> {
   public Future<String> get( final String url ) {
     Promise<String> content = new Promise();
 
-    Execute( // execute a blocking call async using Actors.Execute
+    Async( // execute a blocking call async using Actors.Execute
       () -> new Scanner( new URL(url).openStream(), "UTF-8" ).useDelimiter("\\A").next() 
     ).then(content); // fulfill promise
 
