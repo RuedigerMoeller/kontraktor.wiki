@@ -18,9 +18,9 @@ This case is not problematic, but now this one should not happen:
 ```
 2 Events: [BMW,100,12.14], [BMW,500,12.16] 
 => make async calls 
-=> "BMW,100,12.14" query response is received first, 
+=> "BMW,500,12.16" query response is received first, 
 so reordering happens. But we would have need to 
-process [BMW,500,12.16] first !!
+process [BMW,100,12.14] first !!
 ```
 So you have a stream of events containing an 'item'-bound requirement for ordered execution.
 
