@@ -1,6 +1,6 @@
 #### If you are already familar with callbacks and futures:
 
-In kontraktor, error and result of a callback are delivered in one single method `resultReceived`. A Future is an interface extending callback. A Promise is the implementation of a Future. A Future can receive only one result once (by calling `resultReceived on the implementing Promise`). In contradiction to other libraries only one listener(=callback or other future) is allowed per future, however its possible to chain futures using then to get same effect.
+In kontraktor, error and result of a callback are delivered in one single method `resultReceived`. A Future is an interface extending callback. A Promise is the implementation of a Future. A Future can receive only one result once (by calling `resultReceived on the implementing Promise`). In contradiction to other libraries only one listener(=callback or other future) is allowed per future, however its possible to chain futures using `then` to get same effect.
 Futures/Promises are designed to be used from within Actors. They should work outside from normal multi threaded code, however in these cases the single thread guarantee cannot be given (callback/then will be executed in a different thread to caller thread). 
 
 ###What is a Future ?
