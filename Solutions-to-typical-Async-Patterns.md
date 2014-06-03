@@ -32,7 +32,7 @@ The ticket machine now helps in ordering.
 The ticket machine schedules processing such that all processing to a single item are processed in order, events to unrelated items are processed concurrently.
 
 ```java
-public void $process( StockEvent stock, final long sequence ) {
+public void $process( StockEvent stock, long sequence ) {
   machine.getTicket(stock.getName()).then( (Future finSignal, Object error) -> {
     // async query
     grid.$query("some query where x=$stock.quantity").then( 
