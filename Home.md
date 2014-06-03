@@ -8,5 +8,3 @@ Welcome to the kontraktor wiki!
 
 [some Examples](https://github.com/RuedigerMoeller/kontraktor-samples)
 
-
-Release+Maven pending. Just pull and build for now.
