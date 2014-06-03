@@ -327,7 +327,11 @@ If the sending code is **not part** of an actor (non-actor world), the callback 
 
 #### Futures and Promises
 
-(see also [Callbacks,-Futures,-Promises-and-Messages](https://github.com/RuedigerMoeller/kontraktor/wiki/Callbacks,-Futures,-Promises-and-Messages) )
+(for in-depth discussion see also [Callbacks,-Futures,-Promises-and-Messages](https://github.com/RuedigerMoeller/kontraktor/wiki/Callbacks,-Futures,-Promises-and-Messages) )
+
+In kontraktor, error and result of a callback are delivered in one single method resultReceived. A Future is an interface extending callback. A Promise is the implementation of a Future. A Future can receive only one result once (by calling resultReceived on the implementing Promise). In contradiction to other libraries only one listener(=callback or other future) is allowed per future, however its possible to chain futures using then to get same effect. Futures/Promises are designed to be used from within Actors. They should work outside from normal multi threaded code, however in these cases the single thread guarantee cannot be given (callback/then will be executed in a different thread to caller thread).
+
+>in contradiction to java.concurrency.Future and other implementations, kontraktor's future has no thread-blocking wait-method.
 
 
 ### Calling non-Actor asynchronous API
