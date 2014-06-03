@@ -27,7 +27,7 @@ So you have a stream of events containing an 'item'-bound requirement for ordere
 The ticket machine now helps in ordering. 
  1. you ask for a ticket for processing a "BMW" event.
  2. you receive a future and register your processing routine as callback on this future.
- 3. the ticket machine calls you processing closure giving in a new future you have to call once processing of your item is finished.
+ 3. the ticket machine calls your processing closure giving in a new future you have to call once processing of your item is finished.
 
 The ticket machine schedules processing such that all processing to a single item are processed in order, events to unrelated items are processed concurrently.
 
