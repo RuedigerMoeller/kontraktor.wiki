@@ -53,8 +53,8 @@ In contradiction to the image above, 'work queue' and 'callback queue' are not k
 
 ### Setting up an Actor
 
-> Though' not used in this documentation, we started to use a naming convention in order to distinguis asynchronous from normal synchronous methods, by adding a '$' to each async public method of an actor class.
-so `init()` from below would look like `$init()`. This helps once the codebase grows as normal non-IO processing of course is done in plain old java, so its easier to identify asynchronous calls inside your business logic.
+> Though' not used in this documentation, we started to use a naming convention in order to distinguish asynchronous from normal synchronous methods, by adding a '$' to each async public method of an actor class.
+so `init()` from below would look like `$init()`. This helps once the codebase grows. Normal non-IO processing of course is done in plain old java, so its easier to identify asynchronous calls inside your logic.
 
 
 I choose the implementation of an asynchronous logger as an example.
