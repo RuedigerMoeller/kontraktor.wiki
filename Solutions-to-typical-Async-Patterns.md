@@ -39,14 +39,14 @@ public void $process( StockEvent stock, final long sequence ) {
       (queryresult, error) -> {
         // query result received
         [compute, compute, compute];
-        [other async stuff might be here];
         [update something]
 
         // now tell ticket machine you are done and it 
         // might trigger the next event for
         // this stock if present
         // "done" is just a dummy, only signal needed
-        finSignal.receiveResult("done", null); 
+        [other async stuff might be here]
+           .then( (r,e) -> finSignal.receiveResult("done", null) ); 
     });
   });
 }
