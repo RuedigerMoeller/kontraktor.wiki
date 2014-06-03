@@ -5,7 +5,7 @@ This page collects solutions to typical asynchronous patterns. Its work in progr
 ..kontraktor.util.TicketMachine is a utility class solving a common problem:
 
 Example:
-You actor needs to process a stream of stock pricing events covering different stocks (e.g. market data stream). For each data item an asynchronous call (sync would be too slow) to a remote service must be done (e.g. a remote key value store or in memory data grid). 
+Your actor needs to process a stream of stock pricing events covering different stocks (e.g. market data stream). For each data item an asynchronous call (sync would be too slow) to a remote service must be done (e.g. a remote key value store or in memory data grid). 
 While price events covering different stocks can be executed out-of-order concurrently, price events on the same stock have to be processed in the order they come in. However the duration of an async query of a remote system can vary, so it might happen you process the event in invalid order.
 
 e.g. 
