@@ -4,6 +4,8 @@ Welcome to the kontraktor wiki!
 
 [About Callbacks, Futures and Promises](https://github.com/RuedigerMoeller/kontraktor/wiki/Callbacks,-Futures,-Promises-and-Messages)
 
+[Solutions to typical problems of async concurrency](https://github.com/RuedigerMoeller/kontraktor/wiki/Solutions-to-typical-problems-of-async-concurrency)
+
 [some Examples](https://github.com/RuedigerMoeller/kontraktor-samples)
 
 
