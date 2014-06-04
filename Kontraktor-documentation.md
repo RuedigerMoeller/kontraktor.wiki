@@ -28,7 +28,7 @@ From an academical point of view, Kontraktor's actor model is not an exact imple
 ###Kontraktor's actor model
 
 An actor class in kontraktor defines its set of messages by defining `public void` methods. When the actor gets created, the kontraktor framework generates a proxy wrapping the actor implementation. Calls done on the actor(-proxy) get enqueued on the 'mailbox' (workqueue) of an actor and are executed in the thread the actor is assigned to (`DispatcherThread`).
- 
+ 
 Kontraktor uses a high performance bounded (currently statically sized) queue implementation from the Jaq-in-A-Box project. 
 
 <div align="center"><img align="middle" src="https://github.com/RuedigerMoeller/kontraktor/raw/master/doc/img/actor.png" alt="kontraktor aktor"/></div>
@@ -149,6 +149,10 @@ Note that Actors need explicit termination if they should stop. If An Actor spaw
         logger.stop();
     }
 ```
+
+#### Actor LifeCycle
+
+Each DispatcherThreads maintains a counter for the number of actors scheduled. To stop an actor operations, call actor.stop(). This will decrement the counter on the associated DispatcherThread. Once the counter is 0, the DispatcherThread will terminate itself.
 
 #### this and self()
 
