@@ -1,4 +1,4 @@
-Note: I am aware stuff below is hardly understandable. Working towards a more clear and structured documentation with 2.0, which also adds transparent remoting.
+Note: I am aware stuff below is hardly understandable. Working towards a more clear and structured documentation with 2.0, which also add transparent remoting.
 
 #### If you are already familar with callbacks and futures:
 
