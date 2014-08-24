@@ -1,3 +1,5 @@
+Note: I am aware stuff below is hardly understandable. Working towards a more clear and structured documentation with 2.0, which also adds transparent remoting.
+
 #### If you are already familar with callbacks and futures:
 
 In kontraktor, error and result of a callback are delivered in one single method `resultReceived`. A Future is an interface extending callback. A Promise is the implementation of a Future. A Future can receive only one result once (by calling `resultReceived on the implementing Promise`). In contradiction to other libraries only one listener(=callback or other future) is allowed per future, however its possible to chain futures using `then` to get same effect.
