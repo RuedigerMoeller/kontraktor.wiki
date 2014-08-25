@@ -18,7 +18,7 @@ Akka is a great framework and has paved the way by making the Actor pattern popu
 like 
 * massive multi core CPU's (number of CPU's is increasing constantly)
 * distributed, high avaiability applications
-* defer the decision on what runs distributed, what inside a single process to deployment time (create applications which are inherently distributable, even if not required in the first place).
+* defer the decision on what runs distributed to deployment time (create applications which are inherently distributable, even if not required in the first place).
 
 BUT:
 
