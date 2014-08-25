@@ -26,7 +26,7 @@ BUT:
 * Kontraktor uses a typed Actor implementation (tooling like code completion and refactoring still work)
 * Kontraktor differs in design philosophy as it orients for a course grained actor design. The majority of your code still will be plain OOP. A Kontraktor Actor can be seen as kind of replacements for multithreading and to structure your application its possible to run your actors distributed for scaling or other reasons.
 * Kontraktor Actors can be assigned more explicitely to threads. There is no magic pony execution service. Has advantages and disadvantages ofc.
-* Kontraktor 2.x has a different model for actors remoting/distribution.
+* Kontraktor 2.x has a different model for remoting/distribution.
 * Building distributed/SOA/microservice apps with ease is key focus.
 * Kontraktor has a stronger focus on performance and throughput.
 
