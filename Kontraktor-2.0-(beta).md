@@ -22,7 +22,7 @@ like
 
 BUT:
 
-* Writing stuff is my way to get a deep understanding :-)
+* Writing stuff is my way to get a deep understanding of a topic
 * Akka is somewhat Scala'ish, some boilerplate code is required when using it from Java. Kontraktor is for Java, code is very compact, no definition of message classes or actor is interfaces required.
 * Kontraktor uses a typed Actor implementation (tooling like code completion and refactoring still work)
 * Kontraktor differs in design philosophy as it orients for a course grained actor design. The majority of your code still will be plain OOP. A Kontraktor Actor can be seen as kind of replacements for multithreading and to structure your application its possible to run your actors distributed for scaling or other reasons.
