@@ -37,7 +37,7 @@ Performance and programmer productivity are frequently diametral targets. Kontra
 * highly optmized foundation (encoding/decoding/remoting/logging). The deeper down the softwarestack, the more important efficient implementation is. 
 * fanatic DRY. A class or Actor defined in a source file already provides all necessary information regarding structure of data and call interface. There is no need for additional information/message definitions or schema's. Encoding for persistence or remoting should be invisible at application level.
 
-you'll see some applications get trivial once bit+byte fiddling and interfacing boilerplate is removed.
+you'll see some applications get trivial once handcrafted multithreading, bit+byte fiddling + interfacing boilerplate is removed.
 
 ## Getting started with actors
 
