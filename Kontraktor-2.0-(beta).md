@@ -10,7 +10,7 @@ Technically this is realized by associating a message queue with each instance o
 ### Why Actor's
 
 * Actors provide an easier way to deal with concurrency compared to conventional multithreading/locking. Especially once a system grows, lock-based multithreaded software gets out of control quickly (race conditions, deadlocks, starvation due to lock contention)
-* because of the asynchronous message passing, actor based applications can be easily distributed later on without the need to change the source. This does not work well with 'normal' classes as a synchronous method calls are hit massively by network latency.
+* because of the asynchronous message passing, actor based applications can be distributed later on without the need to change the source. Design for distributability. Decide at deployment time.
 
 ### Why another actor framework and not Akka
 
@@ -18,16 +18,16 @@ Akka is a great framework and has paved the way by making the Actor pattern popu
 like 
 * massive multi core CPU's (number of CPU's is increasing constantly)
 * distributed, high avaiability applications
-* defer the decision on what runs distributed to deployment time (create applications which are inherently distributable, even if not required in the first place).
+* defer the decision on what runs distributed to deployment time (create applications which are inherently distributable by default, even if not required in the first place).
 
-BUT:
+Why Kontraktor:
 
 * Writing stuff is my way to get a deep understanding of a topic
 * Akka is somewhat Scala'ish, some boilerplate code is required when using it from Java. Kontraktor is for Java.
 * Kontraktor uses a typed Actor implementation (tools like code-completion and refactoring work for actors)
 * Kontraktor has a more explicit Actor/thread assignment.
 * Kontraktor 2.x has a different model for remoting/distribution than Akka.
-* Kontraktor has a strong focus on performance and throughput.
+* Kontraktor has a strong focus on performance, throughput and efficiency.
 
 ### General attitude/mission statement
 
