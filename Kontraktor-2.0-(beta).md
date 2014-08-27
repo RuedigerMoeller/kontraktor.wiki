@@ -26,7 +26,9 @@ you'll see some applications get trivial once handcrafted multithreading, bit+by
 
 ### project setup
 
-### messages
+### Hello Kontraktor
+
+### messages vs methods
 
 ```java
 ```
@@ -54,6 +56,34 @@ example for `self()` vs `this`
 ```
 ### constraints
 ### callbacks, futures and promises
+
+**Callbacks** are a common pattern for asynchronous communication/message passing. The built in Callback
+interface of Kontraktor looks like this
+
+```java
+public interface Callback<T> extends Serializable
+{
+    public void receiveResult(T result, Object error );
+}
+```
+example for a message requiring a callback
+```java
+public void $whatTimeIsIt( Callback<Long> result ) {
+    result.receiveResult( System.currentTimeMillis(), null );
+}
+```
+example of a call to such a message:
+```java
+anActor.$whatTimeIsIt( (res,err) -> System.out.println(res) );
+```
+The difference to "normal" non-actor callback usage is, that Kontraktor will automatically call
+the callback's method inside the callers actor thread. This is important as a naive callback approach introduces multithreaded access to your actor state, as the callback method will run in a foreign thread.
+This is a major hassle when using callbacks in a non-actor system: Callbacks frequently introduce multithreaded access to datastructures, as the callback method is not executred in the sender thread, but receiver thread.
+
+**Note:** The built-in `Callback` class is recognized and transformed by Kontraktor (args of a message are scanned) and by Kontraktor transparent remoting (automatic Callback ID registration/deregistration). So defining your own Callback interfaces will not work or will work with limitations (see `@InThread`).
+
+
+
 ### actor lifecycle
 ### @Callerside, @InThread
 ### misc (blocking code, timers)
