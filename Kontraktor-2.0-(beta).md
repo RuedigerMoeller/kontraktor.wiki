@@ -44,14 +44,8 @@ However if an actor needs to pass a reference to itself to to the outside or wan
 example for `self()` vs `this`
 ```java
     public void $someActorMethod(int x) {
-        if ( x == 0 )
-            return;
-        else if ( x <= 100 ) {
-            $computeSomething(x); // normal direct method call
-        } else {
-            self().$someActorMethod(100);   // enqueue message to self
-            self().$someActorMethod(x-100); // enqueue message to self
-        }
+        $computeSomething(x);          // normal direct method call
+        self().$computeSomething(x);   // enqueue message to self
     }
 ```
 ### constraints
