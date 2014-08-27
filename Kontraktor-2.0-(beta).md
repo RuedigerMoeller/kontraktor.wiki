@@ -57,13 +57,13 @@ interface of Kontraktor looks like this
 ```java
 public interface Callback<T> extends Serializable
 {
-    public void receiveResult(T result, Object error );
+    public void receive(T result, Object error );
 }
 ```
 example for a message requiring a callback
 ```java
 public void $whatTimeIsIt( Callback<Long> result ) {
-    result.receiveResult( System.currentTimeMillis(), null );
+    result.receive( System.currentTimeMillis(), null );
 }
 ```
 example of a call to such a message:
@@ -101,7 +101,7 @@ public Future<Long> $whatTimeIsItIn(long millis) {
     // fulfill the promise with a delay
     delayed( 
       millis, 
-      () -> p.receiveResult( System.currentTimeMills, null /*no error*/) );
+      () -> p.receive( System.currentTimeMills, null /*no error*/) );
     return p; // unfulfilled
 }
 ```
@@ -111,14 +111,14 @@ public Future<Long> $whatTimeIsItInInternet() {
     Promise<Long> p = new Promise<>(); // unfulfilled
     // fulfill the promise with a delay
     $crawlInternetForCurrentTime().then( 
-      (r,e) -> p.receiveResult( r, e ); // fulfil promise
+      (r,e) -> p.receive( r, e ); // fulfil promise
     );
     return p; // unfulfilled
 }
 
 public Future<Long> $crawlInternetForCurrentTime(long millis) {
     Promise<Long> p = new Promise<>(); // unfulfilled
-    // crawl internet, when time found p.receiveResult( time, null );
+    // crawl internet, when time found p.receive( time, null );
     [..]
     return p; // unfulfilled
 }
@@ -156,13 +156,13 @@ store.$stream(
             if ( input instanceof SampleRecord &&
                 ((SampleRecord) input).getHits() > 10 && 
                 ((SampleRecord) input).getHits() < 100 ) {
-                    receiveResult(input, Callback.CONT); // send back
+                    receive(input, Callback.CONT); // send back
                     hits++;
                 }
             } else {
                 if ( Callback.FIN.equals(input) ) {
                     // send back and signal finish
-                    receiveResult(hits,Callback.FIN);
+                    receive(hits,Callback.FIN);
                 }
             }
         }
@@ -197,7 +197,7 @@ store.$stream(
         @Override
         public void remote(Object input) {
             if (Callback.FIN.equals(input)) {
-                receiveResult(count, Callback.FIN);
+                receive(count, Callback.FIN);
             } else {
                 count++;
             }
