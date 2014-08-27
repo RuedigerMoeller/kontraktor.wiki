@@ -79,7 +79,8 @@ anActor.$whatTimeIsIt( (res,err) -> System.out.println(res) );
 The difference to "normal" non-actor callback usage is, that Kontraktor will automatically call
 the callback's method inside the callers actor thread. This is important as a naive callback approach introduces multithreaded access to your actor state, as the callback method will run in a foreign thread.
 
-**Note:** The built-in `Callback` class is recognized and transformed by Kontraktor (args of a message are scanned) and by Kontraktor transparent remoting (automatic Callback ID registration/deregistration). So defining your own Callback interfaces will not work or will work with limitations (see `@InThread`).
+**Note:** The built-in `Callback` class is recognized and transformed by Kontraktor (args of a message are scanned) in case of remoting, automatic Callback ID registration/deregistration is done. 
+So defining your own Callback interfaces will not work or will work with limitations only (see `@InThread`).
 
 A `Future` is like a callback created on receiver side. Futures enable some elegant programming patterns, though on first sight, it requires some time to get used to them.
 
@@ -124,12 +125,16 @@ public Future<Long> $whatTimeIsItIn(long millis) {
 public Future<Long> $crawlInternetForCurrentTime(long millis) {
     Promise<Long> p = new Promise<>(); // unfulfilled
     // crawl internet, when time found p.receiveResult( time, null );
+    [..]
     return p; // unfulfilled
 }
 ```
 the unfulfilled promise in this example is fulfilled once the (also returning a future) internet crawling
-message has been processed successful.
+message has been processed successful. Ofc the internet crawling could be done in a completely different actor running on another machine.
 
+**yield**
+
+**streaming**
 
 
 
