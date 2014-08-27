@@ -3,9 +3,9 @@
 An actor is similar to a class, except
 
 * a method call (or msg) delivers results asynchronous
-* all methods of an actor are executed single threaded (no concurrency)
+* all methods of an actor are executed single threaded (no parallelism)
 
-Technically this is realized by associating a message queue with each instance of an actor. The actor's excecution thread then will read messages (method calls) from this queue and process them in order.
+Technically this is implemented by associating a message queue with each instance of an actor. The actor's excecution thread then will read messages (method calls) from this queue and process them in order.
 
 ### Why Actor's
 
