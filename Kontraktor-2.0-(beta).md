@@ -55,7 +55,7 @@ example for `self()` vs `this`
     }
 ```
 ### constraints
-### callbacks, futures and promises
+### Callbacks, Futures and Promises, Spore's
 
 **Callbacks** are a common pattern for asynchronous communication/message passing. The built in Callback
 interface of Kontraktor looks like this
@@ -136,7 +136,7 @@ message has been processed successful. Ofc the internet crawling could be done b
 
 **streaming**
 
-
+**Spore**
 
 
 
