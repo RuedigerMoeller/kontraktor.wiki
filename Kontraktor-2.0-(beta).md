@@ -154,7 +154,7 @@ store.$stream(
     new Spore() {
         int hits; // state used in remote
         {
-            hits = 0; // intialize / eventuall capture data/state on caller side
+            hits = 0; // intialize / capture state on caller side
         }
         // method executed remotely/in foreign actor
         public void remote(Object input) {
