@@ -149,9 +149,72 @@ This is important especially in distributed actor systems, as its frequently muc
 
 An examples is query-like functionality. A remote actor owns a big collection and you'd want to compute some aggregation or just filter the collection and send some results back.
 
+```java
+store.$stream(
+    new Spore() {
+        int hits; // state used in remote
+        {
+            hits = 0; // intialize / eventuall capture data/state on caller side
+        }
+        // method executed remotely/in foreign actor
+        public void remote(Object input) {
+            if ( input instanceof SampleRecord &&
+                ((SampleRecord) input).getHits() > 10 && 
+                ((SampleRecord) input).getHits() < 100 ) {
+                    receiveResult(input, Callback.CONT); // send back
+                    hits++;
+                }
+            } else {
+                if ( Callback.FIN.equals(input) ) {
+                    // send back and signal finish
+                    receiveResult(hits,Callback.FIN);
+                }
+            }
+        }
 
+        // this method is invoked on sender side and receives
+        // the results evaluated remotely by the spore
+        public void local(Object result, Object error) {
+            if ( Callback.FIN.equals(error) ) {
+                System.out.println("Hits:"+result);
+            }
+            System.out.println("local received match "+result);
+        }
+    }
+);
+```
+message declaration on receiver side:
+```java
+public void $stream( Spore spore ) {
+    // stream data to the spore
+    store.values().forEachRemaining( (v) -> spore.remote(v) );
+    // signal finishe to spore 
+    spore.remote(Callback.FIN);
+}
+```
+another example: using a spore to count elements of foreign (remote) actor:
+```java
+store.$stream(
+    new Spore() {
 
+        int count = 0;
 
+        @Override
+        public void remote(Object input) {
+            if (Callback.FIN.equals(input)) {
+                receiveResult(count, Callback.FIN);
+            } else {
+                count++;
+            }
+        }
+
+        @Override
+        public void local(Object result, Object error) {
+            System.out.println("Number of entries "+result);
+        }
+    }
+);
+```
 ### actor lifecycle
 ### @Callerside, @InThread
 ### misc (blocking code, timers)
