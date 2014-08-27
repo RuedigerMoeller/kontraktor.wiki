@@ -49,7 +49,26 @@ you'll see some applications get trivial once handcrafted multithreading, bit+by
 ```
 
 ### what is happening behind the scenes ?
+
 ### this and self()
+Inside an actor 'this' references directly to the actor method implementation, so calls on "this" work
+the same as in usual classes.
+However if an actor needs to pass a reference to itself to to the outside or wants to enqueue a message to itself instead of directly calling it, `self()` can be used.
+`self()` refers to the queue backed proxy object of an actor, its called the actor reference. All method calls done on self() are not exectuted directly, but are enqueued to the actors mailbox. 
+
+example for `self()` vs `this`
+```java
+    public void $someActorMethod(int x) {
+        if ( x == 0 )
+            return;
+        else if ( x <= 100 ) {
+            $computeSomething(x); // normal direct method call
+        } else {
+            self().$someActorMethod(100);   // enqueue message to self
+            self().$someActorMethod(x-100); // enqueue message to self
+        }
+    }
+```
 ### constraints
 ### callbacks, futures and promises
 ### actor lifecycle
