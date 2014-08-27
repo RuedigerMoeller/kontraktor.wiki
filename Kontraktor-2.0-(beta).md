@@ -113,7 +113,7 @@ public Future<Long> $whatTimeIsItIn(long millis) {
 ```
 or like this
 ```java
-public Future<Long> $whatTimeIsItIn(long millis) {
+public Future<Long> $whatTimeIsItInInternet() {
     Promise<Long> p = new Promise<>(); // unfulfilled
     // fulfill the promise with a delay
     $crawlInternetForCurrentTime().then( 
