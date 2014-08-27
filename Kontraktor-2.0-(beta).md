@@ -12,26 +12,9 @@ Technically this is implemented by associating a message queue with each instanc
 * Actors provide an easier way to deal with concurrency compared to conventional multithreading/locking. Especially once a system grows, lock-based multithreaded software gets out of control quickly (race conditions, deadlocks, starvation due to lock contention)
 * because of the asynchronous message passing, actor based applications can be distributed later on without the need to change the source. Design for distributability. Decide at deployment time.
 
-### Why another actor framework and not Akka
-
-Akka is a great framework and has paved the way by making the Actor pattern popular and well known. I have taken many ideas from Akka. In my opinion Actors are the way to deal with future challenges 
-like 
-* massive multi core CPU's (number of CPU's is increasing constantly)
-* distributed, high avaiability applications
-* defer the decision on what runs distributed to deployment time (create applications which are inherently distributable by default, even if not required in the first place).
-
-Why Kontraktor:
-
-* Writing stuff is my way to get a deep understanding of a topic
-* Akka is somewhat Scala'ish, some boilerplate code is required when using it from Java. Kontraktor is for Java.
-* Kontraktor uses a typed Actor implementation (tools like code-completion and refactoring work for actors)
-* Kontraktor has a more explicit Actor/thread assignment.
-* Kontraktor 2.x has a different model for remoting/distribution than Akka.
-* Kontraktor has a strong focus on performance, throughput and efficiency.
-
 ### General attitude/mission statement
 
-Performance and programmer productivity are frequently diametral targets. Kontraktor aims for high convenience and abstraction while implementing the foundation with a major focus on performance. 
+Performance and productivity are diametral targets frequently. Kontraktor aims for high convenience and abstraction while implementing the foundation with a strong focus on performance. 
 
 * High level of abstraction over performance, but
 * highly optmized foundation (encoding/decoding/remoting/logging). The deeper down the softwarestack, the more important efficient implementation is. 
