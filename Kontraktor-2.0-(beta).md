@@ -138,7 +138,8 @@ message has been processed successful. Ofc the internet crawling could be done b
 
 ####Spore's
 
-The original actor model defining a pure asynchronous message passing system, misses one important pattern.
+The original actor model defines a pure asynchronous message passing system. It misses one important pattern.
+
 You can
 * move data to code (send/receive messages from an actor)
 * move code to data (e.g. map-reduce, sql)
