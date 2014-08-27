@@ -130,7 +130,7 @@ public Future<Long> $crawlInternetForCurrentTime(long millis) {
 }
 ```
 the unfulfilled promise in this example is fulfilled once the (also returning a future) internet crawling
-message has been processed successful. Ofc the internet crawling could be done in a completely different actor running on another machine.
+message has been processed successful. Ofc the internet crawling could be done by a completely different actor running on another machine.
 
 **yield**
 
