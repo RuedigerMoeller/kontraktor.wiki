@@ -140,8 +140,8 @@ message has been processed successful. Ofc the internet crawling could be done b
 
 The original actor model defining a pure asynchronous message passing system, misses one important pattern.
 You can
-* move data to the code == send a message to an actor or retrieve result messages from an actor
-* move code to data (hello map-reduce, sql)
+* move data to the code (send/receive messages from an actor)
+* move code to data (e.g. map-reduce, sql)
 
 The idea is not exactly new, however with statically compiled languages this is hard to implement. Using Kontraktor "Spores" we can pass a snipped of code to an (e.g. remote) actor. This snipped of code then works on the receiving actors data (using the receiving actors thread) and talks back to the sender via a callback "channel".
 
