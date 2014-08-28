@@ -48,6 +48,8 @@ example for `self()` vs `this`
         self().$computeSomething(x);   // enqueue message to self
     }
 ```
+**Typing issues with `self()` when subclassing**
+
 ### constraints
 ### Callbacks, Futures and Promises, Spore's
 
