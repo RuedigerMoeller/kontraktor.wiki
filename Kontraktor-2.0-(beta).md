@@ -51,7 +51,7 @@ example for `self()` vs `this`
 ### constraints
 ### Callbacks, Futures and Promises, Spore's
 
-**Callbacks** are a common pattern for asynchronous communication/message passing. The built in Callback
+**Callbacks** are a common pattern of asynchronous communication/message passing. The built in Callback
 interface of Kontraktor looks like this
 
 ```java
@@ -60,7 +60,7 @@ public interface Callback<T> extends Serializable
     public void receive(T result, Object error );
 }
 ```
-example for a message requiring a callback
+example of a message requiring a callback
 ```java
 public void $whatTimeIsIt( Callback<Long> result ) {
     result.receive( System.currentTimeMillis(), null );
