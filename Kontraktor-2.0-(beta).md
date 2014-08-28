@@ -140,7 +140,7 @@ You can
 
 The idea is not exactly new, however with statically compiled languages this is hard to implement. Using Kontraktor "Spores" we can pass a snipped of code to an (e.g. remote) actor. This snipped of code then works on the receiving actors data (using the receiving actors thread) and talks back to the sender via a callback "channel".
 
-This is important especially in distributed actor systems, as its frequently much cheaper to send a snipped of code and let it work on the data in a remote actor instead of streaming the whole data set over the network to the receiving actor. 
+In distributed systems its cheaper to send a snipped of code and let it work on the data in a remote actor instead of streaming the a data set over the wire to the receiving actor to do some computation. 
 
 An examples is query-like functionality. A remote actor owns a big collection and you'd want to compute some aggregation or just filter the collection and send some results back.
 
