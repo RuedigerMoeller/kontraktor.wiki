@@ -10,7 +10,7 @@ Technically this is implemented by associating a message queue with each instanc
 ### Why Actor's
 
 * Actors provide an easier way to deal with concurrency compared to conventional multithreading/locking. Especially once a system grows, lock-based multithreaded software gets out of control quickly (race conditions, deadlocks, starvation due to lock contention)
-* because of the asynchronous message passing, actor based applications can be distributed later on without the need to change the source. Design for distributability. Decide at deployment time.
+* actor based applications can be distributed with ease. Design for distributability. Decide at deployment time.
 
 ### General attitude/mission statement
 
