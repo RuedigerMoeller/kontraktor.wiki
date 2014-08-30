@@ -144,7 +144,7 @@ The idea is not exactly new, however with statically compiled languages this is 
 
 In distributed systems its cheaper to send a snipped of code and let it work on the data in a remote actor instead of streaming the a data set over the wire to the receiving actor to do some computation. 
 
-An examples is query-like functionality. A remote actor owns a big collection and you'd want to compute some aggregation or just filter the collection and send some results back.
+An examples is query-like functionality. A remote actor owns a big collection and you want to compute some aggregation or just filter the collection and send some results back.
 
 ```java
 store.$stream(
@@ -212,6 +212,26 @@ store.$stream(
     }
 );
 ```
+
+**Remoting Constraint** A spore must not access fields of its enclosing class as the hidden `this$0` reference is automatically cleared during serialization. This is not a real constraint, you can capture any state from the outer class as shown above in the initializer block of the `Spore` which is executed on caller side.
+```java
+remoteRef.$someMethod(
+    new Spore() {
+        List capturedFromOuter;
+        {
+            // intialize / capture state
+            capturedFromOuter = someFieldOfOuterClass; 
+        }
+        public void remote(Object input) {
+            // code to be executed remotely
+        }
+        public void local(Object result, Object error) {
+            // code receiving results sent by the remote() method
+        }
+    }
+);
+```
+
 ### actor lifecycle
 ### @Callerside, @InThread
 ### misc (blocking code, timers)
