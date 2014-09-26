@@ -1,19 +1,9 @@
 ## Short introduction to Actors
 
-An actor is similar to a class, except
+An actor (in Kontraktor) is similar to a class, except
 
-* a method call (or msg) delivers results asynchronous
+* a method call (== message) delivers results asynchronous
 * all methods (=messages) of an actor are executed single threaded (no parallelism)
-
-Technically this is implemented by associating a message queue with each instance of an actor class. The actor's excecution thread then will read messages (method calls) from this queue and process them in order.
-An actor instance divides into 2 parts. 
-
-* the real implementation
-* an instrumented facade, the "Actor Ref". The actor refs gets generated behind the scenes and is a subclass of the Actor implementation class, but any public method call is translated into putting a message (made of the method's arguments) to the mailbox of the actor. 
-
-The actor ref is made accessible to outer code, this way its guaranteed, that no foreign threads accidentally access an actors state concurrently. 
-
-There are other actor frameworks out there requiring explicitely definition and dispatch of messages, however I think Kontraktor's (more restrictive) model of "message == asynchronous method call" reduces boilerplate, keeps type safety (refactoring, code completion still work) and is a favourable approach.
 
 ### Why Actor's
 
@@ -42,6 +32,17 @@ you'll see some applications get trivial once handcrafted multithreading, bit+by
 ```
 
 ### what is happening behind the scenes ?
+
+Technically actors are implemented by associating a message queue with each instance of an actor class. The actor's excecution thread then will read messages (method calls) from this queue and process them in order.
+An actor instance divides into 2 parts. 
+
+* the real implementation
+* an instrumented facade, the "Actor Ref". The actor refs gets generated behind the scenes and is a subclass of the Actor implementation class, but any public method call is translated into putting a message (made of the method's arguments) to the mailbox of the actor. 
+
+The actor ref is made accessible to outer code, this way its guaranteed, that no foreign threads accidentally access an actors state concurrently. 
+
+There are other actor frameworks out there requiring explicitely definition and dispatch of messages, however I think Kontraktor's (more restrictive) model of "message == asynchronous method call" reduces boilerplate, keeps type safety (refactoring, code completion still work) and therefore is advantageous.
+
 
 ### this and self()
 Inside an actor 'this' references directly to the actor method implementation, so calls on "this" work
