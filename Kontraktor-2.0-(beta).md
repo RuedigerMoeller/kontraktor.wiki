@@ -13,7 +13,7 @@ An actor instance divides into 2 parts.
 
 The actor ref is made accessible to outer code, this way its guaranteed, that no foreign threads accidentally access an actors state concurrently. 
 
-There are other actor frameworks out there requiring to explicitely define and dispatch messages, however I think Kontraktor's (more restrictive) model of "message == asynchronous method call" reduces boilerplate, keeps type safety (refactoring, code completion still work) is a better approach.
+There are other actor frameworks out there requiring explicitely definition and dispatch of messages, however I think Kontraktor's (more restrictive) model of "message == asynchronous method call" reduces boilerplate, keeps type safety (refactoring, code completion still work) and is a favourable approach.
 
 ### Why Actor's
 
