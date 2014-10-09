@@ -20,11 +20,88 @@ Performance and productivity are diametral targets frequently. Kontraktor aims f
 
 you'll see some applications get trivial once handcrafted multithreading, bit+byte fiddling + interfacing boilerplate is removed.
 
-## Getting started with actors
+## Getting started
 
 ### project setup
 
+just add the kontraktor 2.x POM to your maven dependencies. A downloadable package will be provided once I am out of beta ..
+
+e.g. sample pom (ofc set your name in there)
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+
+    <modelVersion>4.0.0</modelVersion>
+    <groupId>de.ruedigermoeller</groupId>
+    <artifactId>kontraktor-basics-tutorial</artifactId>
+    <version>1.0</version>
+
+    <dependencies>
+        <dependency>
+          <groupId>de.ruedigermoeller</groupId>
+          <artifactId>kontraktor</artifactId>
+          <version>2.0-beta-1</version>
+        </dependency>
+    </dependencies>
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-compiler-plugin</artifactId>
+                <configuration>
+                    <source>1.8</source>
+                    <target>1.8</target>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
+</project>
+```
+
 ### Hello Kontraktor
+
+Now let's create a first actor.
+
+```java
+package org.nustaq.konktraktor.tutorial.basics;
+import org.nustaq.kontraktor.Actor;
+import org.nustaq.kontraktor.Actors;
+
+/**
+ * Created by ruedi on 09.10.14.
+ */
+public class HelloKontraktor extends Actor<HelloKontraktor> {
+
+    public void $sayMalHello(String toWhom) {
+        System.out.println("Hello "+toWhom);
+    }
+
+    public static void main(String arg[]) {
+        HelloKontraktor actor = Actors.AsActor(HelloKontraktor.class);
+        actor.$sayMalHello("me");
+        System.out.println("I am probably faster");
+    }
+
+}
+```
+
+Looks like a normal class. However if you run it, you'll see
+```
+I am probably faster
+Hello me
+```
+
+This is because:
+`Actors.AsActor(HelloKontraktor.class);` trnasforms the given class into an Actor (by generating a wrapper and returning it). All public methods of an Actor get called **asynchronous**. So when you call `$sayMalHello()` the following happens:
+
+* the method is called on the generated wrapper object of the actor instance. 
+* the wrapper creates an event object from the arguments of the call
+* the event object is put onto the actor's queue ("**mailbox**").
+* the execution or **DispatcherThread** associated with the actor reads the event from the mailbox and calls it on the "real" actor class instance.
+
+This way, all execution inside an actor is kept single threaded. Its true, wrapper generation magic adds hidden complexity, however if you have seen other actor libraries, you'll agree easily this avoids a lot of boilerplate coding, so its worth the trade.
 
 ### messages vs methods
 
