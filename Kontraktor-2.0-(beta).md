@@ -101,7 +101,9 @@ This is because:
 * the event object is put onto the actor's queue ("**mailbox**").
 * the execution or **DispatcherThread** associated with the actor reads the event from the mailbox and calls it on the "real" actor class instance.
 
-This way, all execution inside an actor is kept single threaded. Its true, wrapper generation magic adds hidden complexity, however if you have seen other actor libraries, you'll agree easily this avoids a lot of boilerplate coding, so its worth the trade.
+This way, all execution inside an actor is kept single threaded. Its true, wrapper generation magic adds hidden complexity, however if you have seen other actor libraries, you'll agree easily this avoids a lot of boilerplate coding, so its worth the trade. Only the reference of the (hidden) generated wrapper is handed out to the outer world of an actor, so its impossible to invoke public methods from an outside thread.
+
+
 
 ### messages vs methods
 
