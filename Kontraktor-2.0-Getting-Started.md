@@ -175,7 +175,7 @@ processing method in thread 'HelloContraktor'
 thread 'HelloKontraktor': Hello me again, from callback
 ```
 
-so if private actor state would get modified in the method, hidden concurrent access would be going on.
+so if private actor state would get modified in the method, hidden concurrent access would happen. A useful method to detect this is the `checkThread()` method, which throws an exception once a second thread enters it. Ofc one cannot use `checkThread()` if advanced scheduling patterns such as `ElasticScheduler` are used (Dispatcher thread might change by the time then). 
 
 ***Pitfall 2***
 
