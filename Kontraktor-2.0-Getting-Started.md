@@ -254,14 +254,17 @@ Reason is reduction of queue sizes when using more complex actor programs. Addit
 
 When `Actors.AsActor``is called, the following happens
 * a subclass .._ActorProxy of the actor class is generated
-* the subclass overrides all public methods with code to put a message onto the mailbox
-* arguments of public methods are scanned for callback's and futures in order to inject thread juggling code (remember if one actor calls back another, the initiator calls inside his thread, the receiver receives the callback in receiver's thread)
+* the subclass overrides all public methods with code to put a message onto the mailbox, arguments of public methods are scanned for callback's and futures in order to inject thread juggling code (remember if one actor calls back another, the initiator calls inside his thread, the receiver receives the callback in receiver's thread)
 * if a method violates Kontraktor's restrictions, a Runtime Exception is thrown along some explanation about the cause of violation.
-* non public methods of the actor proxy subclass are overridden with code throwing an exception "only public methods .. "
-* An instance of the Actor class is created (using .newInstance(), require empty constructor).
-* An instance of the generated subclass (_ActorProxy) is created and the 'real instance' is written to the proxy's __target field.
+* non public methods of the actor proxy subclass are overridden with code throwing an exception "only public methods allowed .. "
+* An instance of the Actor class is created (using .newInstance(), require empty constructor), an instance of the generated subclass (_ActorProxy) is created and the 'real instance' is written to the proxy's __target field.
 
-The reason for the trickery is to be able to refer to an Actor proxy like the "real" actor, so you get type safe code + keep refactorability + searchability + IDE code completion without any boilerplating (e.g. the requirement to define an interface for each actor). As message objects implicitely are created from the arguments of a call, no "Message Classes" have to be defined (as e.g. Akka requires). There is also no need to do `ìf then else` or `switch() case` handrafted dispatching of messages, as each message (=queued method call) directly is routed to a method.
+The reason for the trickery is to be able to refer to an Actor proxy like the "real" actor class. This keeps  type safet, refactorability, searchability, IDE code completion without the need for boilerplating.
+
+Using Java's Proxy Class would require to define an interface along each actor class, as message objects are created implicitely from the arguments of a method, no "Message Classes" have to be defined (as e.g. Akka requires). 
+There is no need to do dispatching of messages, as each message (=queued method call) is directly is routed to its target method.
+
+***Proxy state vs Actor state***
 
 The ActorProxy also inherits all fields of the Actor class, these fields are unused ofc which can lead to some suprises when looking into the debugger or trying to use actor references (=the generated actor proxy) as a key in a hashmap (as equals will access the unitialized state).
 
