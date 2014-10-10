@@ -105,7 +105,7 @@ public class HelloKontraktor extends Actor<HelloKontraktor> {
     }
 
     public void $callMeBack( String whom, Callback<String> cb ) {
-        System.out.println("received callback in thread '"+Thread.currentThread().getName()+"'");
+        System.out.println("processing method in thread '"+Thread.currentThread().getName()+"'");
         cb.receive("Hello "+whom+", from callback", null );
     }
 
@@ -134,4 +134,44 @@ public class HelloKontraktor extends Actor<HelloKontraktor> {
 
 Running this yields:
 ```
+Hello me
+I might be faster
+processing method in thread 'HelloContraktor'
+thread 'Main': Hello me again, from callback
 ```
+
+Note that the `receive()` method of the `HelloKontraktor` actor is called from the thread associated with it, while the calling actor (`Main`) receives the callback in its own thread. So processing inside an actor stays single threaded even when receiving callbacks.
+
+This is because Kontraktor scans the arguments of a public method and instead of directly invoking the callback method, it puts an event onto 'Main' mailbox which the is consumed + executed by the thread associated with 'Main'.
+
+***Pitfall 1***
+Kontraktor only scans arguments, not the whole object graph of an argument. So this will fail
+```java
+    public void $callMeBackWRONG( String whom, MyArgClass myarg ) {
+        System.out.println("processing method in thread '"+Thread.currentThread().getName()+"'");
+        // now my execution thread will process the code of another actor. Multithreading by accident !
+        myarg.getCallback().receive("Hello "+whom+", from callback", null );
+    }
+
+    static class MyArgClass {
+        Callback cb;
+
+        MyArgClass(Callback cb) {
+            this.cb = cb;
+        }
+
+        public Callback getCallback() {
+            return cb;
+        }
+    }
+```
+
+if the `$callMeBack` method would be changed this way, output would be:
+```
+Hello me
+I might be faster
+processing method in thread 'HelloContraktor'
+thread 'HelloContraktor': Hello me again, from callback
+```
+
+so if private actor state would get modified in the method, hidden concurrent access would be going on.
