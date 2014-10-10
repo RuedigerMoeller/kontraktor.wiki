@@ -210,7 +210,6 @@ If an actor calls methods on `this` they are executed synchronously. An actor mi
         }
 
         public void $asyncMethod() {
-            Thread.currentThread().setName("Main");
         }
 
         private HelloKontraktor setupHelloActor() {
