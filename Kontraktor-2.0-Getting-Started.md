@@ -142,10 +142,11 @@ thread 'Main': Hello me again, from callback
 
 Note that the `receive()` method of the `HelloKontraktor` actor is called from the thread associated with it, while the calling actor (`Main`) receives the callback in its own thread. So processing inside an actor stays single threaded even when receiving callbacks.
 
-This is because Kontraktor scans the arguments of a public method and instead of directly invoking the callback method, it puts an event onto 'Main' mailbox which the is consumed + executed by the thread associated with 'Main'.
+This is because **Kontraktor scans the arguments** of a public method for `Callback` types. Instead of directly invoking the callback method, it puts an event onto 'Main' mailbox which the is consumed + executed by the thread associated with 'Main'.
 
 ***Pitfall 1***
-Kontraktor only scans arguments, not the whole object graph of an argument. So this will fail
+
+Kontraktor scans arguments only, not the whole object graph of an argument. So this will fail
 ```java
     public void $callMeBackWRONG( String whom, MyArgClass myarg ) {
         System.out.println("processing method in thread '"+Thread.currentThread().getName()+"'");
@@ -171,7 +172,15 @@ if the `$callMeBack` method would be changed this way, output would be:
 Hello me
 I might be faster
 processing method in thread 'HelloContraktor'
-thread 'HelloContraktor': Hello me again, from callback
+thread 'HelloKontraktor': Hello me again, from callback
 ```
 
 so if private actor state would get modified in the method, hidden concurrent access would be going on.
+
+***Pitfall 2***
+
+The argument holding the Callback must be typed as 'Callback' so `$callMeBackWRONG( String whom, Object myarg )` would not work.
+
+> Kontraktor provides a way to do actor-based concurrency without requiring boilerplate code, however there are limits (performance reasons, instrumentation limits). So stick to built in `Callback` class as described to avoid trouble.
+
+Its possible to us other interfaces for actor callbacks using `inThread()` method or `@InThread` annotations, however this is skipped here to keeps things simple.
