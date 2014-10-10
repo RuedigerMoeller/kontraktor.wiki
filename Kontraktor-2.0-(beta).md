@@ -103,8 +103,60 @@ This is because:
 
 This way, all execution inside an actor is kept single threaded. Its true, wrapper generation magic adds hidden complexity, however if you have seen other actor libraries, you'll agree easily this avoids a lot of boilerplate coding, so its worth the trade. Only the reference of the (hidden) generated wrapper is handed out to the outer world of an actor, so its impossible to invoke public methods from an outside thread.
 
-As the main thread executing the main method reaches the `System.out.println("I am probably faster");` faster than  the enqueing + dequeueing of the event from the actor's mailbox is happening, you see "*I am probably faster*" before the "*Hello*" message once you run the program. Because of the asynchronous nature of an actors message-methods, these messages are **not allowed to return values** (will result in Runtime error when tried). The only return value allowed are Futures (see below).
+As the main thread executing the main method reaches the `System.out.println("I am probably faster");` faster than  the enqueing + dequeueing of the event from the actor's mailbox is happening, you see "*I am probably faster*" before the "*Hello*" message once you run the program. 
 
+Because of the asynchronous nature of an actors public methods, these messages are **not allowed to return values** (will result in Runtime error when tried). The only return value allowed are Futures (see below).
+
+####adding a Callback to receive a result
+
+In order to show the mechanics of using a callback to return a result to the sender, I'll add a `Main` actor class. So we now have 2 actors, each with a dedicated execution thread (more on Threads and Schedulers later).
+
+```java
+import org.nustaq.kontraktor.Actor;
+import org.nustaq.kontraktor.Callback;
+import static org.nustaq.kontraktor.Actors.*;
+
+public class HelloKontraktor extends Actor<HelloKontraktor> {
+
+    public void $init() {
+        Thread.currentThread().setName("HelloContraktor");
+    }
+
+    public void $sayMalHello(String toWhom) {
+        System.out.println("Hello "+toWhom);
+    }
+
+    public void $callMeBack( String whom, Callback<String> cb ) {
+        System.out.println("received callback in thread '"+Thread.currentThread().getName()+"'");
+        cb.receive("Hello "+whom+", from callback", null );
+    }
+
+    public static class Main extends Actor<Main> {
+
+        public void $main() {
+            Thread.currentThread().setName("Main");
+
+            HelloKontraktor actor = AsActor(HelloKontraktor.class);
+            actor.$init();
+
+            actor.$sayMalHello("me");
+            actor.$callMeBack( "me again", (result, error) ->
+                System.out.println("thread '"+Thread.currentThread().getName()+"': "+result)
+            );
+            System.out.println("I might be faster");
+
+        }
+    }
+
+    public static void main(String arg[]) {
+        ((Main) AsActor(Main.class)).$main();
+    }
+}
+```
+
+Running this yields:
+```
+```
 
 ### messages vs methods
 
