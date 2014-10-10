@@ -223,3 +223,29 @@ If an actor calls methods on `this` they are executed synchronously. An actor mi
         }
     }
 ```
+
+example to illustrate difference
+```java
+public class MyActor ... {
+    private void asyncTest() {
+        self().$asyncMethod(1);
+        self().$asyncMethod(2);
+        $asyncMethod(3);
+    }
+
+    public void $asyncMethod(int num) {
+        System.out.println("NUM:"+num);
+    }
+}
+```
+yields:
+```
+NUM:3
+NUM:1
+NUM:2
+```
+
+#### Ordering
+
+asynchronous calls sent to the mailbox of an actor are executed FIFO. Callbacks received by an actor are put to a separate 'mailbox' ("Callback Queue") which is processed with higher priority than the mailbox.
+Reason is reduction of queue sizes when using more complex actor programs. Additionally this reduces the latency observed from a sending actor.
