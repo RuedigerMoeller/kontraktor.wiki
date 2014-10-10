@@ -184,3 +184,43 @@ The argument holding the Callback must be typed as 'Callback' so `$callMeBackWRO
 > Kontraktor provides a way to do actor-based concurrency without requiring boilerplate code, however there are limits (performance reasons, instrumentation limits). So stick to built in `Callback` class as described to avoid trouble.
 
 Its possible to us other interfaces for actor callbacks using `inThread()` method or `@InThread` annotations, however this is skipped here to keeps things simple.
+
+####using POSMs (Plain Old Synchronous Methods)
+
+Typically the public methods of an actor make up the asynchronous interface of your actor. Inside your actor you can define non-public methods which work like normal synchronous java methods and are not restricted in any way.
+
+If an actor calls methods on `this` they are executed synchronously. An actor might use `self()` to execute its own method asynchronously.
+
+```java
+    public static class Main extends Actor<Main> {
+        public void $main() {
+            init(); // sync
+
+            HelloKontraktor actor = setupHelloActor(); // sync
+
+            actor.$sayMalHello("me"); // async (foreign actor)
+            actor.$callMeBack( "me again", (result, error) ->
+                System.out.println("thread '"+Thread.currentThread().getName()+"': "+result)
+            );
+            System.out.println("I might be faster");
+
+            $asyncMethod();      // synchronous call to own async actor method
+            this.$asyncMethod(); // synchronous call to own async actor method
+            self().$asyncMethod(); // ASYNC call on my own actor method
+        }
+
+        public void $asyncMethod() {
+            Thread.currentThread().setName("Main");
+        }
+
+        private HelloKontraktor setupHelloActor() {
+            HelloKontraktor actor = AsActor(HelloKontraktor.class);
+            actor.$init();
+            return actor;
+        }
+
+        protected void init() {
+            Thread.currentThread().setName("Main");
+        }
+    }
+```
