@@ -266,6 +266,6 @@ The reason for the trickery is to be able to refer to an Actor proxy like the "r
 The ActorProxy also inherits all fields of the Actor class, these fields are unused ofc which can lead to some suprises when looking into the debugger or trying to use actor references (=the generated actor proxy) as a key in a hashmap (as equals will access the unitialized state).
 
 See a debugger screenshot. Note that the value of field 'sampleState' is available only in the 'real' Actor instance pointed by `__target`.
-[](https://raw.githubusercontent.com/RuedigerMoeller/images/master/actordebug.png)
+![](https://raw.githubusercontent.com/RuedigerMoeller/images/master/actordebug.png)
 
 There are tweaks to allow synchronous access to inner actor state (e.g. to enable equals, hashing, toString). However this leads to multithreaded access to inner actor state and should be used on immutable fields or at least only read volatile declared fields (see `@CallersideMethod`). Note transparent distributability (TCP, Http, WebSockets) gets lost once those tweaks are used.
