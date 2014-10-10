@@ -103,7 +103,7 @@ This is because:
 
 This way, all execution inside an actor is kept single threaded. Its true, wrapper generation magic adds hidden complexity, however if you have seen other actor libraries, you'll agree easily this avoids a lot of boilerplate coding, so its worth the trade. Only the reference of the (hidden) generated wrapper is handed out to the outer world of an actor, so its impossible to invoke public methods from an outside thread.
 
-As the main thread executing the main method reaches the `System.out.println("I am probably faster");` faster than  the en-queing + dequeueing of the event from the actor's mailbox is happening, you see *I am probably faster* before the *Hello* message once you run the program.
+As the main thread executing the main method reaches the `System.out.println("I am probably faster");` faster than  the enqueing + dequeueing of the event from the actor's mailbox is happening, you see "*I am probably faster*" before the "*Hello*" message once you run the program. Because of the asynchronous nature of an actors message-methods, these messages are **not allowed to return values** (will result in Runtime error when tried). The only return value allowed are Futures (see below).
 
 
 ### messages vs methods
