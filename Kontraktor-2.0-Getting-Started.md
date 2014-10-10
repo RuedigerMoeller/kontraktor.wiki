@@ -249,3 +249,23 @@ NUM:2
 
 asynchronous calls sent to the mailbox of an actor are executed FIFO. Callbacks received by an actor are put to a separate 'mailbox' ("Callback Queue") which is processed with higher priority than the mailbox.
 Reason is reduction of queue sizes when using more complex actor programs. Additionally this reduces the latency observed from a sending actor.
+
+#### Internal representation
+
+When `Actors.AsActor``is called, the following happens
+* a subclass .._ActorProxy of the actor class is generated
+* the subclass overrides all public methods with code to put a message onto the mailbox
+* arguments of public methods are scanned for callback's and futures in order to inject thread juggling code (remember if one actor calls back another, the initiator calls inside his thread, the receiver receives the callback in receiver's thread)
+* if a method violates Kontraktor's restrictions, a Runtime Exception is thrown along some explanation about the cause of violation.
+* non public methods of the actor proxy subclass are overridden with code throwing an exception "only public methods .. "
+* An instance of the Actor class is created (using .newInstance(), require empty constructor).
+* An instance of the generated subclass (_ActorProxy) is created and the 'real instance' is written to the proxy's __target field.
+
+The reason for the trickery is to be able to refer to an Actor proxy like the "real" actor, so you get type safe code + keep refactorability + searchability + IDE code completion without any boilerplating (e.g. the requirement to define an interface for each actor). As message objects implicitely are created from the arguments of a call, no "Message Classes" have to be defined (as e.g. Akka requires). There is also no need to do `ìf then else` or `switch() case` handrafted dispatching of messages, as each message (=queued method call) directly is routed to a method.
+
+The ActorProxy also inherits all fields of the Actor class, these fields are unused ofc which can lead to some suprises when looking into the debugger or trying to use actor references (=the generated actor proxy) as a key in a hashmap (as equals will access the unitialized state).
+
+See a debugger screenshot. Note that the value of field 'sampleState' is available only in the 'real' Actor instance pointed by `__target`.
+[](https://raw.githubusercontent.com/RuedigerMoeller/images/master/actordebug.png)
+
+There are tweaks to allow synchronous access to inner actor state (e.g. to enable equals, hashing, toString). However this leads to multithreaded access to inner actor state and should be used on immutable fields or at least only read volatile declared fields (see `@CallersideMethod`). Note transparent distributability (TCP, Http, WebSockets) gets lost once those tweaks are used.
