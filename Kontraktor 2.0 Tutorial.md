@@ -387,7 +387,11 @@ usage is then `prioScheduler.$schedule( prio ).then( (r,e) -> doStuff() )`. This
 
 ####using POSMs (Plain Old Synchronous Methods)
 
-Typically the public methods of an actor make up the asynchronous interface of your actor. Inside your actor you can define non-public methods which work like normal synchronous java methods and are not restricted in any way.
+Typically the public methods of an actor make up the asynchronous interface of your actor. Inside your actor you can define non-public methods which work like normal synchronous java methods and are not restricted in any way. Ofc you might use ordinary classes to implement your application logic. Use actors to separate logical single threaded units or service interfaces.
+
+> The most common beginners error is to replace classes by actors. Use actors to define a course grained service structure of your application. A typical application might have 2-5 actor classes.
+
+
 
 If an actor calls methods on `this` they are executed synchronously. An actor might use `self()` to execute its own method asynchronously.
 
