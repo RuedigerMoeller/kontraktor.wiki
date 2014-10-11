@@ -316,6 +316,137 @@ NUM:1
 NUM:2
 ```
 
+Futures allow for higher order functionality to organize paralellism and concurrency.
+
+e.g. adding the following to the sample above:
+```java
+public Future $delayMe() {
+        Promise unfulfilled = new Promise();
+        delayed(1000, () -> unfulfilled.receive("done",null)); // built in utility
+        return unfulfilled;
+    }
+
+
+    public static class FutureMain extends Actor<FutureMain> {
+
+        public void $main() {
+
+            WelcomeToTheFuture welcome = Actors.AsActor(WelcomeToTheFuture.class);
+
+            // get internal state asynchronously
+            welcome.$getInternalState().then( (result, err) -> System.out.println(result) );
+
+            welcome.$delayMe().then( (r,e) -> System.out.println("delay finished") );
+```
+
+yields:
+```
+internal State
+Map 0:internal State
+Map 1:Call returned:internal State
+then 0 received:28.some other processing
+then 1 received:28 finished
+delay finished
+```
+
+The $delay method returns an unfulfilled future which is later on triggered. Typical application of this occurs if a long running request to an external system is done (e.g. get some URL content).
+
+Note pure future triggering [no result, just trigger future] like `delayed(1000, () -> unfulfilled.receive("done",null));` can be shortened to `delayed(1000, () -> unfulfilled.signal());`
+
+***Parallelism by custom scheduling***
+
+In an actor application, parallelism/concurrency is not solved using blocking mutexes and locks, instead kind of application defined "scheduling" of closures is used.
+
+**Example:**
+A class which repeats an action X times with an interval of Y millis.
+
+```java
+public class Repeater extends Actor<Repeater> {
+
+    public Future $repeat(String tag, long millis, int count ) {
+        Promise p = new Promise(); // unfulfilled
+        // dummy implementation of some code:
+        System.out.println("doing stuff "+tag+" "+count);
+        if ( count > 0 ) {
+            delayed( millis, () -> $repeat(tag, millis, count-1).then( (r,e) -> p.signal()) );
+        } else {
+            p.signal();
+        }
+        return p;
+    }
+
+    public static class RepeaterMain extends Actor<RepeaterMain> {
+
+        public void $main() {
+            Repeater rep = Actors.AsActor(Repeater.class);
+
+            rep.$repeat("Task A", 1000, 5 ).then( (r,e) -> System.out.println("Task A finished"));
+            rep.$repeat("Task B", 1500, 3 ).then( (r,e) -> System.out.println("Task B finished"));
+            rep.$repeat("Task C", 500, 7 ).then( (r,e) -> System.out.println("Task C finished"));
+        }
+
+    }
+
+    public static void main(String arg[]) {((RepeaterMain) Actors.AsActor(RepeaterMain.class)).$main();}
+}
+```
+yields:
+```
+doing stuff Task A 5
+doing stuff Task B 3
+doing stuff Task C 7
+doing stuff Task C 6
+doing stuff Task A 4
+doing stuff Task C 5
+doing stuff Task B 2
+doing stuff Task C 4
+doing stuff Task A 3
+doing stuff Task C 3
+doing stuff Task C 2
+doing stuff Task B 1
+doing stuff Task A 2
+doing stuff Task C 1
+doing stuff Task C 0
+Task C finished
+doing stuff Task A 1
+doing stuff Task B 0
+Task B finished
+doing stuff Task A 0
+Task A finished
+```
+(Note: Still only one thread is used)
+
+**Example:**
+A class which schedules a flow of events according to a given priority.
+
+```java
+public class PriorityScheduler extends Actor<PriorityScheduler> {
+
+    public static final int MAXPRIO = 100;
+    LinkedList queues[] = new LinkedList[MAXPRIO+1];
+
+    public Future schedule( int priority ) {
+        Promise promise = new Promise();
+        if ( queues[priority] == null ) {
+            queues[priority] = new LinkedList();
+        }
+        queues[priority].add(promise);
+        self().$run();
+        return promise;
+    }
+
+    public void $run() {
+        for (int i = 0; i < queues.length; i++) {
+            LinkedList<Promise> queue = queues[i];
+            queue.forEach( (promise) -> promise.signal() );
+        }
+    }
+
+}
+```
+
+usage is then `prioScheduler.$schedule( prio ).then( (r,e) -> doStuff() )`. This means the scheduler does not actually execute the action, it just triggers futures in the correct order. Ofc this will only have effect if events come in at a high rate.
+
 #### Ordering
 
 asynchronous calls sent to the mailbox of an actor are executed FIFO. Callbacks received by an actor are put to a separate 'mailbox' ("Callback Queue") which is processed with higher priority than the mailbox.
