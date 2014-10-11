@@ -448,6 +448,44 @@ NUM:1
 NUM:2
 ```
 
+***'Waiting' for several tasks to complete using yield()***
+
+This also shows how the Hoarde class can be used to speed up computation by using parallelism.
+
+```
+public class YieldExample extends Actor<YieldExample> {
+
+    public Future<Long> heavyComputing( int sumUp ) {
+        long sum = 0;
+        for ( int i = 0; i < sumUp; i++) {
+            sum += i;
+        }
+        return new Promise<>(sum);
+    }
+
+    public static class YieldMain extends Actor<YieldMain> {
+
+        public void $main() {
+            Hoarde<YieldExample> hoarde = new Hoarde<YieldExample>(4, YieldExample.class);
+
+            Future[] futures = hoarde.map((yieldExample, index) -> yieldExample.heavyComputing(10000*(index+1)));
+
+            yield(futures).then( (fulfilledFutures , error ) -> {
+                for (int i = 0; i < fulfilledFutures.length; i++) {
+                    Future fulfilledFuture = fulfilledFutures[i];
+                    System.out.println("result:" + fulfilledFuture.getResult() );
+                }
+                self().$stop(); // stop main only after haveing receiced the result
+            });
+
+            hoarde.each( (example)-> example.$stop() );
+        }
+    }
+
+    public static void main(String arg[]) { ((YieldMain) Actors.AsActor(YieldMain.class)).$main();}
+}
+```
+
 #### Ordering
 
 asynchronous calls sent to the mailbox of an actor are executed FIFO. Callbacks received by an actor are put to a separate 'mailbox' ("Callback Queue") which is processed with higher priority than the mailbox.
