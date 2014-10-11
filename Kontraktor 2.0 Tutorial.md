@@ -261,24 +261,21 @@ Futures allow for higher order functionality to organize paralellism and concurr
 e.g. adding the following to the sample above:
 ```java
 public Future $delayMe() {
-        Promise unfulfilled = new Promise();
-        delayed(1000, () -> unfulfilled.receive("done",null)); // built in utility
-        return unfulfilled;
-    }
+    Promise unfulfilled = new Promise();
+    delayed(1000, () -> unfulfilled.receive("done",null)); // built in utility
+    return unfulfilled;
+}
 
+public static class FutureMain extends Actor<FutureMain> {
 
-    public static class FutureMain extends Actor<FutureMain> {
+    public void $main() {
 
-        public void $main() {
+        WelcomeToTheFuture welcome = Actors.AsActor(WelcomeToTheFuture.class);
+        // get internal state asynchronously
+        welcome.$getInternalState().then( (result, err) -> System.out.println(result) );
 
-            WelcomeToTheFuture welcome = Actors.AsActor(WelcomeToTheFuture.class);
-
-            // get internal state asynchronously
-            welcome.$getInternalState().then( (result, err) -> System.out.println(result) );
-
-            welcome.$delayMe().then( (r,e) -> System.out.println("delay finished") );
+        welcome.$delayMe().then( (r,e) -> System.out.println("delay finished") );
 ```
-
 yields:
 ```
 internal State
