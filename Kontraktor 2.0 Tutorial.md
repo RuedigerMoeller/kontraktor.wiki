@@ -379,6 +379,7 @@ public class PriorityScheduler extends Actor<PriorityScheduler> {
         for (int i = 0; i < queues.length; i++) {
             LinkedList<Promise> queue = queues[i];
             queue.forEach( (promise) -> promise.signal() );
+            queue.clear();
         }
     }
 
