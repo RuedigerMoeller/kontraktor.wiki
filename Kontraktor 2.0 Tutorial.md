@@ -256,66 +256,6 @@ then 1 received:28 finished
 Note that `map()` transforms the result while `then()` simply return the result originally received.
 As always: All callback closures get executed in the calling actors thread automatically.
 
-####using POSMs (Plain Old Synchronous Methods)
-
-Typically the public methods of an actor make up the asynchronous interface of your actor. Inside your actor you can define non-public methods which work like normal synchronous java methods and are not restricted in any way.
-
-If an actor calls methods on `this` they are executed synchronously. An actor might use `self()` to execute its own method asynchronously.
-
-```java
-    public static class Main extends Actor<Main> {
-        public void $main() {
-            init(); // sync
-
-            HelloKontraktor actor = setupHelloActor(); // sync
-
-            actor.$sayMalHello("me"); // async (foreign actor)
-            actor.$callMeBack( "me again", (result, error) ->
-                System.out.println("thread '"+Thread.currentThread().getName()+"': "+result)
-            );
-            System.out.println("I might be faster");
-
-            $asyncMethod();      // synchronous call to own async actor method
-            this.$asyncMethod(); // synchronous call to own async actor method
-            self().$asyncMethod(); // ASYNC call on my own actor method
-        }
-
-        public void $asyncMethod() {
-        }
-
-        private HelloKontraktor setupHelloActor() {
-            HelloKontraktor actor = AsActor(HelloKontraktor.class);
-            actor.$init();
-            return actor;
-        }
-
-        protected void init() {
-            Thread.currentThread().setName("Main");
-        }
-    }
-```
-
-example to illustrate difference
-```java
-public class MyActor ... {
-    private void asyncTest() {
-        self().$asyncMethod(1);
-        self().$asyncMethod(2);
-        $asyncMethod(3);
-    }
-
-    public void $asyncMethod(int num) {
-        System.out.println("NUM:"+num);
-    }
-}
-```
-yields:
-```
-NUM:3
-NUM:1
-NUM:2
-```
-
 Futures allow for higher order functionality to organize paralellism and concurrency.
 
 e.g. adding the following to the sample above:
@@ -446,6 +386,66 @@ public class PriorityScheduler extends Actor<PriorityScheduler> {
 ```
 
 usage is then `prioScheduler.$schedule( prio ).then( (r,e) -> doStuff() )`. This means the scheduler does not actually execute the action, it just triggers futures in the correct order. Ofc this will only have effect if events come in at a high rate.
+
+####using POSMs (Plain Old Synchronous Methods)
+
+Typically the public methods of an actor make up the asynchronous interface of your actor. Inside your actor you can define non-public methods which work like normal synchronous java methods and are not restricted in any way.
+
+If an actor calls methods on `this` they are executed synchronously. An actor might use `self()` to execute its own method asynchronously.
+
+```java
+    public static class Main extends Actor<Main> {
+        public void $main() {
+            init(); // sync
+
+            HelloKontraktor actor = setupHelloActor(); // sync
+
+            actor.$sayMalHello("me"); // async (foreign actor)
+            actor.$callMeBack( "me again", (result, error) ->
+                System.out.println("thread '"+Thread.currentThread().getName()+"': "+result)
+            );
+            System.out.println("I might be faster");
+
+            $asyncMethod();      // synchronous call to own async actor method
+            this.$asyncMethod(); // synchronous call to own async actor method
+            self().$asyncMethod(); // ASYNC call on my own actor method
+        }
+
+        public void $asyncMethod() {
+        }
+
+        private HelloKontraktor setupHelloActor() {
+            HelloKontraktor actor = AsActor(HelloKontraktor.class);
+            actor.$init();
+            return actor;
+        }
+
+        protected void init() {
+            Thread.currentThread().setName("Main");
+        }
+    }
+```
+
+example to illustrate difference
+```java
+public class MyActor ... {
+    private void asyncTest() {
+        self().$asyncMethod(1);
+        self().$asyncMethod(2);
+        $asyncMethod(3);
+    }
+
+    public void $asyncMethod(int num) {
+        System.out.println("NUM:"+num);
+    }
+}
+```
+yields:
+```
+NUM:3
+NUM:1
+NUM:2
+```
 
 #### Ordering
 
