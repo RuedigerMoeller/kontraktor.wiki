@@ -520,3 +520,7 @@ See a debugger screenshot. Note that the value of field 'sampleState' is availab
 ![](https://raw.githubusercontent.com/RuedigerMoeller/images/master/actordebug.png)
 
 There are tweaks to allow synchronous access to inner actor state (e.g. to enable equals, hashing, toString). However this leads to multithreaded access to inner actor state and should be used on immutable fields or at least only read volatile declared fields (see `@CallersideMethod`). Note transparent distributability (TCP, Http, WebSockets) gets lost once those tweaks are used.
+
+####Actors and threads. Scheduling
+
+####Deadlocks and Queue Sizes
