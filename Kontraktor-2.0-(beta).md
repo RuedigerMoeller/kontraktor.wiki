@@ -1,3 +1,5 @@
+> This is a highlevel description of the Kontraktor actor framework. For a hands-on example driven introduction refer to the "Getting Started" wiki page.
+
 ## Short introduction to Actors
 
 An actor (in Kontraktor) is similar to a class, except
@@ -53,7 +55,13 @@ example for `self()` vs `this`
 ```
 **Type issues with `self()` when subclassing**
 
-### constraints
+### Constraints
+
+As Kontraktor generates classes at runtime, one should stick to the Callback interface defined by
+Kontrakor as this is recognized by the Runtime and treated special. Additionally note that 'special' Classes like Callback are only recognized when part of the arguments of a method.
+
+Overloading is not supported for public message-methods. So each method must have a distinct name.
+
 ### Callbacks, Futures and Promises, Spore's
 
 **Callbacks** are a common pattern of asynchronous communication/message passing. The built in Callback
@@ -133,7 +141,12 @@ message has been processed successful. Ofc the internet crawling could be done b
 
 **yield**
 
+`yield( future, future, ..).then(.)` allows to execute the given then-closure once all futures have completed. You receive an array of completed futures. Access their result using future[i].getResult().
+
 **streaming**
+
+In contradiction to a future, a Callback can may receive several result objects. When planning to do this with remoted actors, the sender of a callback has to send "Actor.CONT" as an error object for each response to signal more results might be received. Else internal housekeeping will release the data structures required to route a callback result coming in from a remote actor.
+E.G. `callback.receive( someObject, CONT );`
 
 ####Spore's
 
@@ -245,6 +258,17 @@ remoteRef.$someMethod(
 ## Remoting
 
 ### Overview + Remoterefs model
+
+Kontraktor has a different model to enable distributed Actor Systems (~Microservices). In the original Actor model, an Actor Ref is location transparent. So if Actor A sends a reference to itself to B, and B forwards to C, all calls of C onto A's remote ref will be directly routed to A.
+
+There is an implicit assumption, that all actors are reachable via a uniform network infrastructure. Additionally issues like have to do a distributed GC may arise. Additionally, the location (IP address & stuff) must be caried with each actor ref passed to a remote actor.
+
+In Kontraktor, a point to point chain is built implicitely. An actor obtaining an actor ref remembers the connection source of the actor ref. This eases things and reduces bandwidth (and encoding) requirements when passing remote references. So if A passes a remoteref ref(A) to B, and B passes to C aaaand C does a call on ref(A), the message flow will be C => B, B => A (and reverse in case of a callback).
+
+Advantage besides a simpler implementation is, that one can deal more easily with heterogenous network structures. E.g. a MiddleLayer-Actor-Server may pass an Reference of a Backend Service to an JavaScript implemented Actor living in the browser via Http which would not be possible without point-2-point routing as a browser cannot talk directly to the backend service network wise.
+
+A backdraw is, that one has to avoid passing remote references doing more than 2 hops, as this will create overhead and latency depending of the number of hops. Anyway "transparent remoting" isn't really transparent and will never be, so in practice Kontraktor's approach has many advantages. 
+
 ### close, stop
 ### access control/security
 ### TCP
