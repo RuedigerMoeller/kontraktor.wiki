@@ -185,6 +185,8 @@ The argument holding the Callback must be typed as 'Callback' so `$callMeBackWRO
 
 Its possible to us other interfaces for actor callbacks using `inThread()` method or `@InThread` annotations, however this is skipped here to keeps things simple.
 
+#### Futures
+
 ####using POSMs (Plain Old Synchronous Methods)
 
 Typically the public methods of an actor make up the asynchronous interface of your actor. Inside your actor you can define non-public methods which work like normal synchronous java methods and are not restricted in any way.
@@ -259,7 +261,7 @@ When `Actors.AsActor``is called, the following happens
 * non public methods of the actor proxy subclass are overridden with code throwing an exception "only public methods allowed .. "
 * An instance of the Actor class is created (using .newInstance(), require empty constructor), an instance of the generated subclass (_ActorProxy) is created and the 'real instance' is written to the proxy's __target field.
 
-The reason for the trickery is to be able to refer to an Actor proxy like the "real" actor class. This keeps  type safet, refactorability, searchability, IDE code completion without the need for boilerplating.
+The reason for the trickery is to be able to refer to an Actor proxy like the "real" actor class. This keeps  **type safety, possibility to inherit actors, refactorability, searchability, IDE code completion** without the need for boilerplating and handcrafted dispatch.
 
 Using Java's Proxy Class would require to define an interface along each actor class, as message objects are created implicitely from the arguments of a method, no "Message Classes" have to be defined (as e.g. Akka requires). 
 There is no need to do dispatching of messages, as each message (=queued method call) is directly is routed to its target method.
