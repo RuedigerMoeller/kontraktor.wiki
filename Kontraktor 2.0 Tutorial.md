@@ -187,6 +187,74 @@ Its possible to us other interfaces for actor callbacks using `inThread()` metho
 
 #### Futures
 
+Futures represent a somewhat similar concept like Callbacks, however they allow for more elegant and concise solutions. Basically a Future is a Callback, which is not created by the caller but the callee. While a callback can receive a stream of results, a Future can receive a single result only.
+
+***Access actor state asynchronously***
+
+```
+import org.nustaq.kontraktor.Actor;
+import org.nustaq.kontraktor.Actors;
+import org.nustaq.kontraktor.Future;
+import org.nustaq.kontraktor.Promise;
+
+public class WelcomeToTheFuture extends Actor<WelcomeToTheFuture> {
+
+    String internalState = "internal State";
+
+    public Future<String> $getInternalState() {
+        return new Promise(internalState); // fulfilled promise
+    }
+
+    public static class FutureMain extends Actor<FutureMain> {
+
+        public void $main() {
+
+            WelcomeToTheFuture welcome = Actors.AsActor(WelcomeToTheFuture.class);
+
+            // get internal state asynchronously
+            welcome.$getInternalState().then( (result, err) -> System.out.println(result) );
+        }
+    }
+
+    public static void main(String arg[]) {((FutureMain) Actors.AsActor(FutureMain.class)).$main();}
+}
+```
+
+Instead of passing a Callback as an argument, one passes the 'callback' closure to the 'then' or 'map' method of the future.
+
+This can also be chained, e.g. one can chain `then(.).then(.).map(.)` to achieve ordered processing in an asynchronous fashion without blocking execution threads. The closure is invoked once the Future is fulfilled. 
+
+From the view of the callee, a Promise is returned. `ǹew Promise(result)` is an immediately fulfilled promise, however its also possible to return an unfilfilled `Promise p = new Promise();[..]; return p;`, which is later 
+fulfilled by calling `.receive(result, error)`.
+
+Example:
+```java
+// get internal state asynchronously
+welcome.$getInternalState().then( (result, err) -> System.out.println(result) );
+
+welcome.$getInternalState()
+   .map((result, err) -> {
+       System.out.println("Map 0:"+result);
+       return new Promise<>("Call returned:" + result);
+   })
+   .map( (result, err ) -> {
+       System.out.println("Map 1:"+result);
+       return new Promise<>(result.length());
+   })
+   .then( (result, error) -> System.out.println("then 0 received:"+result+".some other processing") )
+   .then( (result, error) -> System.out.println("then 1 received:"+result+" finished") );
+```
+yields:
+```
+internal State
+Map 0:internal State
+Map 1:Call returned:internal State
+then 0 received:28.some other processing
+then 1 received:28 finished
+```
+
+Note that `map()` transforms the result while `then()` simply return the result originally received.
+
 ####using POSMs (Plain Old Synchronous Methods)
 
 Typically the public methods of an actor make up the asynchronous interface of your actor. Inside your actor you can define non-public methods which work like normal synchronous java methods and are not restricted in any way.
