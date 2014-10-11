@@ -254,6 +254,7 @@ then 1 received:28 finished
 ```
 
 Note that `map()` transforms the result while `then()` simply return the result originally received.
+As always: All callback closures get executed in the calling actors thread automatically.
 
 ####using POSMs (Plain Old Synchronous Methods)
 
