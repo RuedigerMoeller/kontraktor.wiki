@@ -486,6 +486,12 @@ public class YieldExample extends Actor<YieldExample> {
 }
 ```
 
+see also solution for [Dining Philosophers] (https://github.com/RuedigerMoeller/kontraktor/blob/trunk/src/examples/java/org/nustaq/kontraktor/examples/Dining.java) and  [Computing Pi](https://github.com/RuedigerMoeller/examples/blob/master/executors/src/main/java/KontrActorPi.java)
+
+***$sync()***
+
+Using the `$sync().then( .. )` utility method one can ensure, that a receiving actor has processed all prior messages before executing the closure given in the `then()` method.
+
 #### Ordering
 
 asynchronous calls sent to the mailbox of an actor are executed FIFO. Callbacks received by an actor are put to a separate 'mailbox' ("Callback Queue") which is processed with higher priority than the mailbox.
