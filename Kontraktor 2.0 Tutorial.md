@@ -450,9 +450,9 @@ NUM:2
 
 ***'Waiting' for several tasks to complete using yield()***
 
-This also shows how the Hoarde class can be used to speed up computation by using parallelism.
+This also shows how the Hoarde class can be used to speed up computation by using concurrent execution. Each YieldEcample Actor is executed in a separate thread.
 
-```
+```java
 public class YieldExample extends Actor<YieldExample> {
 
     public Future<Long> heavyComputing( int sumUp ) {
