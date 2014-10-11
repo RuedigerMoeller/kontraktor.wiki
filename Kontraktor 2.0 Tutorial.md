@@ -191,7 +191,7 @@ Futures represent a somewhat similar concept like Callbacks, however they allow 
 
 ***Access actor state asynchronously***
 
-```
+```java
 import org.nustaq.kontraktor.Actor;
 import org.nustaq.kontraktor.Actors;
 import org.nustaq.kontraktor.Future;
