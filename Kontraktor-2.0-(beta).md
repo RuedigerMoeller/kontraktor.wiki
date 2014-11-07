@@ -25,7 +25,7 @@ you'll see some applications get trivial once handcrafted multithreading, bit+by
 
 ### messages vs methods
 
-Current actor frameworks remember me on first attempts of OO in C, where a method was sent manually like 'receive( objectPtr, "methodName")' and the receiving class had kind of manually dispatch for incoming methods. In Kontraktor all public methods of a class are converted to asynchronous messages, the arguments of a method are converted to a message object put on the actors mailbox. This keeps code boilerplatefree, also refactoring, code completion and other common tools still work. Its also possible to subclass actors and override message handling.
+Current actor frameworks remember me on first attempts of OO in C, where a method was sent manually like 'receive( objectPtr, "methodName")' and the receiving class had kind of manual dispatch for incoming methods. In Kontraktor all public methods of a class are converted to asynchronous messages, the arguments of a method are converted to a message object put on the actors mailbox. This keeps code boilerplatefree, also refactoring, code completion and other common tools still work. Its also possible to subclass actors and override message handling.
 
 ```java
 // method call
