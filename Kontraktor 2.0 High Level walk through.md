@@ -298,17 +298,26 @@ Example (from 4K source):
 
 ### Overview + Remoterefs model
 
-Kontraktor has a different model for actor distribution than the original actor model description proposes. In the original Actor model, an Actor Ref is location transparent. So if Actor A sends a reference to itself to B, and B forwards to C, all calls of C onto A's remote ref will be directly routed to A.
+Kontraktor has a different model for actor distribution than the original actor model proposes. The original actor model assumes, actors can reach each other via a uniform network infrastructure. 
 
-The original actor model assumes all actors are reachable via a uniform network infrastructure. 
+In Kontraktor, a point to point chain is built implicitely. An actor reference (proxy) to a remote actor routes all calls using the connection it was obtained from. This means if an actorref is passed from A=>B=C, a message send onto the actor ref from process C will take the route C=>B=>A (and reverse in case of a callback or future returned).
 
-In Kontraktor, a point to point chain is built implicitely. An actor obtaining an actor ref remembers the connection source of the actor ref. This eases things and reduces bandwidth (and encoding) requirements when passing remote references. So if A passes a remoteref ref(A) to B, and B passes the ref to C. A call from C onto ref(A) results in a message flow C => B, B => A (and reverse in case of a callback).
+Advantages are:
+* network can be heterogenous (e.g. some actors are reachable via LAN, some are reachable via websockets or plain http, still they can interact).
+* there is no need for a central registry tracking the location of actors
 
-Advantage besides a simpler implementation is, that one can deal more easily with heterogenous network structures. E.g. a MiddleLayer-Actor-Server may pass an Reference of a Backend Service to an JavaScript implemented Actor living in the browser via Http which would not be possible without point-2-point routing as a browser cannot talk directly to the backend service network wise.
+Disadvantages are, that one has to avoid passing remote references along several hops, as this will create overhead and latency depending of the number of hops. 
+As I believe its convenient to have a high level of abstractions, its still true that fully "transparent" remoting isn't really achievable in practice. Philosophy of Kontraktor is to design an application distributable upfront (by adding "remoteable" Actor-Interfaces even when running single process). Depending on real world deployment and performance requirements one then may choose level of distribution at deployment time.
+Remoteable Actors should avoid handing out/requiring actor refs in their public service interface in order to avoid strong coupling and message routing overhead. Service-Style interface design is preferable here (not mandatory ofc).
 
-A backdraw is, that one has to avoid passing remote references doing more than 2 hops, as this will create overhead and latency depending of the number of hops. Anyway "transparent remoting" isn't really transparent and will never be, so in practice Kontraktor's approach has many advantages. 
+In case e.g. a Gateway component acting as a mediator facade to assign (sharded) backend services to client applications, handing out remote refs to backend actors does not inflict overhead as there will be kind of routing / message forwarding anyway.
 
-### access control/security
+So Kontraktors distribution model matches real infrastructire topology better compared to the vision of a homogenous network topology.
+
+### Access Control/Security
+
+Frequently not all messages available on an actor interface should made available to remote clients. Kontraktor provides the @Local annotation to flag 'unremotable' methods. Additionally, this can be configured (depends on transport stack, e.g. 4K server allows to forbid/allow methods available for web clients by configuration files). One probably would like clients to disallow calling $stop() on a remote actor ;).
+
 ### TCP
 ### Http/WebServices
 ####encoding
