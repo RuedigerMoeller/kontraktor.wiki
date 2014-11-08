@@ -274,7 +274,7 @@ Example (from 4K source):
         if ( ! isStopped() ) {
             server.sendWSPingMessage(context);
             // trigger next ping
-            delayed(millis, () -> self().$runPing(millis)); 
+            delayed(millis, () -> $runPing(millis)); 
         }
     }
 ```
