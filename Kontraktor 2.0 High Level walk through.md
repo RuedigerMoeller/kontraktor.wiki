@@ -279,6 +279,19 @@ Example (from 4K source):
     }
 ```
 
+## Scheduling Actors onto Threads
+> Use course grained Actor designs. Actors are meant to replace threads, not to replace classes.
+
+### ElasticScheduler
+
+### QueueSizes
+
+### Deadlocks
+
+### Dealing with stopped/blocked actors
+
+
+
 ### Logging, Metrics
 
 ## Remoting
@@ -295,7 +308,6 @@ Advantage besides a simpler implementation is, that one can deal more easily wit
 
 A backdraw is, that one has to avoid passing remote references doing more than 2 hops, as this will create overhead and latency depending of the number of hops. Anyway "transparent remoting" isn't really transparent and will never be, so in practice Kontraktor's approach has many advantages. 
 
-### close, stop
 ### access control/security
 ### TCP
 ### Http/WebServices
