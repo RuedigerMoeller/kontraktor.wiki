@@ -279,16 +279,16 @@ Example (from 4K source):
     }
 ```
 
-## Scheduling Actors onto Threads
+### Scheduling Actors onto Threads
 > Use course grained Actor designs. Actors are meant to replace threads, not to replace classes.
 
-### ElasticScheduler
+#### ElasticScheduler
 
-### QueueSizes
+#### QueueSizes
 
-### Deadlocks
+#### Deadlocks
 
-### Dealing with stopped/blocked actors
+#### Dealing with stopped/blocked actors
 
 
 
