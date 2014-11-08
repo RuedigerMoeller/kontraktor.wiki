@@ -17,15 +17,13 @@ An actor (in Kontraktor) is similar to a class, except
 
 Performance and productivity are diametral targets frequently. Kontraktor aims for high convenience and abstraction while implementing the foundation with a strong focus on performance. 
 
-* High level of abstraction over performance, but
-* highly optmized foundation (encoding/decoding/remoting/logging). The deeper down the softwarestack, the more important efficient implementation is. 
-* fanatic DRY. A class or Actor defined in a source file already provides all necessary information regarding structure of data and call interface. There is no need for additional information/message definitions or schema's. Encoding for persistence or remoting should be invisible at application level.
-
-you'll see some applications get trivial once handcrafted multithreading, bit+byte fiddling + interfacing boilerplate is removed.
+* High level of abstraction
+* optmized foundation (encoding/decoding/remoting/logging). 
+* fanatic DRY. A class or Actor defined in a source file already provides all necessary information regarding structure of data and call interface. Encoding for persistence or remoting should be invisible at application level.
 
 ### messages vs methods
 
-Current actor frameworks remember me on first attempts of OO in C, where a method was sent manually like 'receive( objectPtr, "methodName")' and the receiving class had kind of manual dispatch for incoming methods. In Kontraktor all public methods of a class are converted to asynchronous messages, the arguments of a method are converted to a message object put on the actors mailbox. This keeps code boilerplatefree, also refactoring, code completion and other common tools still work. Its also possible to subclass actors and override message handling.
+Current actor frameworks remind on first attempts of object orientation in C: a method was called handcrafted like 'receive( objectPtr, "methodName")' and the receiving class had kind of manual dispatch for incoming methods. In Kontraktor, all public methods of an actor class are automatically converted into asynchronous messages. The arguments of an asynchronous method make up a message object put on to the actors mailbox. This keeps code boilerplatefree, in addition refactoring, code completion and other common tools still work. Its also possible to subclass actors and override message handling (async methods).
 
 ```java
 // method call
@@ -43,16 +41,12 @@ An actor instance divides into 2 parts.
 * the real implementation
 * an instrumented facade, the "Actor Ref". The actor refs gets generated behind the scenes and is a subclass of the Actor implementation class, but any public method call is translated into putting a message (made of the method's arguments) to the mailbox of the actor. 
 
-The actor ref is made accessible to outer code, this way its guaranteed, that no foreign threads accidentally access an actors state concurrently. 
-
-There are other actor frameworks out there requiring explicitely definition and dispatch of messages, however I think Kontraktor's (more restrictive) model of "message == asynchronous method call" reduces boilerplate, keeps type safety (refactoring, code completion still work) and therefore is advantageous.
-
+The actor ref only is accessible to outer code. This way its guaranteed no foreign threads accidentally access an actor's state concurrently. 
 
 ### this and self()
-Inside an actor 'this' references directly to the actor method implementation, so calls on "this" work
+Inside an actor, 'this' denotes the actor implementation class, so calls on "this" work
 the same as in usual classes.
-However if an actor needs to pass a reference to itself to to the outside or wants to enqueue a message to itself instead of directly calling it, `self()` can be used.
-`self()` refers to the queue backed proxy object of an actor, its called the actor reference. All method calls done on self() are not exectuted directly, but are enqueued to the actors mailbox. 
+However if an actor needs to pass a reference to itself to the outside or wants to enqueue a message to itself, `self()` can be used.
 
 example for `self()` vs `this`
 ```java
@@ -66,9 +60,9 @@ example for `self()` vs `this`
 ### Constraints
 
 As Kontraktor generates classes at runtime, one should stick to the Callback interface defined by
-Kontrakor as this is recognized by the Runtime and treated special. Note that 'special' Classes like `Callback` are only recognized when part of the arguments of a method, not when nested inside an object graph (performance consideration, cannot deep scan object graph at runtime).
+Kontrakor as this is recognized by the Runtime and treated special. Note that 'special' Classes like `Callback` are recognized only if part of the arguments of a method, not when nested inside an object graph (performance consideration, cannot deep scan object graph at runtime for each method call).
 
-Overloading is not supported for public message-methods. So each method must have a distinct name. **Overriding** is supported ofc.
+Overloading is not supported for public message-methods (so each method must have a distinct name). **Overriding** is supported.
 
 ### Callbacks, Futures and Promises, Spore's
 
@@ -91,8 +85,8 @@ example of a call to such a message:
 ```java
 anActor.$whatTimeIsIt( (res,err) -> System.out.println(res) );
 ```
-The difference to "normal" non-actor callback usage is, that Kontraktor will automatically call
-the callback's method inside the callers actor thread. This is important as a naive callback approach introduces multithreaded access to your actor state, as the callback method will run in a foreign thread.
+The difference to "normal" non-actor callback usage is, that Kontraktor will automatically run
+the callback method inside the callers actor thread. This is important as a naive callback approach introduces multithreaded access to your actor state, as the callback method will run in a foreign thread.
 
 **Note:** The built-in `Callback` class is recognized and transformed by Kontraktor (args of a message are scanned). In case of remoting, automatic Callback ID registration/deregistration is done behind the scenes. 
 So defining your own `Callback` interfaces will not work or will work with limitations only (see `@InThread`).
@@ -113,7 +107,7 @@ What's happening:
 * when the sender invokes the `$whatTimeIsIt()` message, it synchronously obtains a future object (generated by Kontraktor behind the scenes). 
 * Once the message is taken+processed from the mailbox of the receiving actor, the result of the "Promise" is automatically forwarded to the `Future` object held by the sender. The "then" method of the future gets called int the processing thread of the sender (guarantee of single-threadedness).
 
-A future having obtained a result is called "fulfilled". The "Promise" object can be passed to other calles and the "fulfillment" can be arbitrary delayed.
+A future having obtained a result is called "fulfilled". The "Promise" object can be passed to further processing, "fulfillment" can be arbitrary delayed.
 
 example: returning an unfulfilled promise
 ```java
@@ -145,16 +139,16 @@ public Future<Long> $crawlInternetForCurrentTime(long millis) {
 }
 ```
 the unfulfilled promise in this example is fulfilled once the internet crawling
-message has been processed successful. Ofc the internet crawling could be done by a completely different actor running on another machine.
+message has been processed successful.
 
 **yield**
 
-`yield( future, future, ..).then(.)` allows to execute the given then-closure once all futures have completed. You receive an array of completed futures. Access their result using future[i].getResult().
+`yield( future, future, ..).then(.)` allows to execute the given `then`-closure once all futures have completed and receives an array of completed futures. Their result can be acessed using future[i].getResult().
 
 **streaming**
 
-In contradiction to a future, a Callback can may receive several result objects. When planning to do this with remoted actors, the sender of a callback has to send "Actor.CONT" as an error object for each response to signal more results might be received. Else internal housekeeping will release the data structures required to route a callback result coming in from a remote actor.
-E.G. `callback.receive( someObject, CONT );`
+In contradiction to a future, a callback may receive several result objects. When planning to do this with remoted actors, the sender of a callback has to send "Actor.CONT" as an error object for each non-final response to signal more results might be received. If an error is signaled or the error object is null, internal housekeeping will release the data structures required to route a callback result coming in from a remote actor.
+E.G. ```callback.receive( someObject, CONT ); callback.receive( someObject, CONT ); callback.receive( someObject, null );```
 
 ####Spore's
 
