@@ -101,9 +101,10 @@ public Future<Long> $whatTimeIsIt() {
 the sender then does:
 ```java
 anActor.$whatTimeIsIt()
-    .then( (res,err) -> System.out.println("Time is:"+res) ); // more closures can be chained
+    .then( (res,err) -> System.out.println("Time is:"+res) );
+    // .then( .. ) .map( .. )
 ```
-or (more convenience is present)
+or (more convenient but slower)
 ```java
 anActor.$whatTimeIsIt()
     .timeoutIn(1000)
