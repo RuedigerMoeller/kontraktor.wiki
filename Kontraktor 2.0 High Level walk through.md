@@ -233,26 +233,8 @@ store.$stream(
 );
 ```
 
-**Remoting Constraint** A spore must not access fields of its enclosing class as the hidden `this$0` reference is automatically cleared during serialization. This is not a real constraint, you can capture any state from the outer class as shown above in the initializer block of the `Spore` which is executed on caller side. Note you can accidental introduce parallelism by accessing the parent class from an anonymous spore, especially if it is used locally (this$0 will not be nulled then).
+**Remoting Constraint** A spore must not access fields of its enclosing class as the hidden `this$0` reference is automatically cleared during serialization. This is not a real constraint, you can capture any state from the outer class as shown above in the initializer block of the `Spore` which is executed on caller side. Note you can  introduce parallelism accidentally by accessing the parent class from an anonymous spore.
  
-```java
-remoteRef.$someMethod(
-    new Spore() {
-        List capturedFromOuter;
-        {
-            // intialize / capture state
-            capturedFromOuter = someFieldOfOuterClass; 
-        }
-        public void remote(Object input) {
-            // code to be executed remotely
-        }
-        public void local(Object result, Object error) {
-            // code receiving results sent by the remote() method
-        }
-    }
-);
-```
-
 ### actor lifecycle
 
 Actors need explicit lifecycle management. `$stop()` terminates an actor. `$close` terminates an actor and in addition closes the associated network connection (in case of remoting). As one can handout multiple remote actor references via a single collection, calling `$stop` on a remote actor will just stop the actor. `$close` will close the connection and therefore invalidate all actor references obtained/routed via the associated connection. 
