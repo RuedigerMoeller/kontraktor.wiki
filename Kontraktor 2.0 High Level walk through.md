@@ -180,11 +180,14 @@ An examples is query-like functionality. A remote actor owns a big collection an
 ```java
 store.$stream(
     new Spore() {
+        // LOCAL init is executed at sender side
         int hits; // state used in remote
         {
             hits = 0; // intialize / capture state on caller side
         }
-        // method executed remotely/in foreign actor
+
+        // REMOTE method executed remotely/in foreign actor, receiver side
+        // you can access any state captured (held by the spore object directly)
         public void remote(Object input) {
             if ( input instanceof SampleRecord &&
                 ((SampleRecord) input).getHits() > 10 && 
@@ -200,7 +203,8 @@ store.$stream(
             }
         }
 
-        // this method is invoked on sender side and receives
+
+        // LOCAL this method is invoked on sender side and receives
         // the results evaluated remotely by the spore
         public void local(Object result, Object error) {
             if ( Callback.FIN.equals(error) ) {
@@ -216,35 +220,12 @@ message declaration on receiver side:
 public void $stream( Spore spore ) {
     // stream data to the spore
     store.values().forEachRemaining( (v) -> spore.remote(v) );
-    // signal finishe to spore 
+    // signal finish to spore 
     spore.remote(Callback.FIN);
 }
 ```
-another example: using a spore to count elements of foreign (remote) actor:
-```java
-store.$stream(
-    new Spore() {
 
-        int count = 0;
-
-        @Override
-        public void remote(Object input) {
-            if (Callback.FIN.equals(input)) {
-                receive(count, Callback.FIN);
-            } else {
-                count++;
-            }
-        }
-
-        @Override
-        public void local(Object result, Object error) {
-            System.out.println("Number of entries "+result);
-        }
-    }
-);
-```
-
-**Remoting Constraint** A spore must not access fields of its enclosing class as the hidden `this$0` reference is automatically cleared during serialization. This is not a real constraint, you can capture any state from the outer class as shown above in the initializer block of the `Spore` which is executed on caller side. Note you can  introduce parallelism accidentally by accessing the parent class from an anonymous spore.
+**Constraint** A spore must not access fields of its enclosing class as the hidden `this$0` reference is automatically cleared during serialization. This is not a real constraint, you can capture any state from the outer class as shown above in the initializer block of the `Spore` which is executed on caller side. Note you can  introduce parallelism accidentally by accessing the parent class from an anonymous spore.
  
 ### actor lifecycle
 
