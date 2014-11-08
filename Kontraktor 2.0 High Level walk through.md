@@ -249,7 +249,7 @@ As @Callerside methods execute on the actor-proxy instance, its required to dele
 
 ### Misc (blocking code, timers)
 
-**Never block an actors execution thread** as this will easily starve execution of other actors or create deadlocks because the mailbox of the blocked actor does not accept further messages.
+**Never block an actors execution thread** as this will easily starve execution of other actors or create deadlocks because the mailbox of the blocked actor does not accept messages anymore.
 
 In order to call blocking code (e.g. a synchronous webservice, synchronous database interface, access to remote file system) use `Actor.exec`:
 
@@ -260,6 +260,23 @@ public void $myActorMethod(..) {
      .onError( e -> ... );
    // or just '.then( (res, err) -> ... )'
 }
+```
+
+Its possible to execute a closure with delay using `delayed`.
+Example (from 4K source):
+```java
+    public void $runPing(long millis) {
+        if ( System.currentTimeMillis() - lastPong >= NUM_MISSING_PONGS_FOR_TIMEOUT * millis ) {
+            server.removeSession(context);
+            self().$onClose();
+            self().$stop();
+        }
+        if ( ! isStopped() ) {
+            server.sendWSPingMessage(context);
+            // trigger next ping
+            delayed(millis, () -> self().$runPing(millis)); 
+        }
+    }
 ```
 
 ### Logging, Metrics
