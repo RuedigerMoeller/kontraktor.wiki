@@ -241,8 +241,11 @@ As @Callerside methods execute on the actor-proxy instance, its required to dele
     return getActor().actorId;
 }
 ```
-**Warning** this does not work when using a remoted actor.
-**Warning** this way concurrent (multiple threads) access to local actor state is possible. You need to apply traditional thread-safe programming patterns then (volatile, atomic's, ConcurrentHashMap). 
+**Warning 1** this does not work when using a remoted actor.
+
+**Warning 2** this way concurrent (multiple threads) access to local actor state is possible. You need to apply traditional thread-safe programming patterns then (volatile, atomic's, ConcurrentHashMap). 
+
+@InThread allows to wrap interfaces into a thread-changing proxy. Its used by Kontraktor internally to implement core interfaces like `Callback` Check the sourcecode of kontraktor for examples.
 
 ### Misc (blocking code, timers)
 
