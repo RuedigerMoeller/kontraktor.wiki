@@ -249,7 +249,18 @@ As @Callerside methods execute on the actor-proxy instance, its required to dele
 
 ### Misc (blocking code, timers)
 
+**Never block an actors execution thread** as this will easily starve execution of other actors or create deadlocks because the mailbox of the blocked actor does not accept further messages.
 
+In order to call blocking code (e.g. a synchronous webservice, synchronous database interface, access to remote file system) use `Actor.exec`:
+
+```java
+public void $myActorMethod(..) {
+   exec( () -> return dataBase.doBlockingOperation() )
+     .onResult( r -> ... ) 
+     .onError( e -> ... );
+   // or just '.then( (res, err) -> ... )'
+}
+```
 
 ### Logging, Metrics
 
