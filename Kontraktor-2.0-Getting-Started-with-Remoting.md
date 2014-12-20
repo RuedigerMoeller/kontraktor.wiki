@@ -8,8 +8,8 @@ Of course some types such as Futures, Spores, Callbacks and references to Actors
 
 As a general advice: Its favourable to figure out which Actors/Services of your application might get distributed and favour a conservative design for those. Its not a problem to run an Actor locally even if has been planned to be run remotely. It can be problematic vice versa.
 
-The following van be problematic (especially performance wise):
-* passing large+complex Objects
+The following can be problematic:
+* passing very large Objects
 * passing Actor References, Futures, Callbacks back and forth. Try to have them do a single hop only. 
 * Avoid passing references to internally used Actors to the outer via a remotely published Actor. 
 * the "Facade" Actor published on the network should act as like a facade ;).
