@@ -7,7 +7,7 @@ Kontraktor uses fast-serialization internally, so you don't need to care for man
 
 Of course some types such as Futures, Spores, Callbacks and references to Actors are handled in a special way behind the scenes such that the application code does not have to care wether an Actor runs inside the same VM or remotely.
 
-As a general advice: Its favourable to figure out which Actors/Services of your application might get distributed and favour a conservative design for those. Its not a problem to run an Actor locally even if has been planned to be run remotely. It can be problematic vice versa.
+As a general advice: Its favourable to figure out which Actors/Services of your application might get distributed and favour a conservative design for those. Its not a problem to run an Actor locally even if has been planned to be run remotely. It can be vice versa.
 
 The following can be problematic:
 * passing very large Objects
