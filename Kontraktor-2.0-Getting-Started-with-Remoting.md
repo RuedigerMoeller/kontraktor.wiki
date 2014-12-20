@@ -2,10 +2,10 @@
 
 (see also "walk-through" on Remoting)
 
-There are several adaptors to publish an Actor via a network interface (TCP, Http, WebSockets). Publishing an Actor requires all messages (actor methods) to have Serializable arguments and results, the actor itself does not ahve to be serializable, as Actor references are automatically transformed when passed to a remote location. 
-Kontraktor uses fast-serialization internally, so you don't need to care for manual optimization (e.g. Externalizable), just make parameter classes 'Serializable' and verify that you do not transmit your whole application by accidental non-transient references.
+There are several adaptors to publish an Actor via a network interface (TCP, Http, WebSockets). Publishing an Actor requires all messages (actor methods) to have Serializable arguments and results, the actor itself does not have to implement Serializable, as Actor references are automatically transformed when passed to a remote location. 
+Kontraktor uses fast-serialization internally, so you don't need to care for manual optimization (e.g. Externalizable), just make parameter classes 'Serializable' and be aware not to transmit a whole application by accidental non-transient references (attention: anonymous classes!).
 
-Of course some types such as Futures, Spores, Callbacks and references to Actors are handled in a special way behind the scenes such that the application code does not have to care wether an Actor runs inside the same VM or remotely.
+Of course some types such as Futures, Spores, Callbacks, refs to Actors are handled in a special way behind the scenes such that the application code does not have to care wether an Actor runs inside the same VM or remotely.
 
 As a general advice: Its favourable to figure out which Actors/Services of your application might get distributed and favour a conservative design for those. Its not a problem to run an Actor locally even if has been planned to be run remotely. It can be vice versa.
 
@@ -17,7 +17,7 @@ The following can be problematic:
 
 ### Differences amongst local and remote Actors
 
-* Callbacks: A Callback can have multiple results. Therefore the network-marshalling layer cannot know wether a callback will receive further results. To signal there might be more results, `Callback.CONT` e.g. `cback.receive(xy,Callback.CONT);` must be passed as the error object. As soon the error object of a receive call has a `ǹull` object or an Object different to `Callback.CONT`, the network marshalling layer will close the channel, so further callbacks made from remote won't be transmitted. Its best practice to always keep this convention, to have any Actor be remote-able
+* Callbacks: A Callback can have multiple results. Therefore the network-marshalling layer cannot know wether a callback will receive further results. To signal there might be more results, `Callback.CONT` e.g. `cback.receive(xy,Callback.CONT);` must be passed as the error object. As soon the error object of a receive call has a `null` object or an Object different to `Callback.CONT`, the network marshalling layer will close the channel, so further callbacks made from remote won't be transmitted. Its best practice to always keep this convention, to have any Actor be remote-able
 * connection close: Once the connection is closed all remote references (actors, callbacks, futures) are invalid.
 
 #### Plain TCP Remoting
