@@ -2,7 +2,7 @@
 
 (see also "walk-through" on Remoting)
 
-There are several adaptors which enable to publish an Actor via a netework interface (TCP, Http, WebSockets). Publishing an Actor requires all messages (actor methods) to have Serializable arguments. The basic types of the JDK are Serializable, however if application-level classes are passed as message parameter, they must be tagged with "implements Serializable". Kontraktor uses fast-serialization internally, so you don't need to care for manual optimization (e.g. Externalizable).
+There are several adaptors to publish an Actor via a network interface (TCP, Http, WebSockets). Publishing an Actor requires all messages (actor methods) to have Serializable arguments. The basic types of the JDK are Serializable, however if application-level classes are passed as message parameter, they must be tagged with "implements Serializable". Kontraktor uses fast-serialization internally, so you don't need to care for manual optimization (e.g. Externalizable).
 
 Of course some types such as Futures, Spores, Callbacks and references to Actors are handled in a special way behind the scenes such that the application code does not have to care wether an Actor runs inside the same VM or remotely.
 
