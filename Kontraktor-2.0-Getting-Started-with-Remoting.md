@@ -16,7 +16,7 @@ The following can be problematic:
 
 ### Differences amongst local and remote Actors
 
-* Callbacks: A Callback can have multiple results. Therefore the network-marshalling layer cannot know wether a callback will receive further results. To signal there might be more results, `Callback.CONT` e.g. `cback.receive(xy,Callback.CONT);` must be passed as the error object. As soon the error object of a receive call has a `ǹull` object or an Object different to `Callback.CONT`, the network marshalling layer will close the channel, so further callbacks made from remote won't be transmitted.
+* Callbacks: A Callback can have multiple results. Therefore the network-marshalling layer cannot know wether a callback will receive further results. To signal there might be more results, `Callback.CONT` e.g. `cback.receive(xy,Callback.CONT);` must be passed as the error object. As soon the error object of a receive call has a `ǹull` object or an Object different to `Callback.CONT`, the network marshalling layer will close the channel, so further callbacks made from remote won't be transmitted. Its best practice to always keep this convention, to have any Actor be remote-able
 * connection close: Once the connection is closed all remote references (actors, callbacks, futures) are invalid.
 
 #### Plain TCP Remoting
