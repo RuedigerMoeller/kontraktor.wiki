@@ -37,9 +37,14 @@ exposes the Actor class "KVServer" via TCP
 
 #### Exposing an Actor as a JSon Webservice
 
-The Webservice interface is rather simple and supports mostly simply structured Objects, if one is willing
-to dive into the details of fast-serializations KSON/JSON encoding, its possible to transmit reasonable complex Pojos as well without handcrafted en/decoding.
-There is also the possibility to use "HTTP POST"-method to invoke messages with more complex data to transmit. By default an internal WebServer is used. The 4K webserver provides a way using Netty to expose Actors via Http/WebSockets. (work in progress)
+The Webservice interface is rather simple and require simple structured Objects (Pojo's, limited set of collections), if one is willing to dive into the details of fast-serializations KSON/JSON encoding, its possible to transmit reasonable complex Pojos as well without handcrafted en/decoding.
+There is also the possibility to use "HTTP POST"-method to invoke messages with more complex data to transmit. 
+
+* Callbacks and Futures are translated to Request/(Streaming)Response.
+* Spore's don't work via Http
+* Request pipelining is done on top of Http internally to speed things up.
+
+By default an internal WebServer is used. The 4K webserver provides a way using Netty to expose Actors via Http/WebSockets. (work in progress)
 
 ```
 KVServer servingActor = Actors.AsActor(KVServer.class);
