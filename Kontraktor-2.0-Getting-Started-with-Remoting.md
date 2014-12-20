@@ -37,6 +37,18 @@ exposes the Actor class "KVServer" via TCP
 
 #### Exposing an Actor as a JSon Webservice
 
+The Webservice interface is rather simple and supports mostly simply structured Objects, if one is willing
+to dive into the details of fast-serializations KSON/JSON encoding, its possible to transmit reasonable complex Pojos as well without handcrafted en/decoding.
+There is also the possibility to use "HTTP POST"-method to invoke messages with more complex data to transmit. By default an internal WebServer is used. The 4K webserver provides a way using Netty to expose Actors via Http/WebSockets. (work in progress)
+
+```
+KVServer servingActor = Actors.AsActor(KVServer.class);
+// http://localhost:8088/kvservice/method/arg0/arg1
+RestActorServer.Publish("kvservice", 8088, servingActor);
+```
+
 #### Calling Actors from JavaScript via WebSockets
+requires 4K webserver (work in progress)
 
 #### Calling Actors written in JavaScript from Java
+requires 4K webserver (work in progress)
