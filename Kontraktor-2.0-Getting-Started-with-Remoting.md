@@ -53,6 +53,8 @@ KVServer servingActor = Actors.AsActor(KVServer.class);
 RestActorServer.Publish("kvservice", 8088, servingActor);
 ```
 
+see also blog post and example project http://java-is-the-new-c.blogspot.de/2014/12/a-persistent-keyvalue-server-in-40.html .
+
 #### Calling Actors from JavaScript via WebSockets
 requires 4K webserver (work in progress)
 
