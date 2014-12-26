@@ -284,6 +284,18 @@ Example (from 4K source):
 
 #### ElasticScheduler
 
+By default each Actor gets a dedicated `ElasticScheduler` having a default queue size of 32768 (see `ElasticScheduler.DEFAULTQSIZE`) and a single thread assigned. 
+Its possible to assign several Actors to the same ElasticScheduler instance. A M to N mapping of actor to threads can achieved by assigning a number of threads (default is 1) to a shared `ElasticScheduler`. 
+
+`ElasticScheduler` then laod balances N actors to M thread using a unique runtime profiling based dispatching algorithm which minimizes context switches and cache misses. Compared to plain `java.*.Executor` driven dispatching actor messages on to random threads (=Cache miss+Context switches), kontraktor's `ElasticScheduler` keeps a dynamically recomputed Actor-to-Thread affinity in order to achieve maximum performance (=reduce context swicthes and cache misses).
+
+If an ElasticScheduler has assigned e.g. 4 threads and 50 actors, it will initially try to run all actors on a single thread, adding new threads (up to 4 in this example) only if current threads cannot handle the load. As (backoff'ed) spin looping is used to poll actor queues, this also reduces CPU usage in low load scenarios.
+
+details see following blog-posts:
+[http://java-is-the-new-c.blogspot.de/2014/10/alternatives-to-executors-when.html]
+[http://java-is-the-new-c.blogspot.de/2014/10/experiment-cache-effects-when.html]
+[http://java-is-the-new-c.blogspot.de/2014/10/follow-up-executors-and-cache-locality.html]
+
 #### QueueSizes
 
 #### Deadlocks
