@@ -351,6 +351,16 @@ So Kontraktors distribution model matches real infrastructire topology better co
 Frequently not all messages available on an actor interface should made available to remote clients. Kontraktor provides the @Local annotation to flag 'unremotable' methods. Additionally, this can be configured (depends on transport stack, e.g. 4K server allows to forbid/allow methods available for web clients by configuration files). One probably would like clients to disallow calling $stop() on a remote actor ;).
 
 ### TCP
+
+Exposing actors remotely is straight forward. Note all arguments must be serializable.
+See example code here: 
+
+https://github.com/RuedigerMoeller/advcalendar2014/blob/master/src/main/java/keyvalue/KVServer.java
+
+related blog post: http://java-is-the-new-c.blogspot.de/2014/12/a-persistent-keyvalue-server-in-40.html
+
+
+
 ### Http/WebServices
 ####encoding
 ####pipelining
