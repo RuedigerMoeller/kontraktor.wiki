@@ -292,9 +292,12 @@ Its possible to assign several Actors to the same ElasticScheduler instance. A M
 If an ElasticScheduler has assigned e.g. 4 threads and 50 actors, it will initially try to run all actors on a single thread, adding new threads (up to 4 in this example) only if current threads cannot handle the load. As (backoff'ed) spin looping is used to poll actor queues, this also reduces CPU usage in low load scenarios.
 
 details see following blog-posts:
-[http://java-is-the-new-c.blogspot.de/2014/10/alternatives-to-executors-when.html]
-[http://java-is-the-new-c.blogspot.de/2014/10/experiment-cache-effects-when.html]
-[http://java-is-the-new-c.blogspot.de/2014/10/follow-up-executors-and-cache-locality.html]
+
+http://java-is-the-new-c.blogspot.de/2014/10/alternatives-to-executors-when.html
+
+http://java-is-the-new-c.blogspot.de/2014/10/experiment-cache-effects-when.html
+
+http://java-is-the-new-c.blogspot.de/2014/10/follow-up-executors-and-cache-locality.html
 
 #### QueueSizes
 
