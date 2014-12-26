@@ -20,7 +20,7 @@ e.g. sample pom (ofc set your name in there)
         <dependency>
           <groupId>de.ruedigermoeller</groupId>
           <artifactId>kontraktor</artifactId>
-          <version>2.0-beta-1</version>
+          <version>LATEST</version>
         </dependency>
     </dependencies>
     <build>
