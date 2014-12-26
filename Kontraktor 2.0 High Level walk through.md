@@ -222,7 +222,24 @@ public void $stream( Spore spore ) {
 ```
 
 **Constraint** A spore must not access fields of its enclosing class as the hidden `this$0` reference is automatically cleared during serialization. This is not a real constraint, you can capture any state from the outer class as shown above in the initializer block of the `Spore` which is executed on caller side. Note you can  introduce parallelism accidentally by accessing the parent class from an anonymous spore.
- 
+
+**Update** since kontraktor 2.0-beta3 its recommended to listen to remote results in a different way like:
+```java
+store.$stream(
+    new Spore() {
+        // REMOTE method executed remotely/in foreign actor, receiver side
+        // you can access any state captured (held by the spore object directly)
+        public void remote(Object input) {
+            [...]
+        }
+    }.then( (result, error) -> {
+        // LOCAL this method is invoked on sender side and receives
+        // the results evaluated remotely by the spore
+    });
+);
+```
+This avoids nasty issues caused by accidental serialization of local state/lambdas.
+
 ### Actor Lifecycle
 
 Actors need explicit lifecycle management. `$stop()` terminates an actor. `$close` terminates an actor and in addition closes the associated network connection (in case of remoting). As one can handout multiple remote actor references via a single connection, calling `$stop` on a remote actor will just stop the actor, `$close` will close the connection and therefore invalidate all actor references obtained/routed via the associated connection. 
