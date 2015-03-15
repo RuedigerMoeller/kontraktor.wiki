@@ -4,8 +4,8 @@
 
 An actor (in Kontraktor) is similar to a class, except
 
-* a method call (== message) delivers results asynchronous. To avoid confusion, as a convention all
-  asynchronous methods are flagged with a '$' as first character of method name.
+* a method call (== message) is executed asynchronous. To avoid confusion, as a convention all
+  asynchronous methods are flagged with a '$' as first character of method name. Kontraktor automatically transforms a method call into a message which is put onto a queue (mailbox). The queue is processed asynchronous and single threaded.
 * all methods (=messages) of an actor are executed single threaded (no parallelism). There is no shared state (kontraktor allows to explicitely break this using annotations to allow synchronous access to e.g. immutable state of an actor)
 
 ### Why Actor's
@@ -15,7 +15,7 @@ An actor (in Kontraktor) is similar to a class, except
 
 ### messages vs methods
 
-Current actor frameworks remind on first attempts of object orientation in C: a method was called handcrafted like 'receive( objectPtr, "methodName")' and the receiving class had kind of manual dispatch for incoming methods. In Kontraktor, all public methods of an actor class are automatically converted into asynchronous messages. The arguments of an asynchronous method make up a message object put on to the actors mailbox. This keeps code boilerplatefree, in addition refactoring, code completion and other common tools still work. Its also possible to subclass actors and override message handling (async methods).
+Current actor frameworks remind on first attempts of object orientation in C: a method was called handcrafted like 'receive( objectPtr, "methodName")' and the receiving class had kind of manual dispatch for incoming methods. In Kontraktor, all public methods of an actor class are automatically converted into asynchronous messages. The arguments of an asynchronous method make up a message object put on to the actors mailbox. This keeps code boilerplatefree. Refactoring, code completion and other common tools still work. Its also possible to subclass actors and override message handling (async methods).
 
 ```java
 // method call
