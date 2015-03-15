@@ -190,18 +190,17 @@ store.$stream(
                 }
             }
         }
-        // LOCAL this method is invoked on sender side and receives
-        // the results evaluated remotely by the spore
-        public void local(Object result, Object error) {
+    }.then( (result, error) -> {
             if ( Callback.FIN.equals(error) ) {
                 System.out.println("Hits:"+result);
             }
             System.out.println("local received match "+result);
-        }
-    }
+    });
 );
 ```
+
 message declaration on receiver side:
+
 ```java
 public void $stream( Spore spore ) {
     // stream data to the spore
@@ -340,9 +339,10 @@ So Kontraktors distribution model matches real infrastructire topology better co
 
 Frequently not all messages available on an actor interface should made available to remote clients. Kontraktor provides the @Local annotation to flag 'unremotable' methods. Additionally, this can be configured (depends on transport stack, e.g. 4K server allows to forbid/allow methods available for web clients by configuration files). One probably would like clients to disallow calling $stop() on a remote actor ;).
 
-### TCP, Http/WebServices
+### TCP
 
-Exposing actors remotely is straight forward. Note all arguments must be serializable.
+Exposing actors via TCP is straight forward. Note all arguments must be serializable.
+
 See example code here: 
 
 https://github.com/RuedigerMoeller/advcalendar2014/blob/master/src/main/java/keyvalue/KVServer.java
@@ -351,8 +351,15 @@ related blog post: http://java-is-the-new-c.blogspot.de/2014/12/a-persistent-key
 
 see 'Getting started with Kontraktor remoting' for details
 
+### Http/WebServices
+
+its possible to generically expose an actor via http. JSon / KSon encoding is used then for communication. As string encodings and HTTP protocol semantics add additional constraints, this can be used with simple structured actors only (no passing of references etc.).
+This feature is not officially supported in 2.0 as there is neither enough documentation nor enough test coverage.
+I actually have a working application allowing to expose Java actors to JavaScript clients seamlessly over websockets (even implementation of actors in JS + calling them from Java is possible). 
+
 ####netty adaptor, Websockets
-see 4k webserver project (alpha)
+alpha, see 4k webserver project (alpha)
+I am currently also investigating ways to plug into new jee 7 servlet 3.1 async features.
 
 ### Message Bus, Many to Many
-fast-cast can be used for basic 1:N reliable UDP messaging. A convenience wrapper built upon kontraktor will be released later (2015).
+fast-cast could be used for basic 1:N reliable UDP messaging. A convenience wrapper built upon kontraktor might be released later (2015).
