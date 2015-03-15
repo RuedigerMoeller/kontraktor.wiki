@@ -1,9 +1,8 @@
 ### Kontraktor's model of remote messaging
 
-(see also "walk-through" on Remoting)
-
-There are several adaptors to publish an Actor via a network interface (TCP, Http, WebSockets). Publishing an Actor requires all messages (actor methods) to have Serializable arguments and results, the actor itself does not have to implement Serializable, as Actor references are automatically transformed when passed to a remote location. 
-Kontraktor uses fast-serialization internally, so you don't need to care for manual optimization (e.g. Externalizable), just make parameter classes 'Serializable' and be aware not to transmit a whole application by accidental non-transient references (attention: anonymous classes!).
+There are several adaptors to publish an Actor via a network interface (TCP, Http, WebSockets) as of version 2.0 only TCP remoting is mature enough to be used. 
+Publishing an Actor requires all messages (actor methods) to have Serializable arguments and results, the actor itself does not have to implement Serializable, as Actor references are automatically transformed when passed to a remote location. 
+Kontraktor uses fast-serialization internally, so you don't need to care for manual optimization (e.g. Externalizable), just make parameter classes 'Serializable' and take care not to transmit a whole application by accidental non-transient references (attention: anonymous classes!).
 
 Of course some types such as Futures, Spores, Callbacks, refs to Actors are handled in a special way behind the scenes such that the application code does not have to care wether an Actor runs inside the same VM or remotely.
 
@@ -12,8 +11,7 @@ As a general advice: Its favourable to figure out which Actors/Services of your 
 The following can be problematic:
 * passing very large Objects
 * passing Actor References, Futures, Callbacks back and forth. Try to have them do a single hop only. 
-* Avoid passing references to internally used Actors to the outer via a remotely published Actor. 
-* the "Facade" Actor published on the network should act as like a facade ;).
+* prefer a service-alike "Facade" pattern for the Actor published to the network.
 
 ### Differences amongst local and remote Actors
 
@@ -35,8 +33,7 @@ servingActor.$init().onResult(result -> {
 ```
 exposes the Actor class "KVServer" via TCP
 
-
-#### Exposing an Actor as a JSon Webservice
+#### Exposing an Actor as a JSon Webservice (ALPHA)
 
 The Webservice interface is rather simple and require simple structured Objects (Pojo's, limited set of collections), if one is willing to dive into the details of fast-serializations KSON/JSON encoding, its possible to transmit reasonable complex Pojos as well without handcrafted en/decoding.
 There is also the possibility to use "HTTP POST"-method to invoke messages with more complex data to transmit. 
