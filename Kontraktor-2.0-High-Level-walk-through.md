@@ -13,14 +13,6 @@ An actor (in Kontraktor) is similar to a class, except
 * Actors provide an easier way to deal with concurrency compared to conventional multithreading/locking. Especially once a system grows, lock-based multithreaded software gets out of control quickly (race conditions, deadlocks, starvation due to lock contention)
 * actor based applications can be distributed with ease. Design for distributability. Decide at deployment time.
 
-### General attitude/mission statement
-
-Performance and productivity are diametral targets frequently. Kontraktor aims for high convenience and abstraction while implementing the foundation with a strong focus on performance. 
-
-* High level of abstraction
-* optmized foundation (encoding/decoding/remoting/logging). 
-* fanatic DRY. A class or Actor defined in a source file already provides all necessary information regarding structure of data and call interface. Encoding for persistence or remoting should be invisible at application level.
-
 ### messages vs methods
 
 Current actor frameworks remind on first attempts of object orientation in C: a method was called handcrafted like 'receive( objectPtr, "methodName")' and the receiving class had kind of manual dispatch for incoming methods. In Kontraktor, all public methods of an actor class are automatically converted into asynchronous messages. The arguments of an asynchronous method make up a message object put on to the actors mailbox. This keeps code boilerplatefree, in addition refactoring, code completion and other common tools still work. Its also possible to subclass actors and override message handling (async methods).
