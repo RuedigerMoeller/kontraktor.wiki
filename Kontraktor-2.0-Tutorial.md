@@ -2,7 +2,7 @@
 
 ### project setup
 
-just add the kontraktor 2.x POM to your maven dependencies. A downloadable package will be provided once I am out of beta ..
+just add the kontraktor 2.x POM to your maven dependencies.
 
 e.g. sample pom (ofc set your name in there)
 ```xml
@@ -79,7 +79,7 @@ This is because:
 * the event object is put onto the actor's queue ("**mailbox**").
 * the execution or **DispatcherThread** associated with the actor reads the event from the mailbox and calls it on the "real" actor class instance.
 
-This way, all execution inside an actor is kept single threaded. Its true, wrapper generation magic adds hidden complexity, however if you have seen other actor libraries, you'll agree easily this avoids a lot of boilerplate coding, so its worth the trade. Only the reference of the (hidden) generated wrapper is handed out to the outer world of an actor, so its impossible to invoke public methods from an outside thread.
+This way, all execution inside an actor is kept single threaded. 
 
 As the main thread executing the main method reaches the `System.out.println("I am probably faster");` faster than  the enqueing + dequeueing of the event from the actor's mailbox is happening, you see "*I am probably faster*" before the "*Hello*" message once you run the program. 
 
@@ -87,7 +87,7 @@ Because of the asynchronous nature of an actors public methods, these messages a
 
 ####adding a Callback to receive a result
 
-In order to show the mechanics of using a callback to return a result to the sender, I'll add a `Main` actor class. So we now have 2 actors, each with a dedicated execution thread (more on Threads and Schedulers later).
+In order to show the mechanics of using a callback to return a result asynchronous to the sender, I'll add a `Main` actor class. So we now have 2 actors, each with a dedicated execution thread.
 
 ```java
 import org.nustaq.kontraktor.Actor;
@@ -142,52 +142,15 @@ thread 'Main': Hello me again, from callback
 
 Note that the `receive()` method of the `HelloKontraktor` actor is called from the thread associated with it, while the calling actor (`Main`) receives the callback in its own thread. So processing inside an actor stays single threaded even when receiving callbacks.
 
-This is because **Kontraktor scans the arguments** of a public method for `Callback` types. Instead of directly invoking the callback method, it puts an event onto 'Main' mailbox which the is consumed + executed by the thread associated with 'Main'.
+This is because **Kontraktor scans the arguments** of a public method for `Callback` types. Instead of directly invoking the callback method, it puts an event onto 'Main' mailbox which then is consumed + executed by the thread associated with 'Main'.
 
-***Pitfall 1***
+> Kontraktor provides a way to do actor-based concurrency without requiring boilerplate code, however there are limits (performance reasons, instrumentation limits). So stick to built in `Callback` interface as described to avoid trouble.
 
-Kontraktor scans arguments only, not the whole object graph of an argument. So this will fail
-```java
-    public void $callMeBackWRONG( String whom, MyArgClass myarg ) {
-        System.out.println("processing method in thread '"+Thread.currentThread().getName()+"'");
-        // now my execution thread will process the code of another actor. Multithreading by accident !
-        myarg.getCallback().receive("Hello "+whom+", from callback", null );
-    }
-
-    static class MyArgClass {
-        Callback cb;
-
-        MyArgClass(Callback cb) {
-            this.cb = cb;
-        }
-
-        public Callback getCallback() {
-            return cb;
-        }
-    }
-```
-
-if the `$callMeBack` method would be changed this way, output would be:
-```
-Hello me
-I might be faster
-processing method in thread 'HelloContraktor'
-thread 'HelloKontraktor': Hello me again, from callback
-```
-
-so if private actor state would get modified in the method, hidden concurrent access would happen. A useful method to detect this is the `checkThread()` method, which throws an exception once a second thread enters it. Ofc one cannot use `checkThread()` if advanced scheduling patterns such as `ElasticScheduler` are used (Dispatcher thread might change by the time then). 
-
-***Pitfall 2***
-
-The argument holding the Callback must be typed as 'Callback' so `$callMeBackWRONG( String whom, Object myarg )` would not work.
-
-> Kontraktor provides a way to do actor-based concurrency without requiring boilerplate code, however there are limits (performance reasons, instrumentation limits). So stick to built in `Callback` class as described to avoid trouble.
-
-Its possible to us other interfaces for actor callbacks using `inThread()` method or `@InThread` annotations, however this is skipped here to keeps things simple.
+Its possible to use self defined interfaces for actor callbacks using `inThread()` method or `@InThread` annotations, however this requires some understanding of underlying mechanics.
 
 #### Futures
 
-Futures represent a somewhat similar concept like Callbacks, however they allow for more elegant and concise solutions. Basically a Future is a Callback, which is not created by the caller but the callee. While a callback can receive a stream of results, a Future can receive a single result only.
+Futures are a somewhat similar concept to Callbacks, however they allow for more elegant and concise code. Basically a Future is a Callback, which is created by the the callee. While a callback can receive a stream of results, a Future can receive a single result only.
 
 ***Access actor state asynchronously***
 
@@ -224,7 +187,7 @@ Instead of passing a Callback as an argument, one passes the 'callback' closure 
 
 This can also be chained, e.g. one can chain `then(.).then(.).map(.)` to achieve ordered processing in an asynchronous fashion without blocking execution threads. The closure is invoked once the Future is fulfilled. 
 
-From the view of the callee, a Promise is returned. `ǹew Promise(result)` is an immediately fulfilled promise, however its also possible to return an unfilfilled `Promise p = new Promise();[..]; return p;`, which is later 
+From the view of the callee, a Promise (implements Future) is returned. `ǹew Promise(result)` is an immediately fulfilled promise, however its also possible to return an unfilfilled `Promise p = new Promise();[..]; return p;`, which is later 
 fulfilled by calling `.receive(result, error)`.
 
 Example:
@@ -287,8 +250,6 @@ delay finished
 ```
 
 The $delay method returns an unfulfilled future which is later on triggered. Typical application of this occurs if a long running request to an external system is done (e.g. get some URL content).
-
-Note pure future triggering [no result, just trigger future] like `delayed(1000, () -> unfulfilled.receive("done",null));` can be shortened to `delayed(1000, () -> unfulfilled.signal());`
 
 ***Parallelism by custom scheduling***
 
