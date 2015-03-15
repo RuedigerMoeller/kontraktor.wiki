@@ -1,5 +1,3 @@
-> This is a highlevel description of the Kontraktor actor framework. For a hands-on example driven introduction refer to the "Getting Started" wiki page.
-
 ## Short introduction to Actors
 
 An actor (in Kontraktor) is similar to a class, except
