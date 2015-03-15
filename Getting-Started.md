@@ -1,8 +1,8 @@
 ## Getting started
 
-### project setup
+### setup
 
-just add the kontraktor 2.x POM to your maven dependencies.
+add kontraktor 2.xto your maven dependencies.
 
 e.g. sample pom (ofc set your name in there)
 ```xml
@@ -85,7 +85,7 @@ As the main thread executing the main method reaches the `System.out.println("I 
 
 Because of the asynchronous nature of an actors public methods, these messages are **not allowed to return values** (will result in Runtime error when tried). The only return value allowed are Futures (see below).
 
-####adding a Callback to receive a result
+####Using a Callback to receive a result async
 
 In order to show the mechanics of using a callback to return a result asynchronous to the sender, I'll add a `Main` actor class. So we now have 2 actors, each with a dedicated execution thread.
 
@@ -146,11 +146,11 @@ This is because **Kontraktor scans the arguments** of a public method for `Callb
 
 > Kontraktor provides a way to do actor-based concurrency without requiring boilerplate code, however there are limits (performance reasons, instrumentation limits). So stick to built in `Callback` interface as described to avoid trouble.
 
-Its possible to use self defined interfaces for actor callbacks using `inThread()` method or `@InThread` annotations, however this requires some understanding of underlying mechanics.
+Its possible to use self defined interfaces for actor callbacks using `inThread()` method or `@InThread` annotations, however this requires deeper understanding of underlying mechanics.
 
 #### Futures
 
-Futures are a somewhat similar concept to Callbacks, however they allow for more elegant and concise code. Basically a Future is a Callback, which is created by the the callee. While a callback can receive a stream of results, a Future can receive a single result only.
+Futures are a somewhat similar concept to Callbacks, however they allow for more elegant and concise code. Basically a Future is a Callback created by the the callee. While a callback can receive a stream of results, a Future can receive a single result only.
 
 ***Access actor state asynchronously***
 
@@ -350,9 +350,7 @@ usage is then `prioScheduler.$schedule( prio ).then( (r,e) -> doStuff() )`. This
 
 Typically the public methods of an actor make up the asynchronous interface of your actor. Inside your actor you can define non-public methods which work like normal synchronous java methods and are not restricted in any way. Ofc you might use ordinary classes to implement your application logic. Use actors to separate logical single threaded units or service interfaces.
 
-> The most common beginners error is to replace classes by actors. Use actors to define a course grained service structure of your application. A typical application might have 2-5 actor classes.
-
-
+> The most common beginners error is to replace classes by actors. Use actors to replace Threads.
 
 If an actor calls methods on `this` they are executed synchronously. An actor might use `self()` to execute its own method asynchronously.
 
@@ -484,4 +482,33 @@ There are tweaks to allow synchronous access to inner actor state (e.g. to enabl
 
 ####Actors and threads. Scheduling
 
+Kontraktor actors use fixed size queues. By default each Actor gets a separate thread and Scheduler with fixed size. Using ```Actors.asActor(.., Dispatcher )``` methods for actor creation its possible to 
+* define a different queue size than default
+* force several actors to share the same thread
+* dispatch N actors to M threads automatially
+
+```java
+cbt = Actors.AsActor(CBTActor.class, new ElasticScheduler( 1, MSG_QUEUE_SIZE));
+```
+
+or
+
+```java
+ElasticScheduler sched = new ElasticScheduler( 4, 8000 ); // use max 4 threads (if needed)
+a = Actors.AsActor(MyActorA.class, sched );
+b = Actors.AsActor(MyActorB.class, sched );
+c = Actors.AsActor(MyActorC.class, sched );
+```
+
+Elastic scheduler will automatically scale up depending on observed runtime behaviour.
+
 ####Deadlocks and Queue Sizes
+
+Actors are not a silver bullet to solve concurrency issues, so its still possible to create deadlocks. If an actors mailbox is full, the calling actor is blocked, so if there is a complex mesh of communicating actors, things might go wrong.
+
+The most common reason for this to happen is
+* you block execution inside one actor (Never ever put blocking code in async methods)
+* queues are too short
+
+A rule of thumb is to have a course grained actor design, use a dedicated thread per actor (=default) if not performance relevant. Use multiple actors on a single thread only if this is performance critical.
+E.g. when doing a middleware handling 100's of NIO connections, it pays off to run 'connection handling' actors on the same Scheduler, it will not make sense to also run unrelated actors of this application it (increases risk of deadlocks).
