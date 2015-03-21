@@ -311,9 +311,34 @@ http://java-is-the-new-c.blogspot.de/2014/10/follow-up-executors-and-cache-local
 
 #### Dealing with stopped/blocked actors
 
+### Logging
 
+By default, logging is done to sysout. (Note there are also some global flags to increase verbosiness in case you run into trouble e.g. `ElasticScheduler.DEBUG_SCHEDULING` in case of deadlock trouble or `DispatcherThread.DUMP_CATCHED` to let kontraktor print stacktraces on exceptions put into a future.
 
-### Logging, Metrics
+Kontraktor logs asynchonously. In order to redirect log to your favourite logger its possible to plug in an adaptor (example of redirecting log to a remote node):
+
+```java
+Log.Lg.$setLogWrapper(
+     (Thread t, int severity, Object source, Throwable ex, String msg) -> {
+         String exString = null;
+         if (ex != null) {
+             StringWriter sw = new StringWriter();
+             PrintWriter pw = new PrintWriter(sw);
+             ex.printStackTrace(pw);
+             exString = sw.toString();
+         }
+         if (actor.isStopped()) {
+             if (Log.Lg.getSeverity() <= severity)
+                 Log.Lg.defaultLogger.msg(t, severity, source, ex, msg);
+         } else {
+             actor.$remoteLog(severity, nodeId + "[" + source + "]", exString == null ? msg : msg + "\n" + exString);
+         }
+     }
+);
+Log.Lg.warn(this, " start logging from " + nodeId);
+```
+
+Note this only replaces the internal (synchronous) logwriter, the asynchronous handling of logging is kept.
 
 ## Remoting
 
