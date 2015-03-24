@@ -47,6 +47,26 @@ example for `self()` vs `this`
 ```
 **Type issues with `self()` when subclassing**
 
+Kontraktor uses some generics trickery in order to have the self() method return the type of the current class as one does not want to cast like `((ActorSubclass)self()).actorSubclassMethod()`. Therefore its required
+to define an Actor class like
+```java
+public class MyActor extends Actor<MyActor> { .. }
+```
+This way the return type of `self()` is correctly defined. This gets even more complicated once a class deriving Actor needs be subclassed.
+This can be done like this:
+```java
+// abstract class exteding actor
+public abstract class AbstractService<T extends Actor> extends Actor<T> {
+...
+}
+```
+an Actor class subclassing this then is defined like:
+```java
+public class ConcreteService extends AbstractService<ConcreteService> {
+...
+}
+```
+
 ### Constraints
 
 As Kontraktor generates classes at runtime, one should stick to the Callback interface defined by
