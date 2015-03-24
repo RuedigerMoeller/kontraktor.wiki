@@ -56,7 +56,7 @@ This way the return type of `self()` is correctly defined. This gets even more c
 This can be done like this:
 ```java
 // abstract class extending actor
-public abstract class AbstractService<T extends Actor> extends Actor<T> {
+public abstract class AbstractService<T extends AbstractService> extends Actor<T> {
 ...
 }
 ```
