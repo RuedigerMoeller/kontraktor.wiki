@@ -55,17 +55,24 @@ public class MyActor extends Actor<MyActor> { .. }
 This way the return type of `self()` is correctly defined. This gets even more complicated once a class deriving Actor needs be subclassed.
 This can be done like this:
 ```java
-// abstract class exteding actor
+// abstract class extending actor
 public abstract class AbstractService<T extends Actor> extends Actor<T> {
 ...
 }
 ```
+
 an Actor class subclassing this then is defined like:
 ```java
 public class ConcreteService extends AbstractService<ConcreteService> {
 ...
 }
 ```
+
+If this gets too complicated (deeper hierarchy of inheritance), its always possible to overload self() returning the appropriate return type like
+```java
+public MyConcreteClass self() { return (MyConcreteClass)super.self(); }
+```
+ 
 
 ### Constraints
 
