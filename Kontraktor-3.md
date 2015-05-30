@@ -1,6 +1,6 @@
 # Overview
 
-Kontraktor provides an Eventloop/Actor based abstraction layer with a strong focus on distributed and asynchronous service oriented architecture patterns.
+Kontraktor provides an Eventloop/Actor based high level networking abstraction layer with a strong focus on distributed and asynchronous service oriented architecture patterns.
 
 * High Level, High Performance, High Productivity 
 
