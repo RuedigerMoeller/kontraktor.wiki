@@ -3,6 +3,7 @@
 Kontraktor provides an Eventloop/Actor based abstraction layer with a strong focus on distributed and asynchronous SOA/microservices architecture patterns.
 
 * Nonblocking Asynchronous foundation. 
+  
   Node.js/javascript style Promises, async/await. Asynchronous IO utils for File and Network Access
 
 * Typed Actors
