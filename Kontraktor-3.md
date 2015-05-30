@@ -13,5 +13,4 @@ Kontraktor implements a high performance asynchronous remote message passing sch
 
 * Peer to Peer model for distributed applications
 Traditionally, Actor Systems provide full location transparency, assuming a homogenous network infrastructure. In addition this frequently creates software deployment coupling as each node of a cluster needs to have deployed all classes of a system.
-
 Kontraktor features a service oriented peer-to-peer or client-server model. This model is a better match for heterogenous infrastructure (e.g. some nodes are connected via TCP in LAN, others via websockets or http). No cluster wide coupling.
