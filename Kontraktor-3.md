@@ -24,3 +24,4 @@ Kontraktor provides an Eventloop/Actor based abstraction layer with a strong foc
 
   Kontraktor features a service oriented peer-to-peer or client-server model. This is a better match for heterogenous infrastructure (e.g. some nodes are connected via TCP in LAN, others via websockets or http). No cluster wide coupling.
 
+* Reduce the pain of Concurrency by using message passing Actors/Services instead of Threads sharing memory
