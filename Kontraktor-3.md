@@ -26,4 +26,4 @@ Kontraktor provides an Eventloop/Actor based high level networking abstraction l
 
 * Reduce the pain of Concurrency by using message passing Actors/Services instead of Threads sharing memory
  
- However if traditional multithreading is a better fit for you: No problem. Use asynchronous programming in places where it shines most: when communicating over the network and do what ever suits you best inside your Actor/Service implementation.
+ However if traditional multithreading is a better fit for you: Use asynchronous programming in places where it shines most: when communicating over the network and do what ever suits you best inside your Actor/Service implementation.
