@@ -30,5 +30,5 @@ This reduces the pain of concurrency by using message passing Actors/Services in
 
 * JavaScript interoperability
 
-Traditional tooling in the Java universe is a bad fit for modern responsive JavaScript powered browser app's. In addition, huge efforts are done to avoid JavaScript programming at all (transpilers, insanely complex frameworks). 
+ Traditional tooling in the Java universe is a bad fit for modern responsive JavaScript powered browser app's. In addition, huge efforts are done to avoid JavaScript programming at all (transpilers, insanely complex frameworks). 
  From our observation, most of the workarounds are way more complex and error prone than learning and using JavaScript, therefore Kontraktor embraces interoperability with JavaScript clients (browser, Node.js) by providing a websocket and http/longpoll based javascript actor client library.
