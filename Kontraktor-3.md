@@ -60,7 +60,7 @@ To avoid "alienation" and name clashes with javax.concurrent, Kontraktor 3's ter
 
 Namely:
 
- * "Futures" are called "Promise". Kontraktor's Promise class is similar to Java 8's Completeable Future and follows a naming scheme as known from EcmaScript 6 Promises (with minor adaptions)
+ * "Futures" are called "Promise". Kontraktor's Promise class is similar to Java 8's Completeable Future and follows a naming scheme as known from EcmaScript 6 Promises (with minor adaptions+extensions)
  * Promise.then, Promise.catchError, Promise.all, Promise.race like EcmaScript 6, ('all','race' located at Actors class).
  * async/await/yield (stackbased implementation). These are methods of the Promise class.
 
