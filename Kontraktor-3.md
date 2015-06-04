@@ -105,7 +105,7 @@ The following encodings are available:
 The following non-java clients exist
 
  * JavaScript actor client (js4k.js). Allows to back a Single Page Application with Kontraktor Actors with a few lines of code (see examples). Supports json encoding only. Can transparently choose using WebSockets or Http-LongPoll or plain Http (no server push then).
- * second list item =)
+ * Android / 1.7 compliant client library
 
 ### Remote Actor references and ConnectableActor
 
