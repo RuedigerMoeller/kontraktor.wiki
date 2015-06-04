@@ -81,10 +81,25 @@ In addition I'll try to give a brief explanation:
 
 ## Kontraktor's Remoting 
 
-As actor's use message passing to communicate/share data, its easy to just route messages over a network link in order to easy building of distributed systems.
+As actor's use message passing to communicate/share data, its easy to just route messages over a network link in order to distribute applications.
 
 The concrete implementation of message remoting is transparent to your application. An actor can be "published" using various "ActorPublisher" implementations. Vice versa clients can obtain a remote reference to an actor using various "ConnectableActor" implementations. A "remote reference" to an actor is kind of a proxy object: all messages sent to this object are automatically forwared via network.
 Kontraktor manages automatic forwarding of messages to remote actor references and Callbacks/Promises on a peer to peer base.
 
+The following network link options are available
+
+ * TCP blocking IO (very high throughput: up to 2.2 million remote calls per second, Intel Xeon Haswell 2.5 Ghz)
+ * TCP NIO non-blocking IO (also pretty high throughput: up to 1.9 million remote calls per second) but can serve many clients/connections because of NIO.
+ * WebSockets (via Undertow embedded webserver). (Also up to 2 million messages per second).
+ * Http-Long Poll (~0.5 million messages per second)
+ * Http-Short Poll (~0.5 million messages per second). Only useful with many clients (Actor acts as webserver)
+ * Http-Plain (no callback streaming support, but tell + ask) (~0.5 million messages per second)
+
+The following encodings are available:
+
+ * fast serialization binary (java to java only). Best performance.
+ * minbin binary json (java to java, java to javascript).
+ * Json (java to java, java to javascript)
+ * more might be added in the future (e.g. protobuf)
 
 ### 
