@@ -109,8 +109,10 @@ The following non-java clients exist
 
 ### Remote Actor references and ConnectableActor
 
-As said Kontraktor has a peer to peer remoting model. Let's use a chat server as an example.
-The chat server would create a session actor instance for each client connecting. In order to let two clients communicate, it would just pass a remote actor reference of Client1 to Client2 and vice versa. As Kontraktor remoting is peer to peer, if Client1 calls a `Client2.tell("Hello there")`, the message call would get routed to the server, the server then would route it to Client2 (overall 2 network hops).
+Let's use a chat server as an example.
+ The chat server would create a session actor instance for each client connecting. 
+ In order to let two clients communicate, it would just pass a remote actor reference of Client1 to Client2 and vice versa. 
+ As Kontraktor remoting is peer to peer, if Client1 calls a `Client2.tell("Hello there")`, the message call would get routed to the server, the server then would route it to Client2 (overall 2 network hops).
  Ofc it would be more efficient to connect Client1 to Client2 directly, without routing each message through the server. To do this, a ConnectableActor can be passed. `ConnectableActor` basically represents the necessary information to let Client1Actor build up a connection to Client2Actor.
 
 E.g. when building a Service oriented distributed system/infrastructure a ServiceRegistry could server "ConnectableActor's" for various services such that clients of those services are capable connecting them directly. If a ServiceRegistry would hand out Remote Actor Refs instead, all messages would be routed "through" the Service Registry (which makes it somewhat similar to a traditional MessageQueue middleware, but that's so SPOF and SPOC and shouldn't have survived the last century, but has unfortunately).
