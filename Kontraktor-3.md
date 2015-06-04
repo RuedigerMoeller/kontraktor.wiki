@@ -118,3 +118,19 @@ Let's use a chat server as an example.
 E.g. when building a Service oriented distributed system/infrastructure, a ServiceRegistry could serve "ConnectableActor's" for various services such that clients of those services are capable connecting them directly. 
  If a ServiceRegistry would hand out Remote Actor Refs instead, all messages would be routed "through" the Service Registry (which makes it somewhat similar to a traditional MessageQueue middleware, but that's so SPOF and SPOC and shouldn't have survived the last century, but has unfortunately).
 
+## JavaScript interop additions
+
+Kontraktor implements some Undertow Http Handlers supporting Single Page Apps.
+
+### DependencyResolver
+
+Dependency resolution of JavaScript libraries can be really painful and tends to end up in mess and redundancy (source version, minified version, aggregates of different .js libs). Many copies of the same libraries.
+
+DependencyResolver addresses that:
+
+ * provide kind of a classpath for .js libraries
+ * define dependencies of .js libs and automatically aggregate them in correct order into a single file at runtime. The aggregate then can be minified and compressed as a whole.
+ This way all .js modules can be loaded with a single http request. Tools like require.js tend to produce a lot of http request's. Frequently its not bandwidth but limited amount of connections which slows down a web app's startup. Doing this dynamically (actually only once per server start) avoids to clutter .js libs and derivates (minified etc.) accross your projects.
+ * also classpath'ish resolve and aggregate resources (e.g. html or css snippets as used with modern javascript frameworks) into a single file at runtime.
+
+
