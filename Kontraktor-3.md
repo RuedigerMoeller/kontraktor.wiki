@@ -118,6 +118,13 @@ Let's use a chat server as an example.
 E.g. when building a Service oriented distributed system/infrastructure, a ServiceRegistry could serve "ConnectableActor's" for various services such that clients of those services are capable connecting them directly. 
  If a ServiceRegistry would hand out Remote Actor Refs instead, all messages would be routed "through" the Service Registry (which makes it somewhat similar to a traditional MessageQueue middleware, but that's so SPOF and SPOC and shouldn't have survived the last century, but has unfortunately).
 
+### Classpath and distributed deployment
+
+If used naively, Kontraktor distributed applications require all application classes be present on the classpath of all nodes.
+ Designing Remoted Actor interfaces with care and discipline, it is possible to provide a minimal jar containing only the interface and pojos used within the interface methods to clients (see example).
+ The Android/1.7 client package enables a standalone connectivity via Json, even not requiring kontraktor.jar in the classpath. Only a subset of kontraktor, sufficient to implement a client is provided (similar to js4k.js JavaScript client).
+ An automated deployment utility, capable to rollout changes from a "master" to a set of remote VM's is in the making and already has successfully been deployed in a customers project.
+
 ## JavaScript interop additions
 
 Kontraktor implements some Undertow Http Handlers supporting Single Page Apps.
