@@ -74,6 +74,10 @@ In addition I'll try to give a brief explanation:
 * `Promise.yield(), Promise.yield(timeMillis)`, 'yield()' enters the eventloop processing messages if available on mailbox or callback queue and returns if mailbox(es) are empty. This can be useful if an actor method enqueues a lot of callbacks to self() or does an operation of long duration. 'yield(timeMillis)' enters event loop polling for the given ymount of time.
 * a `Spore` is a snippet of code sent to and processed by the receiver (remotely or at least inside the thread of another actor). This enables e.g. to send code to a remote actor, let it work on remote data and stream results back to the callee (=sender).
 * `Actor.current()` delivers the currently active actor. As the Actor class implements the `Executor` interface, this can be used in case to keep up the single main processing thread guarantee (e.g. when using self defined listener patterns and want to execute listener notification inside the actor thread), `Actor.inside()` allows to check wether current code is executed inside an actor thread.
+* `Actor.delayed(timeMs,Runnable)` is similar EcmaScript's 'setTimeout` (execute given runnable delayed on the actor's thread).
+* `Actor.exec(Callable)` enables executing blocking operations (e.g. database queries) in a thread pool. The result of the callable will be delivered thread safe inside the actor's thread to the promise returned by 'exec'. This way the actor thread is not blocked.
+* `Actor.stop()` stops execution of current actor. If there are no other actors are scheduled on it, the associated thread will terminate.
+* `actor.serialOn( key, promise )` enables to guaranteed order of processing by key.
 
 ## Kontraktor's Remoting 
 
