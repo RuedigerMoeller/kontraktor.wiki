@@ -138,7 +138,7 @@ DependencyResolver addresses that:
 
 ### unremotable Actor methods
 
-Actor methods annotated with "@Local" cannot be called from remote.
+Actor methods annotated with "@Local" cannot be called from remote. This is implemented at receiver side in central dispatch, so there is no way of bypassing this from remote.
 
 
 ### SSL 
