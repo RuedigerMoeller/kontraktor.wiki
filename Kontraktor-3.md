@@ -88,9 +88,9 @@ Kontraktor manages automatic forwarding of messages to remote actor references a
 
 The following network link options are available
 
- * TCP blocking IO (very high throughput: up to 2.2 million remote calls per second, Intel Xeon Haswell 2.5 Ghz)
- * TCP NIO non-blocking IO (also pretty high throughput: up to 1.9 million remote calls per second) but can serve many clients/connections because of NIO.
- * WebSockets (via Undertow embedded webserver). (Also up to 2 million messages per second).
+ * TCP blocking IO (up to 2.2 million remote calls per second, Intel Xeon Haswell 2.5 Ghz)
+ * TCP NIO non-blocking IO (up to 1.9 million remote calls per second), can serve many clients/connections because of NIO.
+ * WebSockets (via Undertow embedded webserver). (up to 2 million messages per second).
  * Http-Long Poll (~0.5 million messages per second)
  * Http-Short Poll (~0.5 million messages per second). Only useful with many clients (Actor acts as webserver)
  * Http-Plain (no callback streaming support, but tell + ask) (~0.5 million messages per second)
@@ -104,7 +104,12 @@ The following encodings are available:
 
 The following non-java clients exist
 
- * JavaScript actor client (js4k.js). Allows to back a Single Page Application with Kontraktor Actors with a few lines of code (see examples). Supports json encoding only.
+ * JavaScript actor client (js4k.js). Allows to back a Single Page Application with Kontraktor Actors with a few lines of code (see examples). Supports json encoding only. Can transparently choose using WebSockets or Http-LongPoll or plain Http (no server push then).
  * second list item =)
 
-### 
+### Remote Actor references and ConnectableActor
+
+As said Kontraktor has a peer to peer remoting model. Let's use a chat server as an example.
+The chat server would create a session actor instance for each client connecting. In order to let two clients communicate, it would just pass a remote actor reference of Client1 to Client2 and vice versa. As Kontraktor remoting is peer to peer, if Client1 calls a `Client2.tell("Hello there")`, the message call would get routed to the server, the server then would route it to Client2 (overall 2 network hops).
+ Ofc it would be more efficient to connect Client1 to Client2 directly, without routing each message through the server. To do this, 
+
