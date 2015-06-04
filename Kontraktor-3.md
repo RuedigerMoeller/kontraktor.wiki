@@ -73,3 +73,14 @@ In addition I'll try to give a brief explanation:
 * `Promise.await` enters the event-poll loop and returns once the the promise is resolved. This means other messages potentially modifying your Actor's state are processed meanwhile. Note that 'await' does not block a thread this way. If await is called from a a non-actor thread, the thread is blocked until the Promise is resolved.
 * `Promise.yield(), Promise.yield(timeMillis)`, 'yield()' enters the eventloop processing messages if available on mailbox or callback queue and returns if mailbox(es) are empty. This can be useful if an actor method enqueues a lot of callbacks to self() or does an operation of long duration. 'yield(timeMillis)' enters event loop polling for the given ymount of time.
 * a `Spore` is a snippet of code sent to and processed by the receiver (remotely or at least inside the thread of another actor). This enables e.g. to send code to a remote actor, let it work on remote data and stream results back to the callee (=sender).
+* `Actor.current()` delivers the currently active actor. As the Actor class implements the `Executor` interface, this can be used in case to keep up the single main processing thread guarantee (e.g. when using self defined listener patterns and want to execute listener notification inside the actor thread)
+
+## Kontraktor's Remoting 
+
+As actor's use message passing to communicate/share data, its easy to just route messages over a network link in order to easy building of distributed systems.
+
+The concrete implementation of message remoting is transparent to your application. An actor can be "published" using various "ActorPublisher" implementations. Vice versa clients can obtain a remote reference to an actor using various "ConnectableActor" implementations. A "remote reference" to an actor is kind of a proxy object: all messages sent to this object are automatically forwared via network.
+Kontraktor manages automatic forwarding of messages to remote actor references and Callbacks/Promises on a peer to peer base.
+
+
+### 
