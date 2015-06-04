@@ -142,3 +142,5 @@ Actor methods annotated with "@Local" cannot be called from remote. This is impl
 
 
 ### SSL 
+
+(Server Side) SSL-Encryption is supported for Http and WebSocket Remoting. Client Certificate support can be added as the underlying Undertow Webserver currently used actually supports this. Subclassing the `Http4k` enables arbitrary tweaking of the Undertow configuration and setup used.
