@@ -66,7 +66,7 @@ Namely:
 
 If you are not familar with Futures/Promises style async programming here are some resources:
 
-In addition I'll try give a brief explanation:
+In addition I'll try to give a brief explanation:
 
 * a `Callback` is a lambda function created at caller side and then passed to an actor method. The receiving method then can send an arbitrary amount of objects to the caller. It works similar to a communication channel. Note Kontraktor always ensures a callback method is invoked in the callers thread. This is an important property some other actor implementation lack of. Actually a callback is an event put onto the callers mailbox (=eventloop queue). 
 * a `Promise` is somewhat similar to a Callback, but created by the callee. The caller then registers a lamda receiving the result thrown in by the callee. Note that unlike to callbacks, only one result or error can be sent to a Promise. 
