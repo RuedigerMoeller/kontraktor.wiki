@@ -1,4 +1,4 @@
-# Overview
+## Overview
 
 Kontraktor provides an Eventloop/Actor based high level abstraction layer for distributed applications with a  focus on asynchronous (micro-)service oriented architecture patterns. 
 
@@ -33,7 +33,7 @@ This reduces the pain of concurrency by using message passing Actors/Services in
  Traditional tooling in the Java universe is a bad fit for modern responsive JavaScript powered browser app's. In addition, huge efforts are done to avoid JavaScript programming at all (transpilers, insanely complex frameworks). 
  From our observation, most of the workarounds are way more complex and error prone than learning and using JavaScript, therefore Kontraktor embraces interoperability with JavaScript clients (browser, Node.js) by providing a websocket and http/longpoll based javascript actor client library.
 
-# Kontraktor's Actor/Eventloop model
+## Kontraktor's Actor/Eventloop model
 
 Kontraktor implements an ansychronous Actor/Eventloop model similar to what is known from e.g. Node.js and many networking centric libraries. The advantage of asynchronous programming is that throughput is decoupled from latency, that's why any attempt of building distributed systems using traditional multithreading + blocking IO is doomed to fail (people do regardless most often resulting in ridiculously slow and fragile systems).
 
@@ -51,7 +51,7 @@ Besides the untyped methods 'tell' (=send message fire and forget) and 'ask' (=s
  * Actors can implement interfaces and are inheritable
  * Type safety, no accidental ignoring of messages
 
-## Async API
+### Async API
 
 To avoid "alienation" and name clashes with javax.concurrent, Kontraktor 3's terminology is borrowed from EcmaScript 5, 6 and 7. In addition most of public articles/blogs dedicated to EcmaScript's promises also apply to Kontraktor, which reduces the amount of documentation on my side :).
 
