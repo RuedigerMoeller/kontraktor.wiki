@@ -6,7 +6,7 @@ This enables to make system distribution and network infrastructure a deployment
 
 * High Level, High Performance, High Productivity 
 
-  Kontraktor implements a high performance asynchronous remote message passing scheme featuring a pluggable transport. Wether you are connecting Actors/Services locally, via Http Long Polling, Http Short Polling, Web Sockets or good ol' TCP: Your application code keeps the same. Distribution is a deployment time decision. Same applies to physical message encoding: it's pluggable, so not visible to the application but merely a configuration option.
+  Kontraktor implements a high performance asynchronous remote message passing scheme featuring a pluggable transport. Wether you are connecting Actors/Services locally, via Http Long Polling, Http Short Polling, Web Sockets or TCP, binary encoded messages or interoperable json: Your application code keeps the same.
 
 * Nonblocking Asynchronous foundation. 
   
