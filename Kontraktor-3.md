@@ -2,7 +2,7 @@
 
 Kontraktor provides an Eventloop/Actor based high level abstraction layer for distributed applications with a  focus on asynchronous (micro-)service oriented architecture patterns. 
 
-This enables to make distribution and network infrastructure a deployment time decision. As new network technologies or encoding formats become available, its easy to add another "connector" or "codec" without the need to touch an existing application.
+This enables to make system distribution and network infrastructure a deployment time decision. 
 
 * High Level, High Performance, High Productivity 
 
