@@ -1,10 +1,12 @@
 # Overview
 
-Kontraktor provides an Eventloop/Actor based high level networking abstraction layer with a strong focus on distributed and asynchronous service oriented architecture patterns.
+Kontraktor provides an Eventloop/Actor based high level abstraction layer for distributed applications with a  focus on asynchronous (micro-)service oriented architecture patterns. 
+
+This enables to make distribution and network infrastructure a deployment time decision. As new network technologies or encoding formats become available, its easy to add another "connector" or "codec" without the need to touch an existing application.
 
 * High Level, High Performance, High Productivity 
 
-  Kontraktor implements a high performance asynchronous remote message passing scheme featuring a pluggable transport. Wether you are connecting Actors/Services locally, via Http Long Polling, Http Short Polling, Web Sockets or good ol' TCP: Your application code keeps the same. Distribution is a deployment time decision.
+  Kontraktor implements a high performance asynchronous remote message passing scheme featuring a pluggable transport. Wether you are connecting Actors/Services locally, via Http Long Polling, Http Short Polling, Web Sockets or good ol' TCP: Your application code keeps the same. Distribution is a deployment time decision. Same applies to physical message encoding: it's pluggable, so not visible to the application but merely a configuration option.
 
 * Nonblocking Asynchronous foundation. 
   
@@ -12,9 +14,11 @@ Kontraktor provides an Eventloop/Actor based high level networking abstraction l
 
 * Typed Actors/(Micro-)Services
   
-  Actors are modelled as a special kind of Java classes, so messages become asynchronous method calls. This keeps existing tooling (refactoring, code completion) working and also reduces boilerplating
+  Actors are modelled as a special kind of Java classes, so messages become asynchronous method calls. This keeps existing tooling (refactoring, code completion) working and also reduces boilerplating.
+This reduces the pain of concurrency by using message passing Actors/Services instead of threads sharing memory.
+ However one isn't forced to use actors style concurrency, if traditional multithreading seems a better fit: Use asynchronous programming only in places where it shines most: when communicating to remote services  and do what ever suits you best inside your Actor/Service implementation.
 
-* Non invasive and open
+* Non invasive and open, Pluggable Encoding
   
   Kontraktor does not force the migration or transformation of a whole infrastructure. With optional json based message encoding, its easy to connect to a kontraktor based service from any language using any paradigm and network transport (TCP, Websockets, Http).
 
@@ -23,7 +27,3 @@ Kontraktor provides an Eventloop/Actor based high level networking abstraction l
   Traditionally, Actor Systems provide full location transparency, assuming a homogenous network infrastructure. In addition this frequently creates software deployment coupling as each node of a cluster needs to have deployed all classes of a system.
 
   Kontraktor features a service oriented peer-to-peer or client-server model. This is a better match for heterogenous infrastructure (e.g. some nodes are connected via TCP in LAN, others via websockets or http). No cluster wide coupling.
-
-* Reduce the pain of Concurrency by using message passing Actors/Services instead of Threads sharing memory
- 
- However if traditional multithreading is a better fit for you: Use asynchronous programming in places where it shines most: when communicating over the network and do what ever suits you best inside your Actor/Service implementation.
