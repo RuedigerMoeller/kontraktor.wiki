@@ -100,6 +100,11 @@ The following encodings are available:
  * fast serialization binary (java to java only). Best performance.
  * minbin binary json (java to java, java to javascript).
  * Json (java to java, java to javascript)
- * more might be added in the future (e.g. protobuf)
+ * more might be added in the future if needed (e.g. protobuf, sbe)
+
+The following non-java clients exist
+
+ * JavaScript actor client (js4k.js). Allows to back a Single Page Application with Kontraktor Actors with a few lines of code (see examples). Supports json encoding only.
+ * second list item =)
 
 ### 
