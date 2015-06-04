@@ -16,7 +16,7 @@ This enables to make system distribution and network infrastructure a deployment
   
   Actors are modelled as a special kind of Java classes, so messages become asynchronous method calls. This keeps existing tooling (refactoring, code completion) working and also reduces boilerplating.
 
-Besides transparent application distribution, the actor model can reduce the complexity of concurrent programming (message passing instead of threads sharing memory).
+ Besides transparent application distribution, the actor model can reduce the complexity of concurrent programming (message passing instead of threads sharing memory).
  However one isn't forced to use actors style concurrency, if traditional multithreading seems a better fit to you, use asynchronous programming only for transparent remoting and do what ever suits you best inside your Actor/Service implementation.
 
 * Non invasive and open, Pluggable Encoding
