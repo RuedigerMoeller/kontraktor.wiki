@@ -44,12 +44,14 @@ I'll not explain the actor model here, you'll find excellent ressources on googl
 In Kontraktor, an actor is scheduled on a single thread. It is guaranteed this is always the same thread. Method calls on the Actor's reference (`self()`) actually enqueue events to the actors mailbox. An Actor owns a second queue called "Callback Queue". Callback methods (of `Callback` and `Promise`) are put as events on the Callback queue so all code stays single threaded. The Callback Queue has priority (helps reducing queue sizes).
  The size of mailbox and calback queue is bounded. If the queue is full because of overload, the enqueuer is blocked. There is an option to throw an exception to the enqueuer (caller) in this case.
 
-Besides the untyped methods 'tell' (=send message fire and forget) and 'ask' (=send message and get a promise returned) Kontraktor provides a typed actor model. All public mehtods of an Actor class automatically are transformed to actually enqueue a message to the actor's mailbox. This has many advantages, namely
+Besides the untyped methods `tell` (=send message fire and forget) and `ask` (=send message and get a promise returned) Kontraktor provides a typed actor model. All public mehtods of an Actor class automatically are transformed to actually enqueue a message to the actor's mailbox. This has many advantages, namely
  * reduces boilerplating (no message classes needed)
  * refactoring, intellisense works like on normal classes
  * no `if then else if` manual dispatch of messages
  * Actors can implement interfaces and are inheritable
  * Type safety, no accidental ignoring of messages
+
+An Actor has a fixed assignment to a thread ("DispatcherThread"), however many actors can be scheduled on the same thread.
 
 ### Async API
 
