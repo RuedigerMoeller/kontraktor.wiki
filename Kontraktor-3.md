@@ -134,3 +134,8 @@ DependencyResolver addresses that:
  * also classpath'ish resolve and aggregate resources (e.g. html or css snippets as used with modern javascript frameworks) into a single file at runtime.
  * Potentially transpilers could be run automatically at runtime also. Unfortunately the Nashorn engine seems not mature enough currently (1.8_45) to flawlessly execute big js programs such as typescript, traceur and babel. I was successful with dynamic coffeescript though). Expect more in future releases.
 
+## Security
+
+### unremotable Actor methods
+
+### SSL 
