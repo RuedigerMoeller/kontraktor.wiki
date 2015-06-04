@@ -21,7 +21,7 @@ This enables to make system distribution and network infrastructure a deployment
 
 * Non invasive and open, Pluggable Encoding
   
-  Kontraktor does not force the migration or transformation of a whole infrastructure. With optional json based message encoding, its easy to connect to a kontraktor based service from any language using any paradigm and network transport (TCP, Websockets, Http).
+  Kontraktor does not force the migration or transformation of a whole infrastructure. With optional json based message encoding, its easy to connect a kontraktor based service from any language using any paradigm and network transport (TCP, Websockets, Http).
 
 * Peer to Peer model for distributed applications. Service oriented Actors
   
