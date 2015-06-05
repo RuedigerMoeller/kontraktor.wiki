@@ -95,7 +95,7 @@ The following network link options are available
  * Http-Short Poll (~0.5 million messages per second). Only useful with many clients (Actor acts as webserver)
  * Http-Plain (no callback streaming support, but tell + ask) (~0.5 million messages per second)
 
-The following encodings are available:
+The following encodings are available (they all directly support Java's Serializable and Externalizable interfaces, so zero to none extra work for application code):
 
  * fast serialization binary (java to java only). Best performance.
  * minbin binary json (java to java, java to javascript).
