@@ -1,8 +1,11 @@
 ## Overview
 
-Kontraktor provides an Eventloop/Actor based abstraction layer to build distributed applications with a focus on asynchronous (micro-)service oriented architecture patterns. As it provides a quite mighty abstraction combined with high performance, it can also be used e.g. as server for Single Page Web Apps (SPA's) or as a gaming back end infrastructure toolkit.
+Kontraktor provides an abstraction layer to build distributed applications with little effort and high flexibility. 
+ The smallest distributable entity is a service with an asynchronous API (Actor [or eventloop, isolate, ..]).  These actors then can be distributed as needed using various network transport implementations. However they can also run inside a single process.
 
-Kontraktor enables to make system distribution and network infrastructure a deployment time decision. 
+This makes system distribution and network infrastructure a deployment time decision. 
+
+As Kontraktor frees applications from networking and en/decoding details, it provides a quite mighty abstraction which has many use cases e.g. server for Single Page Web Apps (SPA's), a gaming back end infrastructure toolkit or a foundation for (micro-)service oriented system architectures.
 
 * High Level, High Performance, High Productivity 
 
