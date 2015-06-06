@@ -1,6 +1,6 @@
 ## Overview
 
-Kontraktor provides an abstraction layer to build distributed applications with little effort and high flexibility. 
+Kontraktor provides an abstraction layer to build distributed or client/server applications with little effort and high flexibility. 
  The smallest distributable entity is a service with an asynchronous API (Actor [or eventloop, isolate, ..]).  These actors then can be distributed as needed using various network transport implementations. However they can also run inside a single process.
 
 This makes system distribution and network infrastructure a deployment time decision. 
