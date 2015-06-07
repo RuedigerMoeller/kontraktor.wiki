@@ -129,7 +129,8 @@ usage:
 actor.findInUrl( url, "Java" ).then( res -> ... ).catchError( err -> ... ); 
 ```
 
-**`Promise.await`** enters the event-poll loop and returns once the the promise is resolved. This means other messages potentially modifying your Actor's state are processed meanwhile. Note that `await` does not block a thread this way. In contradiction, if `await` is called from a a non-actor thread, the calling thread is blocked until the `Promise` is resolved.
+**`Promise.await`** enters the event-poll loop and returns once the the promise is resolved. This means other messages potentially modifying your Actor's state are processed meanwhile. Note that `await` does not block the Actor's thread this way.  
+If `await` is called from a a non-actor thread, the calling thread is blocked until the `Promise` is resolved.
 
 ```java
 // non blocking await, errors will be transformed to exceptions
