@@ -11,6 +11,11 @@ As Kontraktor frees applications from networking and marshalling details, it pro
 
   Kontraktor implements a high performance asynchronous remote message passing scheme featuring a pluggable transport. Wether you are connecting Actors/Services locally, via Http (Long/Short Polling), WebSockets or TCP, binary encoded messages or json for interoperability: Your application code keeps the same.
 
+* Back to simplicity
+  
+  Kontraktor strips away unnecessary networking details and differences. E.g. a webserver in Kontraktor is not "special", its just an actor "published" via Http made up in a few lines of code. Another 2 lines of code expose it via TCP or WebSocket (concurrently).  
+  As all communication can be reduced to basic patterns like "send", "request/response", "subscribe/stream", its unnecessary to have a WebSocket Service application look differently to a TCP service or Http application. Same applies to marshalling / physical encoding format.
+
 * Typed Actors/(Micro-)Services, nonblocking Asynchronous foundation. 
   
   Actors are modelled as a special kind of Java classes, so messages become asynchronous method calls. This keeps existing tooling (refactoring, code completion), reduces boilerplate and keeps code maintainable.  
@@ -26,18 +31,25 @@ In additiona Kontraktor provides ES6/7 style Promises, async/await, asynchronous
 
 * JavaScript interoperability, Android + Java 7 client support.
 
- Currently the Java universe is a bad fit for modern responsive JavaScript powered browser app's typically served by Node.js servers. Kontraktor aims to close the gap, by enabling seamless (ahem) communicaton amongst JavaScript clients and a Kontraktor Java Servers.
+ Currently the Java universe is a bad fit for modern responsive JavaScript powered browser app's typically served by Node.js servers. Kontraktor aims to close the gap, by enabling seamless (ahem) communicaton amongst JavaScript clients and Kontraktor Java Servers.  
 
 ## Kontraktor's Actor / Eventloop model
 
-Kontraktor implements an asychronous Actor / Eventloop model similar to what is known from e.g. Node.js and many network centric libraries. The advantage of asynchronous programming is that throughput is decoupled from latency, that's why any attempt of building distributed systems using traditional multithreading + blocking IO is doomed to fail (people do regardless most often resulting in ridiculously slow and fragile systems).
+Kontraktor implements an asychronous Actor / Eventloop model similar to what is known from e.g. Node.js and many network centric libraries. One advantage of asynchronous programming is decoupling of latency and throughput. By not blocking/consuming a thread with each request (as in synchronous RPC, many REST API's), one can support a significant higher number of "requests in flight".
 
 ### Eventloop, mailbox, callbackqueue
 
-I'll not explain the actor model here, you'll find excellent ressources on google.
+To get an idea of what an actor model is, checkout google :). If you are familar with e.g. the Browser's or Node.js event loop than this pretty much is the same what in Kontraktor makes up an Actor:
 
-In Kontraktor, an actor is scheduled on a single thread. It is guaranteed this is always the same thread. Method calls on the Actor's reference (`self()`) actually enqueue events to the actors mailbox. An Actor owns a second queue called "Callback Queue". Callback methods (of `Callback` and `Promise`) are put as events on the Callback queue so all code stays single threaded. The Callback Queue has priority (helps reducing queue sizes).
- The size of mailbox and calback queue is bounded. If the queue is full because of overload, the enqueuer is blocked. There is an option to throw an exception to the enqueuer (caller) in this case.
+A class with an asynchronous public API behind a queue (=mailbox) and a dedicated Thread pulling + processing events (=async method calls in Kontraktor) from the queue.
+
+State held by an Actor's implementation cannot be accessed from other threads this way (except if explicitely exposed, but that's pragmatic tweaking ;) ). 
+
+Technically, an Actor divides into the actual Actor class implementation and a proxy object (Actor Reference) which automatically transforms all method calls into messages put to the mailbox.  
+The Actors thread ("DispatcherThread") then picks them and invokes the associated methods on the "real" Actor. This way all processing and data access is kept single threaded.  
+Only the Actor Ref (Proxy) is handed out to other components of the application.
+
+The size of the mailbox queue is bounded. If the queue is full because of overload, the sender gets blocked. There is an option to throw an exception to the enqueuer (caller) in this case.
 
 Besides the untyped methods `tell` (=send message fire and forget) and `ask` (=send message and get a promise returned) Kontraktor provides a typed actor model. All public mehtods of an Actor class automatically are transformed to actually enqueue a message to the actor's mailbox. This has many advantages, namely
  * reduces boilerplating (no message classes needed)
