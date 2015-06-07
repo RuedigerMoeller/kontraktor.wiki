@@ -179,7 +179,7 @@ The following network link options are available
 
  * **TCP** blocking IO (up to 2.2 million remote calls per second, Intel Xeon Haswell 2.5 Ghz)
  * **TCP NIO** non-blocking IO (up to 1.9 million remote calls per second), can serve many clients/connections  with a few thread because of NIO.
- * **WebSockets** (via the excelleent <3 **Undertow** embedded webserver). (up to 2 million messages per second).
+ * **WebSockets** (via the excellent **Undertow** webserver embedded). (up to 2 million messages per second).
  * **Http-Long Poll** (~0.4 million messages per second)
 
 The following encodings are available (they all directly support Java's Serializable and Externalizable interfaces, so zero to none extra work for application code):
