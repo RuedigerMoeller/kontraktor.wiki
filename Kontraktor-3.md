@@ -255,6 +255,7 @@ Java Objects are translated into json object structures. Vice versa there are he
                     if ('FIN' !== err )
                         document.getElementById("filtered").innerHTML += "'"+res+"',&nbsp;";
                 });
+                // subscribe to server time stream (push)
                 mySession.tell( "subscribe", function(e,r) {
                     var tim = document.getElementById("time");
                     tim.innerHTML=e;
