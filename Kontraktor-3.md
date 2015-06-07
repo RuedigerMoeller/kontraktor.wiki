@@ -280,11 +280,35 @@ Dependency resolution of JavaScript libraries can be really painful and tends to
 
 DependencyResolver addresses that:
 
- * provide kind of a classpath for .js libraries
- * define dependencies of .js libs and automatically aggregate them in correct order into a single file at runtime. The aggregate then can be minified and compressed as a whole.
+ * provides kind of a (server side) classpath for .js libraries
+ * allows definition of .js lib dependencies, then automatically aggregates them in correct order into a single file at runtime. The aggregate then can be minified and compressed as a whole.
  This way all .js modules can be loaded with a single http request. Tools like require.js tend to produce a lot of http request's. Frequently its not bandwidth but limited amount of connections which slows down a web app's startup. Doing this dynamically (actually only once per server start) avoids to clutter .js libs and derivates (minified etc.) accross your projects.
  * classpathishly resolve and aggregate resources (e.g. html or css snippets as used with modern javascript frameworks) into a single file at runtime.
- * Potentially transpilers could be run automatically at runtime also. Unfortunately the Nashorn engine seems not mature enough currently (1.8_45) to flawlessly execute big js programs such as typescript, traceur and babel. I was successful with dynamic coffeescript though). Expect more in future releases.
+ * Potentially, transpilers could be run automatically at runtime also (at server start up). Unfortunately the Nashorn engine seems not mature enough currently (1.8_45) to flawlessly execute big js programs such as typescript, traceur and babel. I was successful with dynamic coffeescript though). 
+
+### File serving
+
+A js server without the ability to serve files isn't that useful, so there is shorthand API (mostly a wrap of Undertow API). In general its possible to directly access and configure Undertow instances if more specific setups are needed, it just does not make sense to build a huge wrapper layer at this point.
+
+*Example server side setup:*
+```java
+        // create server actor
+        MyHttpApp myHttpApp = AsActor(MyHttpApp.class);
+
+        HttpPublisher pub = new HttpPublisher( myHttpApp, "localhost", "/api", 8080 )
+            .serType(SerializerType.JsonNoRef)
+            .setSessionTimeout(30_000);
+
+        // link index.html and js4k.js dir to avoid copying stuff around the project
+        Http4K.get()
+            .publishFileSystem(pub, "/", root)
+            .publishFileSystem(pub, "/jsk", new File(root.getCanonicalPath() + "/../../../main/javascript/"));
+
+        // publish as long poll @ localhost:8080/api
+        pub.publish();
+        // and as websocket @ localhost:8080/ws
+        pub.toWS().urlPath("/ws").publish();
+```
 
 ## Security
 
