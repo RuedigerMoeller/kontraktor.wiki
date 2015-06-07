@@ -119,7 +119,7 @@ public IPromise<Boolean> findInUrl( URL url, String toFind ) {
     Promise result = new Promise();
     someAsyncApi.getURLData().then( 
         data -> result.resolve( data.indexOf(toFind) >= 0 ) 
-    );
+    ).catchError( err -> result.reject(err) );
     return result;
 }
 ```
