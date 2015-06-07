@@ -13,17 +13,16 @@ As Kontraktor frees applications from networking and marshalling details, it pro
 
 * Back to simplicity
   
-  Kontraktor strips away unnecessary networking details and differences. E.g. a webserver in Kontraktor is not "special", its just an actor "published" via Http made up in a few lines of code. Another 2 lines of code expose it via TCP or WebSocket (concurrently).  
-  As all communication can be reduced to basic patterns like "send", "request/response", "subscribe/stream", its unnecessary to have a WebSocket Service application look differently to a TCP service or Http application. Same applies to marshalling / physical encoding format.
+  Kontraktor strips away unnecessary networking details and differences. 
 
 * Typed Actors/(Micro-)Services, nonblocking Asynchronous foundation. 
   
   Actors are modelled as a special kind of Java classes, so messages become asynchronous method calls. This keeps existing tooling (refactoring, code completion), reduces boilerplate and keeps code maintainable.  
-In additiona Kontraktor provides ES6/7 style Promises, async/await, asynchronous IO supporting File and Network Access
 
 * Non invasive and open
   
-  Use Kontraktor Actors to partition your application into distributable asynchronous services. Its not meant to provide a new paradigm to build your applications. Kontraktor's actively supports interaction/mix up with idiomatic multithreaded code. Optional cross platform json marshalling enables exposure of service interfaces to outer systems.
+  Use Kontraktor Actors to partition your application into distributable asynchronous services. Its not meant to provide a new paradigm to build your applications. Kontraktor actively supports interaction/mix up with idiomatic multithreaded/blocking code.  
+  Optional cross platform json marshalling enables exposure of service interfaces cross platform.
 
 * Peer to Peer model for distributed applications. Service oriented Actors
   
