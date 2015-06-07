@@ -94,7 +94,7 @@ If you are not familar with `Future`/`Promise` style async programming here are 
 
 In addition I'll try to give a brief explanation:
 
-A `Callback` is a lambda function created at caller side and then passed to another actor. The receiving actor then can send an arbitrary amount of objects to the caller until it "closes" by signaling no further data will be sent. It works like a streaming channel. 
+A **`Callback`** is a lambda function created at caller side and then passed to another actor. The receiving actor then can send an arbitrary amount of objects to the caller until it "closes" by signaling no further data will be sent. It works like a streaming channel. 
 
 Implementation in Actor subclass. (can run remote)
 ```java
