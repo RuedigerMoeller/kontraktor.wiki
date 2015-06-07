@@ -34,7 +34,7 @@ As Kontraktor frees applications from networking and marshalling details, it pro
 
 ## Kontraktor's Actor / Eventloop model
 
-Kontraktor implements an asynchronous Actor / Eventloop model similar to what is known from e.g. Node.js and many network centric libraries. This has model has huge performance advantages over traditional synchronous thread-blocking approaches, especially when dealing with cascaded service calls (service calls service calls service) and high connection latency (e.g. cross data center, WAN).
+Kontraktor implements an asynchronous Actor / Eventloop model similar to what is known from e.g. Node.js and many network centric libraries. This model has huge performance advantages over traditional synchronous thread-blocking approaches, especially when dealing with cascaded service calls (service calls service calls service) and high connection latency (e.g. cross data center, WAN).
 
 If you are familar with e.g. the Browser's or Node.js event loop then this pretty much is the same what in Kontraktor makes up an Actor:
 
