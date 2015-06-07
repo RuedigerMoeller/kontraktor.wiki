@@ -35,10 +35,9 @@ In additiona Kontraktor provides ES6/7 style Promises, async/await, asynchronous
 
 ## Kontraktor's Actor / Eventloop model
 
-Kontraktor implements an asynchronous Actor / Eventloop model similar to what is known from e.g. Node.js and many network centric libraries. One advantage of asynchronous programming is decoupling of latency and throughput. By not blocking/consuming a thread with each request (as in synchronous RPC, many REST API's), one can support a significant higher number of "requests in flight".  
-Another advantage can be that the primary model of concurrency is message passing of single threaded entities without complex and error prone sharing of state.
+Kontraktor implements an asynchronous Actor / Eventloop model similar to what is known from e.g. Node.js and many network centric libraries. This has model has huge performance advantages over traditional synchronous thread-blocking approaches, especially when dealing with cascaded service calls (service calls service calls service) and high connection latency (e.g. cross data center, WAN).
 
-To get an idea of what an actor model is, checkout google :). If you are familar with e.g. the Browser's or Node.js event loop then this pretty much is the same what in Kontraktor makes up an Actor:
+If you are familar with e.g. the Browser's or Node.js event loop then this pretty much is the same what in Kontraktor makes up an Actor:
 
 **Actor:** A class having an *asynchronous public API* behind a queue (=*mailbox*) and an associated *thread*.
 
