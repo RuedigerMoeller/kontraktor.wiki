@@ -1,11 +1,9 @@
 ## Overview
 
-Kontraktor provides an abstraction layer to build distributed or client/server applications with little effort and high flexibility.  
+Kontraktor provides an abstraction layer to build distributed or client/server applications with little effort and high flexibility making system distribution and network infrastructure a deployment time decision
 
 The smallest distributable entity is made up by a service having an asynchronous API (**Actor** [or eventloop, isolate).  , ..].  
 These actors can be distributed as needed using various networking technologies. Of course they can also run inside a single process providing a message passing paradigm instead of traditional multi threading.
-
-This makes system distribution and network infrastructure a deployment time decision. 
 
 As Kontraktor frees applications from networking and marshalling details, it provides a quite mighty abstraction which has many use cases e.g. server for Single Page Web Apps (SPA's), gaming back end infrastructure toolkit or as a foundation layer for (micro-)service oriented system architectures.
 
