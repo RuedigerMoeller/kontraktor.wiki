@@ -147,25 +147,25 @@ A **`Spore`** is a snippet of code sent to and processed by the receiver (remote
 
 **`Actor.current()`** delivers the currently active actor. As the Actor class implements the `Executor` interface, this can be used to execute code on the actor's thread. It throws an exception of called from outside actor code. Use `Actor.inside()` to find out if running inside an Actor thread.
 
-**`Actor.delayed(timeMs,Runnable)`** executes given runnable delayed on the actor's thread).
+**`Actor.delayed(timeMs,Runnable)`** executes given runnable delayed on the actor's thread.
 
-*this does not produce a stack overflow (runnable is put on actor mailbox like a message)*
+*this does not produce a stack overflow (runnable is put on actor mailbox like a message). Also the actor is not blocked. One can schedule thousands of parallel tasks on a single thread this way*
 ```java
-public void concurrentLoop() {
+public void parallelLoop() {
     if ( ! isStopped() ) {
-        // do stuff
-        delayed( 500, () -> concurrentLoop() );
+        // do stuff each 500 ms
+        delayed( 500, () -> parallelLoop() );
     }   
 }
 ```
 
-`Actor.exec(Callable)` enables executing blocking operations (e.g. database queries) in a thread pool. The result of the callable will be delivered thread safe inside the actor's thread to the promise returned by 'exec'. This way the actor thread is not blocked.
+**`Actor.exec(Callable)`** enables executing blocking operations (e.g. database queries) in a thread pool. The result of the callable will be delivered thread safe inside the actor's thread to the promise returned by 'exec'. This way the actor thread is not blocked.
 
 
-`Actor.stop()` stops execution of current actor. If there are no other actors are scheduled on it, the associated thread will terminate.
+**`Actor.stop()`** stops execution of current actor. If there are no other actors are scheduled on it, the associated thread will terminate.
 
 
-`Actor.serialOn( key, promise )` enables guaranteed order of processing by key. Useful to implement non-blocking transactional processing.
+**`Actor.serialOn( key, promise )`** enables guaranteed order of processing by key. Useful to implement non-blocking transactional processing.
 
 
 ## Kontraktor's Remoting 
