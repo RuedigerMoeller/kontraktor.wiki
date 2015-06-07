@@ -177,8 +177,8 @@ Kontraktor manages automatic forwarding of messages to remote actor references a
 
 The following network link options are available
 
- * **TCP** blocking IO (up to 2.2 million remote calls per second, Intel Xeon Haswell 2.5 Ghz)
- * **TCP NIO** non-blocking IO (up to 1.9 million remote calls per second), can serve many clients/connections  with a few thread because of NIO.
+ * **TCP** blocking IO (up to 2.2 million remote calls per second, Intel Xeon Haswell 2.5 Ghz). Requires 2 Threads per client, primary use case is system interconnect.
+ * **TCP NIO** non-blocking IO (up to 1.9 million remote calls per second), can serve thousands of clients/connections  with a few threads because of NIO.
  * **WebSockets** (via the excellent **Undertow** webserver embedded). (up to 2 million messages per second).
  * **Http-Long Poll** (~0.4 million messages per second)
 
@@ -186,13 +186,13 @@ The following encodings are available (they all directly support Java's Serializ
 
  * fast serialization binary (java to java only). Best performance.
  * minbin binary json (java to java, java to javascript).
- * Json (java to java, java to javascript)
+ * Json (java to java, java to javascript).
  * more might be added in the future if needed (e.g. protobuf, sbe)
 
 The following non-java clients exist
 
  * JavaScript actor client (js4k.js). Allows to back a Single Page Application with Kontraktor Actors with a few lines of code (see examples). Supports json encoding only. Can transparently choose using WebSockets or Http-LongPoll or plain Http (no server push then).
- * Android / 1.7 compatible kontraktor-bare client library (lightweight, does *not* include kontraktor as a dependency)
+ * Android / 1.7 compatible kontraktor-bare client library. Pure client, does *not* support definition and publishing of actors, kontraktor is not included as a dependency.
 
 ### Remote Actor references and ConnectableActor
 
