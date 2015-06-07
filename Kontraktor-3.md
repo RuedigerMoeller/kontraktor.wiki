@@ -203,7 +203,7 @@ Let's use a chat server as an example.
  Of course it would be more efficient to connect Client1 to Client2 directly, without routing each message through the server. To do this, a ConnectableActor can be passed. `ConnectableActor` basically represents the necessary information to let Client1Actor build up a connection to Client2Actor.
 
 E.g. when building a Service oriented distributed system/infrastructure, a ServiceRegistry could serve "ConnectableActor's" for various services such that clients of those services are capable connecting them directly. 
- If a ServiceRegistry would hand out Remote Actor Refs instead, all messages would be routed "through" the Service Registry. Note that e.g. for http based system distribution this might be wanted as the network infrastructure (e.g. firewalls) do not allow arbitrary direct communication inbetween nodes. However in case two services running inside the same datacenter LAN, its much more efficient to let them communicate directly.
+ If a ServiceRegistry would hand out Remote Actor Refs instead, all messages would be routed "through" the Service Registry. Note that e.g. for http based system distribution this might be wanted as the network infrastructure (e.g. firewalls) do not allow arbitrary direct communication inbetween nodes. However in case two services run inside the same datacenter LAN, its much more efficient to let them communicate directly.
 
 ### Classpath and distributed deployment
 
