@@ -40,6 +40,34 @@ If you are familar with e.g. the Browser's or Node.js event loop then this prett
 
 **Actor:** A class having an **asynchronous public API**, sits behind a queue (=**mailbox**) and has an associated **thread**.
 
+**Example:** A Naming Service
+```java
+public class HelloActor extends Actor<HelloActor> {
+
+    String myName = "Kevin";
+
+    public void setMyName( String name ) {
+        if ( ! "Rüdiger".equals(name) )
+            myName = name;
+    }
+
+    public IPromise<String> getMyName() {
+        return new Promise<>(myName);
+    }
+
+    public void streamMyName( Callback<Character> channel ) {
+        myName.chars().forEach( ch -> channel.stream( (char) ch) );
+        channel.finish();
+    }
+
+    public static void main(String a) {
+        HelloActor actor = AsActor(HelloActor.class);
+        Http4K.get().publish( new WebSocketPublisher( actor, "localhost", "/hello", 8080 ) );
+    }
+
+}
+```
+
 State held by an Actor's implementation is not allowed to be accessed from other threads.
 
 Technically, an Actor divides into the actual Actor class implementation and a proxy object (Actor Reference) which automatically transforms all method calls into messages put to the mailbox.  
