@@ -1,7 +1,7 @@
 ## Overview
 
 Kontraktor provides an abstraction layer to build distributed or client/server applications with little effort and high flexibility. 
- The smallest distributable entity is a service with an asynchronous API (Actor [or eventloop, isolate, ..]).  These actors then can be distributed as needed using various network transport implementations. However they can also run inside a single process.
+ The smallest distributable entity is made up by a service having an asynchronous API (**Actor** [or eventloop, isolate, ..]).  These actors then can be distributed as needed using various network transport implementations. Ofc they can also run inside a single process providing a message passing paradigm instead of traditional multi threading.
 
 This makes system distribution and network infrastructure a deployment time decision. 
 
