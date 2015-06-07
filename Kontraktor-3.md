@@ -214,7 +214,65 @@ If used naively, Kontraktor distributed applications require all application cla
 
 ## JavaScript interop additions
 
-Kontraktor implements some Undertow Http Handlers supporting Single Page Apps.
+### js4k.js
+
+js4k implements an untyped actor interface to kontraktor services. `actorRef.tell` sends a message fire-and-forget, `actorRef.ask` can be used for messages returning a `Promise`. Automatic callback routing works same as with kontraktor remoting.  
+Both WebSocket's and Http LongPolling is supported via a unified API.
+
+Java Objects are translated into json object structures. Vice versa there are helpers to construct json objects which are "understood" by the server. js4k does not support shared references in encoding, so the service actor has to be published with `JsonNoRef` encoding option.
+
+*Example of connecting a service (actor) obtaining a ActorReference to a session actorRef and doing some calls on them.*
+```javascript
+    var server = null;
+    var errCB = function( err ) { console.error(err); };
+//    jsk.connect("ws://localhost:8080/ws","WS",errCB) // use this for websockets
+      jsk.connect("http://localhost:8080/api","HTLP",errCB) // use this for long poll
+      .then( function( app, error ) {
+        if ( ! app ) {
+            console.log("connection failure");
+            console.error(error);
+        }
+        server = app;
+
+        server.ask("login", "clientuser", "clientpwd")
+          .then( function(mySession,err) {
+            if ( err )
+                console.log(err);
+            else {
+                console.log("send getToDo");
+                mySession.ask("getToDo").then( function( res,err ) {
+                    console.log("received getToDo");
+                    var li = "<ul>";
+                    for ( var i=0; i < res.length; i++ )
+                        li += "<li>"+res[i]+"</li>";
+                    li += "</ul>";
+                    document.getElementById("todo").innerHTML=li;
+                });
+                server.ask("getServerTime").then( function( res,err ) {
+                    document.getElementById("time").innerHTML=res;
+                });
+                mySession.tell( "streamToDo", "p", function( res, err ) {
+                    if ('FIN' !== err )
+                        document.getElementById("filtered").innerHTML += "'"+res+"',&nbsp;";
+                });
+                mySession.tell( "subscribe", function(e,r) {
+                    var tim = document.getElementById("time");
+                    tim.innerHTML=e;
+                    var bright = 1.0;
+                    // fadeout bgcolor
+                    var fun = function () {
+                        tim.style.backgroundColor = "rgba(255,200,100," + bright + ")";
+                        bright -= .03;
+                        if (bright >= 0.0) {
+                            setTimeout(fun,50);
+                        }
+                    };
+                    fun.apply();
+                })
+            }
+        })
+    });
+```
 
 ### DependencyResolver
 
