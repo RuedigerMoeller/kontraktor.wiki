@@ -95,6 +95,12 @@ If you are not familar with `Future`/`Promise` style async programming here are 
 In addition I'll try to give a brief explanation:
 
 * a `Callback` is a lambda function created at caller side and then passed to another actor. The receiving actor then can send an arbitrary amount of objects to the caller until it "closes" by signaling no further data will be sent. It works like a streaming channel. 
+  ```java
+    public void streamMyName( Callback<Character> channel ) {
+        myName.chars().forEach( ch -> channel.stream( (char) ch) );
+        channel.finish();
+    }
+  ```
 * a `Promise` is somewhat similar to a Callback, but created by the callee. The caller then registers a lambda receiving the result thrown in by the callee. Note that unlike to callbacks, only one result or error can be sent to a Promise. 
 * `Promise.await` enters the event-poll loop and returns once the the promise is resolved. This means other messages potentially modifying your Actor's state are processed meanwhile. Note that 'await' does not block a thread this way. If await is called from a a non-actor thread, the thread is blocked until the Promise is resolved.
 * `Promise.yield(), Promise.yield(timeMillis)`.
