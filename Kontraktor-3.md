@@ -5,7 +5,7 @@ Kontraktor provides an abstraction layer to build distributed or client/server a
 
 This makes system distribution and network infrastructure a deployment time decision. 
 
-As Kontraktor frees applications from networking and en/decoding details, it provides a quite mighty abstraction which has many use cases e.g. server for Single Page Web Apps (SPA's), a gaming back end infrastructure toolkit or a foundation for (micro-)service oriented system architectures.
+As Kontraktor frees applications from networking and marshalling details, it provides a quite mighty abstraction which has many use cases e.g. server for Single Page Web Apps (SPA's), gaming back end infrastructure toolkit or as a foundation layer for (micro-)service oriented system architectures.
 
 * High Level, High Performance, High Productivity 
 
