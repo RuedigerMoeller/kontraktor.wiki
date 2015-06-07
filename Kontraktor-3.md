@@ -292,6 +292,7 @@ A js server without the ability to serve files isn't that useful, so there is sh
 
 *Example server side setup (publishes actor both as websocket and http long poll service):*
 ```java
+File root = new File("./web");
 // create server actor
 MyHttpApp myHttpApp = AsActor(MyHttpApp.class);
 
