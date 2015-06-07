@@ -136,6 +136,8 @@ actor.findInUrl( url, "Java" ).then( res -> ... ).catchError( err -> ... );
 Boolean found = actor.findInUrl( url, "Java" ).await(5000); 
 ```
 
+This reduces the amount of nesting when using asynchronous API.
+
 **`Promise.yield(), Promise.yield(timeMillis)`**.
   `yield()` enters the eventloop, processing messages from the mailbox if available. It returns once queue(s) are empty. This reduces queue sizes and latency if an actor method enqueues a lot of callbacks to self() or does a long iteration.   
 `yield(timeMillis)` enters event loop polling for other messages for the given amount of milliseconds.
