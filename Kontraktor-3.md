@@ -38,7 +38,7 @@ Kontraktor implements an asynchronous Actor / Eventloop model similar to what is
 
 If you are familar with e.g. the Browser's or Node.js event loop then this pretty much is the same what in Kontraktor makes up an Actor:
 
-**Actor:** A class having an *asynchronous public API* behind a queue (=*mailbox*) and an associated *thread*.
+**Actor:** A class having an **asynchronous public API** behind a queue (=**mailbox**) and an associated **thread**.
 
 State held by an Actor's implementation is not allowed to be accessed from other threads.
 
