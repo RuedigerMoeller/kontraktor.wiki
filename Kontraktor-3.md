@@ -137,8 +137,8 @@ or return another promise and execute the chained one therafter (ordered executi
 actor.findInUrl( url, "Java" ).thenAnd( (res, err) -> { 
         ...; return promise; 
     })
-    .then( res -> .. )
-    .catchError( err -> .. ); 
+    .then( resOfPromise -> .. )
+    .catchError( catchedErr -> .. ); 
 ```
 
 **`Promise.await`** enters the event-poll loop and returns once the the promise is resolved. This means other messages potentially modifying your Actor's state are processed meanwhile. Note that `await` does not block the Actor's thread this way.  
