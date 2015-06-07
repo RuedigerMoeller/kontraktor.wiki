@@ -112,13 +112,13 @@ actor.streamMyName( (ch,err) -> {
 ```
 
 
-A `Promise` is somewhat similar to a Callback, but created by the callee. The caller then registers a lambda receiving the result thrown in by the callee. Note that unlike to callbacks, only one result or error can be sent to a Promise. 
+A **`Promise`** is somewhat similar to a `Callback`, but created by the callee. The caller then registers a lambda receiving the result thrown in by the callee. Note that unlike to callbacks, only one result or error can be sent to a Promise. 
 
-`Promise.await` enters the event-poll loop and returns once the the promise is resolved. This means other messages potentially modifying your Actor's state are processed meanwhile. Note that 'await' does not block a thread this way. If await is called from a a non-actor thread, the thread is blocked until the Promise is resolved.
+**`Promise.await`** enters the event-poll loop and returns once the the promise is resolved. This means other messages potentially modifying your Actor's state are processed meanwhile. Note that `await` does not block a thread this way. In contradiction, if `await` is called from a a non-actor thread, the calling thread is blocked until the `Promise` is resolved.
 
-
-`Promise.yield(), Promise.yield(timeMillis)`.
-  'yield()' enters the eventloop, processing messages from the mailbox if available and returns if queue(s) are empty. This can be useful if an actor method enqueues a lot of callbacks to self() or does a long iteration. 'yield(timeMillis)' enters event loop polling for other messages for the given amount of milliseconds.
+**`Promise.yield(), Promise.yield(timeMillis)`**.
+  `yield()` enters the eventloop, processing messages from the mailbox if available. It returns once queue(s) are empty. This reduces queue sizes and latency if an actor method enqueues a lot of callbacks to self() or does a long iteration.   
+`yield(timeMillis)` enters event loop polling for other messages for the given amount of milliseconds.
 
 A `Spore` is a snippet of code sent to and processed by the receiver (remotely or at least inside the thread of another actor). This enables e.g. to send code to a remote actor, let it work on remote data and stream results back to the callee (=sender).
 
