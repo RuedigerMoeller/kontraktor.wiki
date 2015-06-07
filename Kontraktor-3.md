@@ -35,12 +35,12 @@ In additiona Kontraktor provides ES6/7 style Promises, async/await, asynchronous
 
 ## Kontraktor's Actor / Eventloop model
 
-Kontraktor implements an asychronous Actor / Eventloop model similar to what is known from e.g. Node.js and many network centric libraries. One advantage of asynchronous programming is decoupling of latency and throughput. By not blocking/consuming a thread with each request (as in synchronous RPC, many REST API's), one can support a significant higher number of "requests in flight".  
+Kontraktor implements an asynchronous Actor / Eventloop model similar to what is known from e.g. Node.js and many network centric libraries. One advantage of asynchronous programming is decoupling of latency and throughput. By not blocking/consuming a thread with each request (as in synchronous RPC, many REST API's), one can support a significant higher number of "requests in flight".  
 Another advantage can be that the primary model of concurrency is message passing of single threaded entities without complex and error prone sharing of state.
 
 To get an idea of what an actor model is, checkout google :). If you are familar with e.g. the Browser's or Node.js event loop then this pretty much is the same what in Kontraktor makes up an Actor:
 
-**A class with an asynchronous public API behind a queue (=mailbox) and a dedicated Thread pulling + processing events (=async method calls in Kontraktor) from the queue.**
+**Actor:** A class having an *asynchronous public API* behind a queue (=*mailbox*) and an associated *thread*.
 
 State held by an Actor's implementation is not allowed to be accessed from other threads.
 
@@ -53,9 +53,9 @@ Similar to other eventloop systems, Kontraktor provides actually 2 queues per Ac
 
 An Actor has a fixed assignment to a thread ("DispatcherThread"), however many actors can share one Dispatcher Thread.
 
-### Async API
+### Terminology
 
-To avoid "alienation" and name clashes with javax.concurrent, Kontraktor 3's terminology is borrowed from EcmaScript 5, 6 and 7. In addition most of public articles/blogs dedicated to EcmaScript's promises also apply to Kontraktor, which reduces the amount of documentation on my side :).
+To avoid "alienation" and name clashes with javax.concurrent, Kontraktor 3's terminology is borrowed from EcmaScript 5, 6 and 7. Many public educational articles/blogs dedicated to EcmaScript's promises also apply to Kontraktor, which reduces the amount of required documentation on my side :).
 
 Namely:
 
