@@ -40,7 +40,7 @@ If you are familar with e.g. the Browser's or Node.js event loop then this prett
 
 **Actor:** A class having an **asynchronous public API**, sits behind a queue (=**mailbox**) and has an associated **thread**.
 
-**Example:** A Naming Service
+**Example:** *A WebSocket based 'Naming Service'. Also displays the 3 allowed signature variants of public actor methods: simple void, void with callback and 'returns IPromise' *.
 ```java
 public class HelloActor extends Actor<HelloActor> {
 
