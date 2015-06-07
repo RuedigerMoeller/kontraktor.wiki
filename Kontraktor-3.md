@@ -13,7 +13,7 @@ As Kontraktor frees applications from networking and marshalling details, it pro
 
 * Back to simplicity
   
-  Kontraktor strips away unnecessary networking details and differences. 
+  Kontraktor strips away unnecessary networking and marshalling details and differences. 
 
 * Typed Actors/(Micro-)Services, nonblocking Asynchronous foundation. 
   
