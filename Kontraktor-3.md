@@ -42,7 +42,8 @@ If you are familar with e.g. the Browser's or Node.js event loop then this prett
 
 **Example:** *A WebSocket based 'Naming Service'. Also displays the 3 allowed signature variants of public actor methods: simple void, void with callback and 'returns IPromise'*.
 ```java
-public class HelloActor extends Actor<HelloActor> {
+public class HelloActor extends Actor<HelloActor> /*<= generics trick to make inherited 'self()' return HelloActor */ 
+{
 
     String myName = "Kevin";
 
