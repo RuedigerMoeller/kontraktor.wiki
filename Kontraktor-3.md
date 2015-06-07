@@ -94,23 +94,49 @@ If you are not familar with `Future`/`Promise` style async programming here are 
 
 In addition I'll try to give a brief explanation:
 
-* a `Callback` is a lambda function created at caller side and then passed to another actor. The receiving actor then can send an arbitrary amount of objects to the caller until it "closes" by signaling no further data will be sent. It works like a streaming channel. 
-  ```java
-    public void streamMyName( Callback<Character> channel ) {
-        myName.chars().forEach( ch -> channel.stream( (char) ch) );
-        channel.finish();
-    }
-  ```
-* a `Promise` is somewhat similar to a Callback, but created by the callee. The caller then registers a lambda receiving the result thrown in by the callee. Note that unlike to callbacks, only one result or error can be sent to a Promise. 
-* `Promise.await` enters the event-poll loop and returns once the the promise is resolved. This means other messages potentially modifying your Actor's state are processed meanwhile. Note that 'await' does not block a thread this way. If await is called from a a non-actor thread, the thread is blocked until the Promise is resolved.
-* `Promise.yield(), Promise.yield(timeMillis)`.
+A `Callback` is a lambda function created at caller side and then passed to another actor. The receiving actor then can send an arbitrary amount of objects to the caller until it "closes" by signaling no further data will be sent. It works like a streaming channel. 
+
+Implementation in Actor subclass. (can run remote)
+```java
+public void streamMyName( Callback<Character> channel ) {
+    myName.chars().forEach( ch -> channel.stream( (char) ch) );
+    channel.finish();
+}
+```
+client usage:
+```java
+actor.streamMyName( (ch,err) -> {
+    if ( ! Actors.isFinal(err) ) // check for channel finish message
+        System.out.print(ch);
+});
+```
+
+
+A `Promise` is somewhat similar to a Callback, but created by the callee. The caller then registers a lambda receiving the result thrown in by the callee. Note that unlike to callbacks, only one result or error can be sent to a Promise. 
+
+`Promise.await` enters the event-poll loop and returns once the the promise is resolved. This means other messages potentially modifying your Actor's state are processed meanwhile. Note that 'await' does not block a thread this way. If await is called from a a non-actor thread, the thread is blocked until the Promise is resolved.
+
+
+`Promise.yield(), Promise.yield(timeMillis)`.
   'yield()' enters the eventloop, processing messages from the mailbox if available and returns if queue(s) are empty. This can be useful if an actor method enqueues a lot of callbacks to self() or does a long iteration. 'yield(timeMillis)' enters event loop polling for other messages for the given amount of milliseconds.
-* a `Spore` is a snippet of code sent to and processed by the receiver (remotely or at least inside the thread of another actor). This enables e.g. to send code to a remote actor, let it work on remote data and stream results back to the callee (=sender).
-* `Actor.current()` delivers the currently active actor. As the Actor class implements the `Executor` interface, this can be used in case to keep up the single processing thread guarantee (e.g. when using self defined listener patterns and want to execute listener notification inside the actor thread), `Actor.inside()` allows to check wether current code is executed inside an actor thread.
-* `Actor.delayed(timeMs,Runnable)` execute given runnable delayed on the actor's thread).
-* `Actor.exec(Callable)` enables executing blocking operations (e.g. database queries) in a thread pool. The result of the callable will be delivered thread safe inside the actor's thread to the promise returned by 'exec'. This way the actor thread is not blocked.
-* `Actor.stop()` stops execution of current actor. If there are no other actors are scheduled on it, the associated thread will terminate.
-* `Actor.serialOn( key, promise )` enables guaranteed order of processing by key. Useful to implement non-blocking transactional processing.
+
+A `Spore` is a snippet of code sent to and processed by the receiver (remotely or at least inside the thread of another actor). This enables e.g. to send code to a remote actor, let it work on remote data and stream results back to the callee (=sender).
+
+
+`Actor.current()` delivers the currently active actor. As the Actor class implements the `Executor` interface, this can be used in case to keep up the single processing thread guarantee (e.g. when using self defined listener patterns and want to execute listener notification inside the actor thread), `Actor.inside()` allows to check wether current code is executed inside an actor thread.
+
+
+`Actor.delayed(timeMs,Runnable)` execute given runnable delayed on the actor's thread).
+
+
+`Actor.exec(Callable)` enables executing blocking operations (e.g. database queries) in a thread pool. The result of the callable will be delivered thread safe inside the actor's thread to the promise returned by 'exec'. This way the actor thread is not blocked.
+
+
+`Actor.stop()` stops execution of current actor. If there are no other actors are scheduled on it, the associated thread will terminate.
+
+
+`Actor.serialOn( key, promise )` enables guaranteed order of processing by key. Useful to implement non-blocking transactional processing.
+
 
 ## Kontraktor's Remoting 
 
