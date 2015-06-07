@@ -11,33 +11,24 @@ As Kontraktor frees applications from networking and marshalling details, it pro
 
 * High Level, High Performance, High Productivity 
 
-  Kontraktor implements a high performance asynchronous remote message passing scheme featuring a pluggable transport. Wether you are connecting Actors/Services locally, via Http Long Polling, Http Short Polling, Web Sockets or TCP, binary encoded messages or interoperable json: Your application code keeps the same.
+  Kontraktor implements a high performance asynchronous remote message passing scheme featuring a pluggable transport. Wether you are connecting Actors/Services locally, via Http (Long/Short Polling), WebSockets or TCP, binary encoded messages or interoperable json: Your application code keeps the same.
 
-* Nonblocking Asynchronous foundation. 
+* Typed Actors/(Micro-)Services, nonblocking Asynchronous foundation. 
   
-  Node.js/javascript style Promises, async/await. Asynchronous IO utils for File and Network Access
+  Actors are modelled as a special kind of Java classes, so messages become asynchronous method calls. This keeps existing tooling (refactoring, code completion), reduces boilerplate and keeps code maintainable.  
+In additiona Kontraktor provides ES6/7 style Promises, async/await, asynchronous IO supporting File and Network Access
 
-* Typed Actors/(Micro-)Services
+* Non invasive and open
   
-  Actors are modelled as a special kind of Java classes, so messages become asynchronous method calls. This keeps existing tooling (refactoring, code completion) working and also reduces boilerplating.
-
- Besides transparent application distribution, the actor model can reduce the complexity of concurrent programming (message passing instead of threads sharing memory).
- However one isn't forced to use actors style concurrency, if traditional multithreading seems a better fit to you, use asynchronous programming only for transparent remoting and do what ever suits you best inside your Actor/Service implementation.
-
-* Non invasive and open, Pluggable Encoding
-  
-  Kontraktor does not force the migration or transformation of a whole infrastructure. With optional json based message encoding, its easy to connect a kontraktor based service from any language using any paradigm and network transport (TCP, Websockets, Http).
+  Use Kontraktor Actors to partition your application into distributable asynchronous services. Its not meant to provide a new paradigm to build your applications. Kontraktor's actively supports interaction/mix up with idiomatic multithreaded code. Optional cross platform json marshalling enables exposure of service interfaces to outer systems.
 
 * Peer to Peer model for distributed applications. Service oriented Actors
   
-  Traditionally, Actor Systems provide full location transparency, assuming a homogenous network infrastructure. In addition this frequently creates software deployment coupling as each node of a cluster needs to have deployed all classes of a system.
+  Kontraktor features a service oriented peer-to-peer or client-server model of distribution. In my opinion, this better matches the reality of heterogenous infrastructure (e.g. some nodes are connected via TCP in LAN, others via websockets or http) and enables a higher degree of decoupling. 
 
-  Kontraktor features a service oriented peer-to-peer or client-server model. This is a better match for heterogenous infrastructure (e.g. some nodes are connected via TCP in LAN, others via websockets or http). No cluster wide coupling.
+* JavaScript interoperability, Android + 1.7 client support.
 
-* JavaScript interoperability
-
- Traditional tooling in the Java universe is a bad fit for modern responsive JavaScript powered browser app's. In addition, huge efforts are done to avoid JavaScript programming at all (transpilers, insanely complex frameworks). 
- From our observation, most of the workarounds are way more complex and error prone than learning and using JavaScript, therefore Kontraktor embraces interoperability with JavaScript clients (browser, Node.js) by providing a websocket and http/longpoll based javascript actor client library.
+ Currently the Java universe is a bad fit for modern responsive JavaScript powered browser app's typically served by Node.js servers. Kontraktor aims to close the gap, by enabling seamless (ahem) communicaton amongst JavaScript clients and a Kontraktor Java Server.
 
 ## Kontraktor's Actor / Eventloop model
 
