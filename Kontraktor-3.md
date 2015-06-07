@@ -80,7 +80,7 @@ Similar to other eventloop systems, Kontraktor provides actually 2 queues per Ac
 
 An Actor has a fixed assignment to a thread ("DispatcherThread"), however many actors can share one Dispatcher Thread.
 
-### Terminology
+### Terminology + API
 
 To avoid "alienation" and name clashes with javax.concurrent, Kontraktor 3's terminology is borrowed from EcmaScript 5, 6 and 7. Many public educational articles/blogs dedicated to EcmaScript's promises also apply to Kontraktor, which reduces the amount of required documentation on my side :).
 
