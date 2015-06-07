@@ -149,7 +149,7 @@ A **`Spore`** is a snippet of code sent to and processed by the receiver (remote
 
 **`Actor.delayed(timeMs,Runnable)`** executes given runnable delayed on the actor's thread.
 
-*this does not produce a stack overflow (runnable is put on actor mailbox like a message). Also the actor is not blocked. One can schedule thousands of parallel tasks on a single thread this way*
+*Example below does not produce a stack overflow (runnable is put on actor mailbox like a message). Also the actor is not blocked. One can schedule thousands of parallel tasks on a single thread this way*
 ```java
 public void parallelLoop() {
     if ( ! isStopped() ) {
