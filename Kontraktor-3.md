@@ -9,7 +9,7 @@ As Kontraktor frees applications from networking and marshalling details, it pro
 
 * High Level, High Performance, High Productivity 
 
-  Kontraktor implements a high performance asynchronous remote message passing scheme featuring a pluggable transport. Wether you are connecting Actors/Services locally, via Http (Long/Short Polling), WebSockets or TCP, binary encoded messages or interoperable json: Your application code keeps the same.
+  Kontraktor implements a high performance asynchronous remote message passing scheme featuring a pluggable transport. Wether you are connecting Actors/Services locally, via Http (Long/Short Polling), WebSockets or TCP, binary encoded messages or json for interoperability: Your application code keeps the same.
 
 * Typed Actors/(Micro-)Services, nonblocking Asynchronous foundation. 
   
