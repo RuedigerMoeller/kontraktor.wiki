@@ -24,7 +24,7 @@ In additiona Kontraktor provides ES6/7 style Promises, async/await, asynchronous
   
   Kontraktor features a service oriented peer-to-peer or client-server model of distribution. In my opinion, this better matches the reality of heterogenous infrastructure (e.g. some nodes are connected via TCP in LAN, others via websockets or http) and enables a higher degree of decoupling. 
 
-* JavaScript interoperability, Android + 1.7 client support.
+* JavaScript interoperability, Android + Java 7 client support.
 
  Currently the Java universe is a bad fit for modern responsive JavaScript powered browser app's typically served by Node.js servers. Kontraktor aims to close the gap, by enabling seamless (ahem) communicaton amongst JavaScript clients and a Kontraktor Java Servers.
 
