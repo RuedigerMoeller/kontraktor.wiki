@@ -87,7 +87,7 @@ Namely:
 
  * A "Future" is called `Promise`. Kontraktor's `Promise` class is similar to Java 8's CompleteableFuture,  naming is borrowed from EcmaScript 6 Promises (with minor adaptions+extensions)
  * `Promise.then`, `Promise.catchError`, `Actors.all`, `Actors.race` like EcmaScript 6.
- * `Promise.await` (non blocking await), `Actor.yield`. Both stackbased implementation (see below on implications). 
+ * `Promise.await` (non blocking await), `Actor.yield`. Both implemented stackbased (see below on implications). 
 
 If you are not familar with `Future`/`Promise` style async programming here are some resources:
 
