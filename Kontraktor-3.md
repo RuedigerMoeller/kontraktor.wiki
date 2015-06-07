@@ -176,7 +176,7 @@ public void parallelLoop() {
 
 **`Actor.stop()`** stops execution of current actor. If there are no other actors are scheduled on it, the associated thread will terminate.
 
-**`Actor.tell(), Actor.ask()`** untyped messaging interface for actors.
+**`Actor.tell( "messageName", ... args ), IPromise Actor.ask("messageName", ... args )`** untyped messaging interface for actors.
 
 **`Actor.serialOn( key, promise )`** enables guaranteed order of processing by key. Useful to implement non-blocking transactional processing.
 
