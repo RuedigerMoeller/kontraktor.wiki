@@ -26,7 +26,7 @@ In additiona Kontraktor provides ES6/7 style Promises, async/await, asynchronous
 
 * JavaScript interoperability, Android + 1.7 client support.
 
- Currently the Java universe is a bad fit for modern responsive JavaScript powered browser app's typically served by Node.js servers. Kontraktor aims to close the gap, by enabling seamless (ahem) communicaton amongst JavaScript clients and a Kontraktor Java Server.
+ Currently the Java universe is a bad fit for modern responsive JavaScript powered browser app's typically served by Node.js servers. Kontraktor aims to close the gap, by enabling seamless (ahem) communicaton amongst JavaScript clients and a Kontraktor Java Servers.
 
 ## Kontraktor's Actor / Eventloop model
 
