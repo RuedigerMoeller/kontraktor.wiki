@@ -130,7 +130,7 @@ actor.findInUrl( url, "Java" ).then( res -> ... ).catchError( err -> ... );
 ```
 or
 ```java
-// non blocking await, errors will transformed to an exceptions
+// non blocking await, errors will be transformed to exceptions
 Boolean found = actor.findInUrl( url, "Java" ).await(5000); 
 ```
 
