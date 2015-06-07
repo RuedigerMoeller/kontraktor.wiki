@@ -143,14 +143,21 @@ This reduces the amount of nesting when using asynchronous API.
   `yield()` enters the eventloop, processing messages from the mailbox if available. It returns once queue(s) are empty. This reduces queue sizes and latency if an actor method enqueues a lot of callbacks to self() or does a long iteration.   
 `yield(timeMillis)` enters event loop polling for other messages for the given amount of milliseconds.
 
-A `Spore` is a snippet of code sent to and processed by the receiver (remotely or at least inside the thread of another actor). This enables e.g. to send code to a remote actor, let it work on remote data and stream results back to the callee (=sender).
+A **`Spore`** is a snippet of code sent to and processed by the receiver (remotely or inside the thread of another actor). This enables to "send code" to a remote actor, let it work on remote data and stream results back to the callee (=sender).
 
+**`Actor.current()`** delivers the currently active actor. As the Actor class implements the `Executor` interface, this can be used to execute code on the actor's thread. It throws an exception of called from outside actor code. Use `Actor.inside()` to find out if running inside an Actor thread.
 
-`Actor.current()` delivers the currently active actor. As the Actor class implements the `Executor` interface, this can be used in case to keep up the single processing thread guarantee (e.g. when using self defined listener patterns and want to execute listener notification inside the actor thread), `Actor.inside()` allows to check wether current code is executed inside an actor thread.
+**`Actor.delayed(timeMs,Runnable)`** executes given runnable delayed on the actor's thread).
 
-
-`Actor.delayed(timeMs,Runnable)` execute given runnable delayed on the actor's thread).
-
+*this does not produce a stack overflow (runnable is put on actor mailbox like a message)*
+```java
+public void concurrentLoop() {
+    if ( ! isStopped() ) {
+        // do stuff
+        delayed( 500, () -> concurrentLoop() );
+    }   
+}
+```
 
 `Actor.exec(Callable)` enables executing blocking operations (e.g. database queries) in a thread pool. The result of the callable will be delivered thread safe inside the actor's thread to the promise returned by 'exec'. This way the actor thread is not blocked.
 
