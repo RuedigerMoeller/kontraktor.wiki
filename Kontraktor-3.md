@@ -71,7 +71,7 @@ public class HelloActor extends Actor<HelloActor> {
 State held by an Actor's implementation is not allowed to be accessed from other threads.
 
 Technically, an Actor divides into the actual Actor class implementation and a proxy object (Actor Reference) which automatically transforms all method calls into messages put to the mailbox.  
-Only the Actor Ref (Proxy) is handed out to other remote or local components of the application.
+Only the Actor Ref (Proxy) is handed out to other remote or local components of an application.
 
 The size of the mailbox queue is bounded. If the queue is full because of overload, the sender gets blocked (There is an option to throw an exception to the enqueuer (caller) in this case).
 
