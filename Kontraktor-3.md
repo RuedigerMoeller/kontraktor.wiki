@@ -328,6 +328,9 @@ public class MyHttpAppSession extends Actor<MyHttpAppSession> implements Remoted
     }
 }
 ```
+
+Note how the JavaScript callback functions / promises are seamlessly transformed to server side callbacks / promises.
+
 ### DependencyResolver
 
 Dependency resolution of JavaScript libraries can be really painful and tends to end up in mess and redundancy (source version, minified version, aggregates of different .js libs). Many copies of the same libraries.
