@@ -290,75 +290,32 @@ var errCB = function( err ) { console.error(err); };
 server side Main Actor (stateless server facade):
 ```java
 public class MyHttpApp extends Actor<MyHttpApp> {
+    [...]
     public IPromise<String> getServerTime() {
         return new Promise<>(new Date().toString());
     }
-
     public IPromise<MyHttpAppSession> login( String user, String pwd ) {
         Promise result = new Promise<>();
         if ( "admin".equals(user) ) {
             // deny access for admin's
             result.reject("Access denied");
         } else {
-            // create new session and assign it a random scheduler (~thread). Note that with async nonblocking style
-            // one thread will be sufficient most of the time. For very computing intensive apps increase clientThreads to like 2-4
-            MyHttpAppSession sess = AsActor(MyHttpAppSession.class,clientThreads[((int) (Math.random() * clientThreads.length))]);
+            MyHttpAppSession sess = AsActor(MyHttpAppSession.class,clientSched);
             sess.setThrowExWhenBlocked(true);
-            sess.init( self(), Arrays.asList("procrastinize", "drink coffee", "code", "play the piano", "ignore *") );
+            sess.init( self() );
             result.resolve(sess);
         }
         return result;
     }
-
 }
 ```
 server side Session Actor (stateful, one instance per client):
 ```java
-package sample.httpjs;
-
-import org.nustaq.kontraktor.Actor;
-import org.nustaq.kontraktor.Callback;
-import org.nustaq.kontraktor.IPromise;
-import org.nustaq.kontraktor.Promise;
-import org.nustaq.kontraktor.remoting.base.RemotedActor;
-import java.util.ArrayList;
-import java.util.Date;
-import java.util.List;
-
-/**
- * Created by ruedi on 30/05/15.
- *
- * per client session state+api obtained if a client successfully logged in
- *
- */
 public class MyHttpAppSession extends Actor<MyHttpAppSession> implements RemotedActor {
-
-    MyHttpApp app;
-    ArrayList<String> toDo = new ArrayList<>();
-    Callback subscription;
-    Pojo aPojo;
-
-    public void init(MyHttpApp app, List<String> todo) {
-        this.app = app;
-        aPojo = new Pojo("pojo");
-        aPojo.addPojo(new Pojo("otherPojo"));
-        aPojo.addPojo(new Pojo("yetAnother"));
-        toDo.addAll(todo);
-        pushEventLoop();
-    }
-
+    [...]
     public IPromise<ArrayList<String>> getToDo() {
         return resolve(toDo);
     }
-
-    public IPromise<Pojo> getPojo() {
-        return new Promise<>(aPojo);
-    }
-
-    public IPromise<Pojo> pojoRoundTrip(Pojo pojo) {
-        return new Promise<>(pojo);
-    }
-
     public void streamToDo( String filter, Callback cb ) {
         toDo.forEach( item -> {
             if ( item.indexOf(filter) >= 0 ) {
@@ -367,18 +324,15 @@ public class MyHttpAppSession extends Actor<MyHttpAppSession> implements Remoted
         });
         cb.finish();
     }
-
     public void subscribe( Callback cb ) {
         subscription = cb;
     }
-
     public void unsubscribe() {
         if ( subscription != null ) {
             subscription.finish();
             subscription = null;
         }
     }
-
     public void pushEventLoop() {
         if ( ! isStopped() ) {
             if ( subscription != null ) {
@@ -386,12 +340,6 @@ public class MyHttpAppSession extends Actor<MyHttpAppSession> implements Remoted
             }
             delayed( 2000, () -> pushEventLoop() );
         }
-    }
-
-    @Override
-    public void hasBeenUnpublished() {
-        app.clientClosed(self());
-        self().stop();
     }
 }
 ```
