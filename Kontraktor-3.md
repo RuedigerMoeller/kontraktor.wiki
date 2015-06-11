@@ -331,6 +331,24 @@ public class MyHttpAppSession extends Actor<MyHttpAppSession> implements Remoted
 
 Note how the JavaScript callback functions / promises are seamlessly transformed to server side callbacks / promises.
 
+Builder style setup of server, simple and clean:
+```java
+// create server actor
+MyHttpApp myHttpApp = AsActor(MyHttpApp.class);
+
+Http4K.Build("localhost", 8080)
+    .fileRoot("/", root)
+    .fileRoot("/jsk", jsroot)
+    .httpAPI("/api", myHttpApp)
+        .serType(SerializerType.JsonNoRef)
+        .setSessionTimeout(30_000)
+        .build()
+    .websocket("/ws", myHttpApp)
+        .serType(SerializerType.JsonNoRef)
+        .build()
+    .build();
+```
+
 ### DependencyResolver
 
 Dependency resolution of JavaScript libraries can be really painful and tends to end up in mess and redundancy (source version, minified version, aggregates of different .js libs). Many copies of the same libraries.
