@@ -252,36 +252,24 @@ var errCB = function( err ) { console.error(err); };
         if ( err )
           console.log(err);
         else {
-          console.log("send getToDo");
+
           mySession.ask("getToDo").then( function( res,err ) {
-            console.log("received getToDo");
             var li = "<ul>";
             for ( var i=0; i < res.length; i++ )
               li += "<li>"+res[i]+"</li>";
             li += "</ul>";
             document.getElementById("todo").innerHTML=li;
           });
-          server.ask("getServerTime").then( function( res,err ) {
-            document.getElementById("time").innerHTML=res;
-          });
+
           mySession.tell( "streamToDo", "p", function( res, err ) {
             if ('FIN' !== err )
               document.getElementById("filtered").innerHTML += "'"+res+"',&nbsp;";
           });
+
           // subscribe to server time stream (push)
           mySession.tell( "subscribe", function(e,r) {
             var tim = document.getElementById("time");
             tim.innerHTML=e;
-            var bright = 1.0;
-            // fadeout bgcolor with each event
-            var fun = function () {
-              tim.style.backgroundColor = "rgba(255,200,100," + bright + ")";
-              bright -= .03;
-              if (bright >= 0.0) {
-                setTimeout(fun,50);
-              }
-            };
-            fun.apply();
           })
         }
     })
@@ -291,9 +279,6 @@ server side Main Actor (stateless server facade):
 ```java
 public class MyHttpApp extends Actor<MyHttpApp> {
     [...]
-    public IPromise<String> getServerTime() {
-        return new Promise<>(new Date().toString());
-    }
     public IPromise<MyHttpAppSession> login( String user, String pwd ) {
         Promise result = new Promise<>();
         if ( "admin".equals(user) ) {
