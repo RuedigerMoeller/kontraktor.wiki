@@ -8,7 +8,7 @@ These actors can be distributed as needed using various networking "connectors".
 [[img/talkingactor.png]]
 
 
-As Kontraktor frees applications from networking and marshalling details, it provides a quite mighty abstraction which has many use cases e.g. server for Single Page Web Apps (SPA's), gaming back end infrastructure toolkit or as a foundation layer for (micro-)service oriented system architectures.
+As Kontraktor frees applications from networking and marshalling details, it provides a mighty abstraction with many use cases such as serving Single Page Web Apps (SPA's), Rich Clients, gaming back end infrastructure toolkit or as a foundation layer for (micro-)service oriented system architectures.
 
 * High Level, High Performance, High Productivity 
 
@@ -18,28 +18,26 @@ As Kontraktor frees applications from networking and marshalling details, it pro
   
   Kontraktor strips away unnecessary networking and marshalling details and differences. 
 
-* Typed Actors/(Micro-)Services, nonblocking Asynchronous foundation. 
+* Typed Actors, asynchronous foundation. 
   
   Actors are modelled as a special kind of Java classes, so messages become asynchronous method calls. This keeps existing tooling (refactoring, code completion), reduces boilerplate and keeps code maintainable.  
 
 * Non invasive and open
   
   Use Kontraktor Actors to partition your application into distributable asynchronous services. Its not meant to provide a new paradigm to build your applications. Kontraktor actively supports interaction/mix up with idiomatic multithreaded/blocking code.  
-  Optional cross platform json marshalling enables exposure of service interfaces cross platform.
+  Optional json-based marshalling enables exposure of service interfaces cross platform.
 
-* Peer to Peer model for distributed applications. Service oriented Actors
+* Peer to Peer model for distribution, Service oriented Actors
   
-  Kontraktor features a service oriented peer-to-peer or client-server model of distribution. In my opinion, this better matches the reality of heterogenous infrastructure (e.g. some nodes are connected via TCP in LAN, others via websockets or http) and enables a higher degree of decoupling. 
+  Kontraktor features a service oriented peer-to-peer (or client-server) model of distribution. In my opinion, this matches the reality of todays heterogenous infrastructure nodes can connect via TCP inside LAN, via websockets or even http longpoll over WAN. 
 
 * JavaScript interoperability, Android + Java 7 client support.
 
- Currently the Java universe is a bad fit for modern responsive JavaScript powered browser app's typically served by Node.js servers. Kontraktor aims to close the gap, by enabling seamless (ahem) communicaton amongst JavaScript clients and Kontraktor Java Servers.  
+ Current Java universe is a bad fit for modern responsive JavaScript powered browser app's. Kontraktor enables seamless communicaton amongst JavaScript clients and Kontraktor Java Servers.  
 
 ## Kontraktor's Actor / Eventloop model
 
-Kontraktor implements an asynchronous Actor / Eventloop model similar to what is known from e.g. Node.js and many network centric libraries. This model has huge performance advantages over traditional synchronous thread-blocking approaches, especially when dealing with cascaded service calls (service calls service calls service) and high connection latency (e.g. cross data center, WAN).
-
-If you are familar with e.g. the Browser's or Node.js event loop then this pretty much is the same what in Kontraktor makes up an Actor:
+Kontraktor implements an asynchronous Actor / Eventloop model similar to what is known from e.g. Node.js and many network centric libraries. This model has huge scaling and performance advantages over traditional synchronous thread-blocking approaches, especially when dealing with cascaded service calls (service calls service calls service) and high connection latency (e.g. cross data center, WAN).
 
 **Actor:** A class having an **asynchronous public API**, sits behind a queue (=**mailbox**) and has an associated **thread**.
 
@@ -47,28 +45,22 @@ If you are familar with e.g. the Browser's or Node.js event loop then this prett
 ```java
 public class HelloActor extends Actor<HelloActor> /*<= generics trick to make inherited 'self()' return HelloActor */ 
 {
-
     String myName = "Kevin";
-
     public void setMyName( String name ) {
         if ( ! "Rüdiger".equals(name) )
             myName = name;
     }
-
     public IPromise<String> getMyName() {
         return new Promise<>(myName);
     }
-
     public void streamMyName( Callback<Character> channel ) {
         myName.chars().forEach( ch -> channel.stream( (char) ch) );
         channel.finish();
     }
-
     public static void main(String a) {
         HelloActor actor = AsActor(HelloActor.class);
         Http4K.get().publish( new WebSocketPublisher( actor, "localhost", "/hello", 8080 ) );
     }
-
 }
 ```
 
