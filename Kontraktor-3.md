@@ -225,11 +225,11 @@ If used naively, Kontraktor distributed applications require all application cla
  The Android/1.7 client package enables a standalone connectivity via Json, even not requiring kontraktor.jar in the classpath. Only a subset of kontraktor, sufficient to implement a client is provided (similar to js4k.js JavaScript client).
  An automated deployment utility, capable to rollout changes from a "master" to a set of remote VM's is in the making and already has successfully been deployed in a customers project.
 
-## JavaScript interop additions
+## JavaScript interop/Http4k
 
 ### js4k.js
 
-js4k implements an untyped actor interface to kontraktor services. `actorRef.tell` sends a message fire-and-forget, `actorRef.ask` can be used for messages returning a `Promise`. Automatic callback routing works same as with kontraktor remoting.  
+js4k implements an untyped actor interface to kontraktor services (actors). `actorRef.tell` sends a message fire-and-forget, `actorRef.ask` can be used for messages returning a `Promise`. Automatic callback routing works same as with kontraktor remoting.  
 Both WebSocket's and Http LongPolling is supported via a unified API.
 
 Java Objects are translated into json object structures. Vice versa there are helpers to construct json objects which are "understood" by the server. js4k does not support shared references in encoding, so the service actor has to be published with `JsonNoRef` encoding option.
@@ -373,7 +373,7 @@ The resource path is similar to java's classpath, however kontraktors http4k use
 
 |||
 | ------- | --- |
-| A project layout of a JavaScript app backed by Http4k. The resource path is ```.resourcePath(                    "./web", "./web/components", "./web/lib")```. The "root component" (=my app) is named 'app' and has the following content in its dep.kson file: ```{ depends: [ js4k punches skeleton charts textilate sample ] }```. Application components go to the components dir (only one here: 'sample'), the lib folder contains a set of libraries (and their dependencies, e.g. textilate has a dep.kson of ```{ depends: [ lettering animate ] }```.  | [[img/spa-project.png]] .......................................................... |
+| A project layout of a JavaScript app backed by KOntraktor/Http4k. The resource path is ```.resourcePath(                    "./web", "./web/components", "./web/lib")```. The "root component" (=my app) is named 'app' and has the following content in its dep.kson file: ```{ depends: [ js4k punches skeleton charts textilate sample ] }```. Application components go to the components dir (only one here: 'sample'), the lib folder contains a set of libraries (and their dependencies, e.g. textilate has a dep.kson of ```{ depends: [ lettering animate ] }```.  | [[img/spa-project.png]] .......................................................... |
 
 A resource path can be added using the Http4k builder:
 ```java
