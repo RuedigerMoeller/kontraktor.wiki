@@ -359,7 +359,29 @@ DependencyResolver addresses that:
  * allows definition of .js lib dependencies, then automatically aggregates them in correct order into a single minified compressed file at runtime. This way all .js modules can be loaded with a single http request and puts an end to file clutter of .js libs and derivates (debug, minified etc.).
  * classpathishly resolve and aggregate resources (e.g. html or css snippets as used with modern javascript frameworks) into a single file at runtime.
 
-#### Ressource Path 
+#### Resource Path 
+
+The resource path is similar to java's classpath, however kontraktors http4k uses it to locate javascript libraries and html-snippets as used by modern js frameworks.
+
+* resourcepath consists of a list of directories. 
+* 1st level subdirectories of a single resourcepath item make up a component (named same as the dir)
+* a component might contain arbitrary files
+* a component must contain a 'dep.kson' file defining its dependencies.
+* there are special directives (e.g. /dyn/merge/.snippet.html) recognized by http4k server which trigger a dynamic lookup for matching files travelling the resourcepath front to back.
+* there is a "root" component, which is your application. The dependencies of the application are ressolved automatically
+* its possible to host different *resourcepath*'s with different url's.
+
+[[img/spa-project.png]]
+
+**DevMode**
+
+in devmode, the files + snippets are built and aggregated with each request, so changes in files are reflected immediately. Scripts are not aggregated as its hard to debug inside a huge file containing all your javascript source.
+
+**ProdMode**
+
+In prodmode, aggregated files are cached in memory. JavaScript are merged into a single file, which then gets minified and compressed (once per server start). This way you don't need to maintain debug and .min.js versions of files, in addition compressing over all .js files is more efficient. Even large code based using many libs reduce to some 100-200kb and are loaded with a single request.
+
+
 
 ### File serving
 
