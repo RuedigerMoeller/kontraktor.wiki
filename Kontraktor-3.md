@@ -179,10 +179,13 @@ Kontraktor manages automatic forwarding of messages to remote actor references a
 
 The following network link options are available
 
- * **TCP** blocking IO (up to 2.2 million remote calls per second, Intel Xeon Haswell 2.5 Ghz). Requires 2 Threads per client, primary use case is system interconnect.
- * **TCP NIO** non-blocking IO (up to 1.9 million remote calls per second), can serve thousands of clients/connections  with a few threads because of NIO.
- * **WebSockets** (via the excellent **Undertow** webserver embedded). (up to 2 million remote calls per second).
- * **Http-Long Poll** (~0.4 million remote calls per second)
+| Transport | Throughput tell/sec | Throughput ask/sec | supported # Clients | Use case |
+|----------|:-------------:|------:|------:|------:|
+| TCP Blocking |  2.2 million | 1 million | <500 (2 Threads per client) | System Interconnect |
+| TCP NIO |  1.8 million | 0.8 million | 10_000-15_000 | Service Provider, System interconnect |
+| WebSocket |  2 million | 1 million | 10_000-15_000 | System Interconnect, Serve GUI Clients, Service Provider|
+| Http-Long Poll | 200_000 | 1 million | 10_000-15_000 | System Interconnect, Service Provider, Serve GUI + Mobile Clients, |
+| Http-Long Poll | 200_000 | 1 million | 10_000-15_000 | Serve GUI + Mobile Clients, Unstable networks |
 
 The following encodings are available (they all directly support Java's Serializable and Externalizable interfaces, so zero to none extra work for application code):
 
