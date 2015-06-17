@@ -225,7 +225,7 @@ If used naively, Kontraktor distributed applications require all application cla
  The Android/1.7 client package enables a standalone connectivity via Json, even not requiring kontraktor.jar in the classpath. Only a subset of kontraktor, sufficient to implement a client is provided (similar to js4k.js JavaScript client).
  An automated deployment utility, capable to rollout changes from a "master" to a set of remote VM's is in the making and already has successfully been deployed in a customers project.
 
-## JavaScript interop/Http4k
+## Modern WebApps with JavaScript interop & Http4k
 
 ### js4k.js
 
