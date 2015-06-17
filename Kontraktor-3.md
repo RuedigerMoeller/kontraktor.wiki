@@ -187,6 +187,7 @@ The following network link options are available
 | Http-Long Poll | 200_000 | 120_000 | 10_000-15_000 | System Interconnect, Service Provider, Serve GUI + Mobile Clients, Unstable networks |
 
 Note: Numbers above are for fast-serialization encoding. A Messages passes a String only. Linux/XEON 2.5 Ghz.
+Note 1: Scaling numbers are conservative, current limit is caused by memory consumption. 15_000 connections require ~0.8GB. Memory footprint could get reduced drastically in future releases.
 
 The following encodings are available (they all directly support Java's Serializable and Externalizable interfaces, so zero to none extra work for application code):
 
