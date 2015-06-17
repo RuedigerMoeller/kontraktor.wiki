@@ -186,7 +186,7 @@ The following network link options are available
 | WebSocket |  2 million | 1 million | 10_000-15_000 | System Interconnect, Serve GUI Clients, Service Provider|
 | Http-Long Poll | 200_000 | 120_000 | 10_000-15_000 | System Interconnect, Service Provider, Serve GUI + Mobile Clients, Unstable networks |
 
-**Note:** Numbers above are for fast-serialization encoding. A Messages passes a String only. Linux/XEON 2.5 Ghz.
+**Note:** Numbers above are for fast-serialization encoding. Test Messages pass/return a short String. Linux/XEON 2.5 Ghz.
 
 **Note 1:** Scaling numbers are conservative, current limit is caused by memory consumption. 15_000 connections require ~0.8GB. Memory footprint could get reduced drastically in future releases.
 
