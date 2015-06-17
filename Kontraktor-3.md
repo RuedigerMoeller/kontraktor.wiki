@@ -25,7 +25,7 @@ As Kontraktor frees applications from networking and marshalling details, it pro
 
 * **Service oriented Actors**
   
-  Kontraktor features a service oriented peer-to-peer (or client-server) model of distribution. In my opinion, this matches the reality of todays heterogenous infrastructure nodes can connect via TCP inside LAN, via websockets or even http long poll over WAN. 
+  Kontraktor features a service oriented peer-to-peer (or client-server) model of distribution. This matches  today's heterogenous infrastructure; nodes can connect via TCP inside LAN, via websockets or http long poll over WAN. 
 
 * **JavaScript interoperability, Android + Java 7 client support**
 
