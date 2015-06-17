@@ -371,7 +371,7 @@ The resource path is similar to java's classpath, however kontraktors http4k use
 * there is a "root" component, which is your application. The dependencies of the application are ressolved automatically
 * its possible to host different *resourcepath*'s with different url's.
 
-[[img/spa-project.png]]
+.right[[img/spa-project.png]]
 
 **DevMode**
 
