@@ -431,7 +431,7 @@ in devmode, the files + snippets are built and aggregated with each request, so 
 
 **ProdMode**
 
-In prodmode, aggregated files are cached in memory. JavaScript are merged into a single file, which then gets minified and compressed (once per server start). This way you don't need to maintain debug and .min.js versions of files, in addition compressing over all .js files is more efficient. Even large code based using many libs reduce to some 100-200kb and are loaded with a single request.
+In prodmode, aggregated files are cached in memory. JavaScript are merged into a single file, which then gets minified and compressed (once per server start). This way you don't need to maintain debug and .min.js versions of files, in addition compressing over all .js files is more efficient. Even large code bases using many libs reduce to some 100-200kb and are loaded with a single request.
 
 
 
