@@ -10,26 +10,22 @@ These actors can be distributed as needed using various networking "connectors".
 
 As Kontraktor frees applications from networking and marshalling details, it provides a mighty abstraction with many use cases such as serving Single Page Web Apps (SPA's), Rich Clients, gaming back end infrastructure toolkit or as a foundation layer for (micro-)service oriented system architectures.
 
-* High Level, High Performance, High Productivity 
+* **High Productivity, High Performance & Scalability** 
 
-  Kontraktor implements a high performance asynchronous remote message passing scheme featuring a pluggable transport. Wether you are connecting Actors/Services locally, via Http (Long/Short Polling), WebSockets or TCP, binary encoded messages or json for interoperability: Your application code keeps the same.
+  Kontraktor implements a high performance asynchronous remote message passing scheme featuring a pluggable transport. Wether you are connecting Actors/Services locally, via Http (Long/Short Polling), WebSockets or TCP, binary encoded messages or json for interoperability: Kontraktor strips away unnecessary networking and marshalling details and differences. Your application code keeps the same.
 
-* Back to simplicity
-  
-  Kontraktor strips away unnecessary networking and marshalling details and differences. 
-
-* Typed Actors, asynchronous foundation. 
+* **Typed Actors, asynchronous foundation.**
   
   Actors are modelled as a special kind of Java classes, so messages become asynchronous method calls. This keeps existing tooling (refactoring, code completion), reduces boilerplate and keeps code maintainable.  
 
-* Non invasive and open
+* **Abstraction over 'Frameworking'**
   
-  Use Kontraktor Actors to partition your application into distributable asynchronous services. Its not meant to provide a new paradigm to build your applications. Kontraktor actively supports interaction/mix up with idiomatic multithreaded/blocking code.  
+  Use Kontraktor Actors to partition your application into (potentially) distributable asynchronous services. Its not meant to provide a new paradigm to build your applications. Kontraktor actively supports interaction/mix up with idiomatic multithreaded/blocking code.  
   Optional json-based marshalling enables exposure of service interfaces cross platform.
 
 * Peer to Peer model for distribution, Service oriented Actors
   
-  Kontraktor features a service oriented peer-to-peer (or client-server) model of distribution. In my opinion, this matches the reality of todays heterogenous infrastructure nodes can connect via TCP inside LAN, via websockets or even http longpoll over WAN. 
+  Kontraktor features a service oriented peer-to-peer (or client-server) model of distribution. In my opinion, this matches the reality of todays heterogenous infrastructure nodes can connect via TCP inside LAN, via websockets or even http long poll over WAN. 
 
 * JavaScript interoperability, Android + Java 7 client support.
 
@@ -59,7 +55,7 @@ public class HelloActor extends Actor<HelloActor> /*<= generics trick to make in
     }
     public static void main(String a) {
         HelloActor actor = AsActor(HelloActor.class);
-        Http4K.get().publish( new WebSocketPublisher( actor, "localhost", "/hello", 8080 ) );
+        new WebSocketPublisher( actor, "localhost", "/hello", 8080 ).publish();
     }
 }
 ```
