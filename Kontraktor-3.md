@@ -23,13 +23,13 @@ As Kontraktor frees applications from networking and marshalling details, it pro
   Use Kontraktor Actors to partition your application into (potentially) distributable asynchronous services. Its not meant to provide a new paradigm to build your applications. Kontraktor actively supports interaction/mix up with idiomatic multithreaded/blocking code.  
   Optional json-based marshalling enables exposure of service interfaces cross platform.
 
-* Peer to Peer model for distribution, Service oriented Actors
+* **Service oriented Actors**
   
   Kontraktor features a service oriented peer-to-peer (or client-server) model of distribution. In my opinion, this matches the reality of todays heterogenous infrastructure nodes can connect via TCP inside LAN, via websockets or even http long poll over WAN. 
 
-* JavaScript interoperability, Android + Java 7 client support.
+* **JavaScript interoperability, Android + Java 7 client support**
 
- Current Java universe is a bad fit for modern responsive JavaScript powered browser app's. Kontraktor enables seamless communicaton amongst JavaScript clients and Kontraktor Java Servers.  
+ Current Java universe is a bad fit for modern responsive JavaScript powered browser app's. Kontraktor enables seamless communicaton with JavaScript.  
 
 ## Kontraktor's Actor / Eventloop model
 
