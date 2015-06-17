@@ -372,8 +372,8 @@ The resource path is similar to java's classpath, however kontraktors http4k use
 * its possible to host different *resourcepath*'s with different url's.
 
 |||
-| --- | --- |
-| [[img/spa-project.png]] | A project layout of an spa app. The resource path is ```.resourcePath(                    "./web", "./web/components", "./web/lib")```. The "root component" (=my app) is named 'app' and has the following content in its dep.kson file: ```{ depends: [ js4k punches skeleton charts textilate sample ] }``` |
+| ------- | --- |
+| A project layout of a JavaScript app backed by Http4k. The resource path is ```.resourcePath(                    "./web", "./web/components", "./web/lib")```. The "root component" (=my app) is named 'app' and has the following content in its dep.kson file: ```{ depends: [ js4k punches skeleton charts textilate sample ] }```. Application components go to the components dir (only one here: 'sample'), the lib folder contains a set of libraries (and their dependencies, e.g. textilate has a dep.kson of ```{ depends: [ lettering animate ] }```. index.html loads .css from the resourcepath using ```<script src="dyn/merged/.auto.html"></script>```, all javascript (+properly ordered dependent .js) are loaded via ```<script src="dyn/js"></script>```. Note that version numbers do not appear anywhere, so its easy to upgrade by just upgrading a .js file in a components folder. | [[img/spa-project.png]] .......................................................... |
 
 **DevMode**
 
