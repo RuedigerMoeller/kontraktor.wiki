@@ -184,8 +184,9 @@ The following network link options are available
 | TCP Blocking |  2.2 million | 1 million | <500 (2 Threads per client) | System Interconnect |
 | TCP NIO |  1.8 million | 0.8 million | 10_000-15_000 | Service Provider, System interconnect |
 | WebSocket |  2 million | 1 million | 10_000-15_000 | System Interconnect, Serve GUI Clients, Service Provider|
-| Http-Long Poll | 200_000 | 1 million | 10_000-15_000 | System Interconnect, Service Provider, Serve GUI + Mobile Clients, |
-| Http-Long Poll | 200_000 | 1 million | 10_000-15_000 | Serve GUI + Mobile Clients, Unstable networks |
+| Http-Long Poll | 200_000 | 120_000 | 10_000-15_000 | System Interconnect, Service Provider, Serve GUI + Mobile Clients, Unstable networks |
+
+Note: Numbers above are for fast-serialization encoding. A Messages passes a String only. Linux/XEON 2.5 Ghz.
 
 The following encodings are available (they all directly support Java's Serializable and Externalizable interfaces, so zero to none extra work for application code):
 
@@ -194,7 +195,7 @@ The following encodings are available (they all directly support Java's Serializ
  * Json (java to java, java to javascript).
  * more might be added in the future if needed (e.g. protobuf, sbe)
 
-The following non-java clients exist
+The following standalone clients (no dependency to kontraktor-core.jar) exist:
 
  * JavaScript actor client (js4k.js). Allows to back a Single Page Application with Kontraktor Actors with a few lines of code (see examples). Supports json encoding only. Can transparently choose using WebSockets or Http-LongPoll or plain Http (no server push then).
  * Android / 1.7 compatible kontraktor-bare client library. Pure client, does *not* support definition and publishing of actors, kontraktor is not included as a dependency.
