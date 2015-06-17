@@ -371,7 +371,9 @@ The resource path is similar to java's classpath, however kontraktors http4k use
 * there is a "root" component, which is your application. The dependencies of the application are ressolved automatically
 * its possible to host different *resourcepath*'s with different url's.
 
-.right[[img/spa-project.png]]
+|||
+| --- | --- |
+| [[img/spa-project.png]] | A project layout of an spa app. The resource path is ```.resourcePath(                    "./web", "./web/components", "./web/lib")```. The "root component" (=my app) is named 'app' and has the following content in its dep.kson file: ```{ depends: [ js4k punches skeleton charts textilate sample ] }``` |
 
 **DevMode**
 
