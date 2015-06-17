@@ -365,27 +365,6 @@ DependencyResolver addresses that:
 
 A js server without the ability to serve files isn't that useful, so there is shorthand API (mostly a wrap of Undertow API). In general its possible to directly access and configure Undertow instances if more specific setups are needed, it just does not make sense to build a huge wrapper layer at this point.
 
-*Example server side setup (publishes actor both as websocket and http long poll service):*
-```java
-File root = new File("./web");
-// create server actor
-MyHttpApp myHttpApp = AsActor(MyHttpApp.class);
-
-HttpPublisher pub = new HttpPublisher( myHttpApp, "localhost", "/api", 8080 )
-    .serType(SerializerType.JsonNoRef)
-    .setSessionTimeout(30_000);
-
-// link index.html and js4k.js dir to avoid copying stuff around the project
-Http4K.get()
-    .publishFileSystem(pub, "/", root)
-    .publishFileSystem(pub, "/jsk", new File(root.getCanonicalPath() + "/../../../main/javascript/"));
-
-// publish as long poll @ localhost:8080/api
-pub.publish();
-// and as websocket @ localhost:8080/ws
-pub.toWS().urlPath("/ws").publish();
-```
-
 ## Security
 
 ### unremotable Actor methods
