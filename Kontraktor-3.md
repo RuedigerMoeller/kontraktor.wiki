@@ -181,10 +181,10 @@ The following network link options are available
 
 | Transport | Throughput tell/sec | Throughput ask/sec | supported # Clients | Use case |
 |----------|:-------------:|------:|------:|------:|
-| TCP Blocking |  2.2 million | 1 million | <500 (2 Threads per client) | System Interconnect |
-| TCP NIO |  1.8 million | 0.8 million | 10_000-15_000 | Service Provider, System interconnect |
-| WebSocket |  2 million | 1 million | 10_000-15_000 | System Interconnect, Serve GUI Clients, Service Provider|
-| Http-Long Poll | 200_000 | 120_000 | 10_000-15_000 | System Interconnect, Service Provider, Serve GUI + Mobile Clients, Unstable networks |
+| **TCP Blocking** |  2.2 million | 1 million | <500 (2 Threads per client) | System Interconnect |
+| **TCP NIO** |  1.8 million | 0.8 million | 10_000-15_000 | Service Provider, System interconnect |
+| **WebSocket** |  2 million | 1 million | 10_000-15_000 | System Interconnect, Serve GUI Clients, Service Provider|
+| **Http-Long Poll** | 200_000 | 120_000 | 10_000-15_000 | System Interconnect, Service Provider, Serve GUI + Mobile Clients, Unstable networks |
 
 **Note:** Numbers above are for fast-serialization encoding. Test Messages pass/return a short String. Linux/XEON 2.5 Ghz.
 
