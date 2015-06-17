@@ -232,6 +232,8 @@ If used naively, Kontraktor distributed applications require all application cla
 js4k implements an untyped actor interface to kontraktor services (actors). `actorRef.tell` sends a message fire-and-forget, `actorRef.ask` can be used for messages returning a `Promise`. Automatic callback routing works same as with kontraktor remoting.  
 Both WebSocket's and Http LongPolling is supported via a unified API.
 
+> With Kontraktor/Http4k/js4k "server push" is the default. Its always possible to send a message to a client session actor. Still it scales well, serving thousands of clients with a handful of threads is not an issue (non-blocking IO).
+
 Java Objects are translated into json object structures. Vice versa there are helpers to construct json objects which are "understood" by the server. js4k does not support shared references in encoding, so the service actor has to be published with `JsonNoRef` encoding option.
 
 *Example of connecting a service (actor) obtaining a ActorReference to a session actorRef and doing some calls on them.*
@@ -373,7 +375,7 @@ The resource path is similar to java's classpath, however kontraktors http4k use
 
 |||
 | ------- | --- |
-| A project layout of a JavaScript app backed by KOntraktor/Http4k. The resource path is ```.resourcePath(                    "./web", "./web/components", "./web/lib")```. The "root component" (=my app) is named 'app' and has the following content in its dep.kson file: ```{ depends: [ js4k punches skeleton charts textilate sample ] }```. Application components go to the components dir (only one here: 'sample'), the lib folder contains a set of libraries (and their dependencies, e.g. textilate has a dep.kson of ```{ depends: [ lettering animate ] }```.  | [[img/spa-project.png]] .......................................................... |
+| A project layout of a JavaScript app backed by Kontraktor/Http4k. The resource path is ```.resourcePath(                    "./web", "./web/components", "./web/lib")```. The "root component" (=my app) is named 'app' and has the following content in its dep.kson file: ```{ depends: [ js4k punches skeleton charts textilate sample ] }```. Application components go to the components dir (only one here: 'sample'), the lib folder contains a set of libraries (and their dependencies, e.g. textilate has a dep.kson of ```{ depends: [ lettering animate ] }```.  | [[img/spa-project.png]] .......................................................... |
 
 A resource path can be added using the Http4k builder:
 ```java
@@ -407,7 +409,6 @@ Note that you can expose more than one resource path.
 **dyn/+jquery1.7.2.js+textile.js** will load and pack specified .js files from the resource path (ordered lookup) skipping any dependency resolving.
 
 **dyn/lookup/somefile.css** will search the resourcepath and component dependency hierarchy ordered for the first occurence of 'somefile.css' and serve it.
-
 ```html
 <link rel="stylesheet" href="dyn/lookup/normalize.css">
 <link rel="stylesheet" href="dyn/lookup/skeleton.css">
@@ -415,12 +416,10 @@ Note that you can expose more than one resource path.
 ```
 
 **dyn/merge/fileending** will search the resourcepath for matching files and pack them together. Useful to load html component templates with a single request.
-
 index.html:
 ```html
 <script src="dyn/merged/.auto.html"></script>
 ```
-
 sample.auto.html
 ```html
 <!-- this snippet is automatically merged with others by '<script src="dyn/merged/.auto.html"></script>' in index.html -->
