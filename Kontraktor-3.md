@@ -232,7 +232,7 @@ If used naively, Kontraktor distributed applications require all application cla
 js4k implements an untyped actor interface to kontraktor services (actors). `actorRef.tell` sends a message fire-and-forget, `actorRef.ask` can be used for messages returning a `Promise`. Automatic callback routing works same as with kontraktor remoting.  
 Both WebSocket's and Http LongPolling is supported via a unified API.
 
-> With Kontraktor/Http4k/js4k "server push" is the default. Its always possible to send a message to a client session actor. Still it scales well, serving thousands of clients with a handful of threads is not an issue (non-blocking IO).
+> **With Kontraktor/Http4k/js4k "server push" is the default. Its always possible to send a message to a client session actor. Still it scales well, serving thousands of clients with a handful of threads is not an issue (non-blocking IO).**
 
 Java Objects are translated into json object structures. Vice versa there are helpers to construct json objects which are "understood" by the server. js4k does not support shared references in encoding, so the service actor has to be published with `JsonNoRef` encoding option.
 
