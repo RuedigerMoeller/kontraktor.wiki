@@ -29,7 +29,7 @@ As Kontraktor frees applications from networking and marshalling details, it pro
 
 * **JavaScript interoperability, Android + Java 7 client support**
 
- Current Java universe is a bad fit for modern responsive JavaScript powered browser app's. Kontraktor enables seamless communicaton with JavaScript.  
+ Current Java universe is a bad fit for modern responsive JavaScript powered browser app's. Kontraktor enables seamless and scalable communicaton with JavaScript Clients.  
 
 ## Kontraktor's Actor / Eventloop model
 
