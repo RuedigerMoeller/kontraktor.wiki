@@ -356,10 +356,10 @@ Dependency resolution of JavaScript libraries can be really painful and tends to
 DependencyResolver addresses that:
 
  * provides kind of a (server side) classpath for .js libraries
- * allows definition of .js lib dependencies, then automatically aggregates them in correct order into a single file at runtime. The aggregate then can be minified and compressed as a whole.
- This way all .js modules can be loaded with a single http request. Tools like require.js tend to produce a lot of http request's. Frequently its not bandwidth but limited amount of connections which slows down a web app's startup. Doing this dynamically (actually only once per server start) avoids to clutter .js libs and derivates (minified etc.) accross your projects.
+ * allows definition of .js lib dependencies, then automatically aggregates them in correct order into a single minified compressed file at runtime. This way all .js modules can be loaded with a single http request and puts an end to file clutter of .js libs and derivates (debug, minified etc.).
  * classpathishly resolve and aggregate resources (e.g. html or css snippets as used with modern javascript frameworks) into a single file at runtime.
- * Potentially, transpilers could be run automatically at runtime also (at server start up). Unfortunately the Nashorn engine seems not mature enough currently (1.8_45) to flawlessly execute big js programs such as typescript, traceur and babel. I was successful with dynamic coffeescript though). 
+
+#### Ressource Path 
 
 ### File serving
 
