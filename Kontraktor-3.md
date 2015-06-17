@@ -373,7 +373,63 @@ The resource path is similar to java's classpath, however kontraktors http4k use
 
 |||
 | ------- | --- |
-| A project layout of a JavaScript app backed by Http4k. The resource path is ```.resourcePath(                    "./web", "./web/components", "./web/lib")```. The "root component" (=my app) is named 'app' and has the following content in its dep.kson file: ```{ depends: [ js4k punches skeleton charts textilate sample ] }```. Application components go to the components dir (only one here: 'sample'), the lib folder contains a set of libraries (and their dependencies, e.g. textilate has a dep.kson of ```{ depends: [ lettering animate ] }```. index.html loads .css from the resourcepath using ```<link rel="stylesheet" href="dyn/lookup/skeleton.css">```. All template snippets ending with '.auto.html' in any component directory of used libs can be merged with one ```<script src="dyn/merged/.auto.html"></script>```, all javascript (+properly ordered dependent .js) are loaded via ```<script src="dyn/js"></script>```. Note that version numbers do not appear anywhere, so its easy to upgrade by just upgrading a .js file in a components folder. | [[img/spa-project.png]] .......................................................... |
+| A project layout of a JavaScript app backed by Http4k. The resource path is ```.resourcePath(                    "./web", "./web/components", "./web/lib")```. The "root component" (=my app) is named 'app' and has the following content in its dep.kson file: ```{ depends: [ js4k punches skeleton charts textilate sample ] }```. Application components go to the components dir (only one here: 'sample'), the lib folder contains a set of libraries (and their dependencies, e.g. textilate has a dep.kson of ```{ depends: [ lettering animate ] }```.  | [[img/spa-project.png]] .......................................................... |
+
+A resource path can be added using the Http4k builder:
+```java
+Http4K.Build("localhost", 8080)
+    .fileRoot( "/", root)
+    .httpAPI(  "/api", app)
+        .serType(SerializerType.JsonNoRef)
+        .setSessionTimeout(30_000)
+        .build()
+    .websocket("ws", app )
+        .serType(SerializerType.JsonNoRef)
+        .build()
+    .resourcePath( "/dyn" )
+        .rootComponent("app")
+        .resourcePath(
+            "./web",
+            "./web/components",
+            "../../modules/kontraktor-http/src/main/javascript",
+            "./web/lib")
+        .devMode(false)
+        .build()
+    .build();
+```
+Note that you can expose more than one resource path.
+
+**dyn/js** will resolve + load all dependencies of your root component 'app' in proper order and pack them into a single file.
+```html
+<script src="dyn/js"></script>
+```
+
+**dyn/+jquery1.7.2.js+textile.js** will load and pack specified .js files from the resource path (ordered lookup) skipping any dependency resolving.
+
+**dyn/lookup/somefile.css** will search the resourcepath and component dependency hierarchy ordered for the first occurence of 'somefile.css' and serve it.
+
+```html
+<link rel="stylesheet" href="dyn/lookup/normalize.css">
+<link rel="stylesheet" href="dyn/lookup/skeleton.css">
+<link rel="stylesheet" href="dyn/lookup/animate.css">
+```
+
+**dyn/merge/fileending** will search the resourcepath for matching files and pack them together. Useful to load html component templates with a single request.
+
+index.html:
+```html
+<script src="dyn/merged/.auto.html"></script>
+```
+
+sample.auto.html
+```html
+<!-- this snippet is automatically merged with others by '<script src="dyn/merged/.auto.html"></script>' in index.html -->
+<template id="sampletemplate">
+  <canvas width="{{width}}" height="{{height}}"></canvas>
+</template>
+```
+
+note that the ```dyn``` prefix isn't fixed, it has been specified in the Http4k builder.
 
 **DevMode**
 
