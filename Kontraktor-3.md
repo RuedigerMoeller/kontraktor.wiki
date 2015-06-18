@@ -122,13 +122,34 @@ stream(connectables).forEach( connectable -> {
 [[img/actorref.png]]
 
 Technically, an Actor divides into the actual Actor class implementation and a proxy object (Actor Reference) which automatically transforms all calls to **public** methods into messages put to the mailbox (or forward over network link).  
-Only the Actor Ref (Proxy) is handed out to other remote or local components of an application.
+The Actor Ref (Proxy) only is handed out to other remote or local components of an application.
 
-The size of the mailbox queue is bounded. If the queue is full because of overload, the sender gets blocked (There is an option to throw an exception instead).
+**DispatcherThread**
+
+Each Actor is assigned a thread ("DispatcherThread"), however many actors can share one Dispatcher Thread. The DispatcherThread polls event from the actors mailbox and callback q and executes them. So inside one actor, everything is single threaded.
+
+**mailbox**
+
+The size of the mailbox queue is bounded. If the queue is full because of overload, sender gets blocked or optionally gets an exception thrown. The mailbox queue size can be set when creating an actor.
+
+**calback queue**
 
 Similar to other eventloop systems, Kontraktor provides actually 2 queues per Actor: mailbox and callback queue. The callback queue has higher priority.
 
-An Actor has a fixed assignment to a thread ("DispatcherThread"), however many actors can share one Dispatcher Thread.
+The callback queue is used to enable **thread safe callback delivery**. Unlike in other actor implementations,
+the following code is **thread safe** ("close over actor state"):
+
+(implementation inside an actor)
+```java
+HashMap notThreadSafe = new HashMap();           // <= This
+otherActor.doSomething().then( result -> {
+   notThreadSafe.put( "Yes", "you can" );        // and this run in the same thread !
+});
+```
+
+Kontraktor manages the thread switching for built in `Promise` and `Callback` classes. With help of `ìnThread()`, its possible to wrap any interface on-the-fly into a thread-switching callback.
+  This avoids the need to deal with tricky and error prone details of concurrent state modification and rules of memory visibility as defined in the JMM.
+
 
 To avoid "alienation" and name clashes with javax.concurrent, Kontraktor 3's terminology is borrowed from EcmaScript 5, 6 and 7. Many public educational articles/blogs dedicated to EcmaScript's promises also apply to Kontraktor, which reduces the amount of required documentation on my side :).
 
