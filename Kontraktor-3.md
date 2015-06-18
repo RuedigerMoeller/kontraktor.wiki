@@ -310,6 +310,36 @@ public class MyHttpApp extends Actor<MyHttpApp> {
     [...]
 ```
 
+A client first connects to the "Facade" actor, and sends a `login(u,p)` message (aka calls `login()` on the remote reference after connecting). 
+  If the authentication is successful, at server side a session actor is created (sharing a thread with other session actors) and sends back a reference to the session actor. The serialization layer of kontraktor (fast-serialization) detects the actor reference during encoding and automatically registers an id to later on identify messages targeted at the actor reference behind the scenes.
+  
+```java
+ConnectableActor connectable =
+    new WebSocketConnectable(MyHttpApp.class, "ws://localhost:8080/ws")
+        .serType(SerializerType.JsonNoRef);
+
+connectable
+    .connect((connector, error) -> {
+        System.out.println("connection lost " + connector);
+    }).then( (app,err) -> {
+        myApp = (MyHttpApp) app;
+        myApp.login("dummy", "dummy").then( (session, error) -> {
+            System.out.println("** login complete: "+session+" **");
+        });
+    });
+```
+or less asyncy (using await, caveat!)
+```java
+ConnectableActor connectable =
+    new WebSocketConnectable(MyHttpApp.class, "ws://localhost:8080/ws")
+        .serType(SerializerType.JsonNoRef);
+
+myApp = (MyHttpApp) connectable.connect( null ).await(); // simplicity: null for error callback
+MyHttpAppSession session = myApp.login("dummy", "dummy").await();
+System.out.println("** login complete: "+session+" **");
+// errors are transformed to exceptions by 'await()'
+```
+The client now holds two remote references: `myApp` and `session`.
 
 ### Classpath and distributed deployment
 
