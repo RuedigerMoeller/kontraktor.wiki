@@ -37,7 +37,7 @@ Kontraktor implements an asynchronous Actor / Eventloop model similar to what is
 
 **Actor:** A class having an **asynchronous public API**, sits behind a queue (=**mailbox**) and has an associated **thread**.
 
-**Example:** *A 'Naming Service' published over WebSockets, Http and TCP. Also displays the 3 allowed signature variants of public actor methods: simple void, void with callback and 'returns IPromise'*.
+**Example:** *A 'Naming Service' published over WebSockets, Http and TCP.
 ```java
 public class HelloActor extends Actor<HelloActor> {
     String myName = "Kevin";
@@ -102,6 +102,9 @@ stream(connectables).forEach( connectable -> {
     });
 });
 ```
+
+Also displays the 3 supported asynchronous actor method signatures: **simple void**, **void with callback** and **'returns IPromise'**. For remoting all arguments must be ```Serializable``` ofc.
+
 Technically, an Actor divides into the actual Actor class implementation and a proxy object (Actor Reference) which automatically transforms all calls to **public** methods into messages put to the mailbox (or forward over network link).  
 Only the Actor Ref (Proxy) is handed out to other remote or local components of an application.
 
