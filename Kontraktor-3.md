@@ -351,7 +351,7 @@ jsk.connect("ws://localhost:8080/ws","WS")
     server = app;
     server.ask("login", "clientuser", "clientpwd")
       .then( function(mySession,err) {
-        console.log("send getToDo");
+        console.log("login successfull");
       }
   };
 ```
