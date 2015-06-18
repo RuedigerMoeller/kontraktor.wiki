@@ -117,7 +117,9 @@ stream(connectables).forEach( connectable -> {
 });
 ```
 
-### Technical Details, Terminology + API
+### Details, Terminology + API
+
+[[actorref.png]]
 
 Technically, an Actor divides into the actual Actor class implementation and a proxy object (Actor Reference) which automatically transforms all calls to **public** methods into messages put to the mailbox (or forward over network link).  
 Only the Actor Ref (Proxy) is handed out to other remote or local components of an application.
