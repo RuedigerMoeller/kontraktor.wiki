@@ -310,18 +310,19 @@ public class MyHttpApp extends Actor<MyHttpApp> {
     [...]
 ```
 
-A client first connects to the "Facade" actor, and sends a `login(u,p)` message (aka calls `login()` on the remote reference after connecting). 
-  If the authentication is successful, at server side a session actor is created (sharing a thread with other session actors) and sends back a reference to the session actor. The serialization layer of kontraktor (fast-serialization) detects the actor reference during encoding and automatically registers an id to later on identify messages targeted at the actor reference behind the scenes.
-  
+A client first connects to the "Facade" actor, and sends a `login(u,p)` message (aka calls `login()` on the remote reference after connecting).    
+  If the authentication is successful, at server side a session actor is created (sharing a thread with other session actors) and a reference to the session actor is sent back.   
+
+  The serialization layer of kontraktor (fast-serialization) detects the actor reference during encoding and automatically registers an id to later route messages targeted at the actor reference behind the scenes.
+
+client code would look like this:  
 ```java
 ConnectableActor connectable =
     new WebSocketConnectable(MyHttpApp.class, "ws://localhost:8080/ws")
         .serType(SerializerType.JsonNoRef);
 
 connectable
-    .connect((connector, error) -> {
-        System.out.println("connection lost " + connector);
-    }).then( (app,err) -> {
+    .connect( null ).then( (app,err) -> {
         myApp = (MyHttpApp) app;
         myApp.login("dummy", "dummy").then( (session, error) -> {
             System.out.println("** login complete: "+session+" **");
@@ -334,12 +335,28 @@ ConnectableActor connectable =
     new WebSocketConnectable(MyHttpApp.class, "ws://localhost:8080/ws")
         .serType(SerializerType.JsonNoRef);
 
-myApp = (MyHttpApp) connectable.connect( null ).await(); // simplicity: null for error callback
+MyHttpApp myApp = (MyHttpApp) connectable.connect(null).await(); 
 MyHttpAppSession session = myApp.login("dummy", "dummy").await();
 System.out.println("** login complete: "+session+" **");
 // errors are transformed to exceptions by 'await()'
 ```
+
 The client now holds two remote references: `myApp` and `session`.
+
+using js4k.js typeless actor client code. Actor messages are sent using `tell` for fire and forget,
+`ask` for request/response, any javascript function passed as parameter to `tell(),ask()` is translated into a `Callback` at server side:
+```javascript
+jsk.connect("ws://localhost:8080/ws","WS")
+  .then( function( app, error ) {
+    server = app;
+    server.ask("login", "clientuser", "clientpwd")
+      .then( function(mySession,err) {
+        console.log("send getToDo");
+      }
+  };
+```
+
+(all samples without error handling for simplicity)
 
 ### Classpath and distributed deployment
 
