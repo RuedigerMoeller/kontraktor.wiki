@@ -37,7 +37,7 @@ Kontraktor implements an asynchronous Actor / Eventloop model similar to what is
 
 **Actor:** A class having an **asynchronous public API**, sits behind a queue (=**mailbox**) and has an associated **thread**.
 
-**Example:** *A WebSocket based 'Naming Service'. Also displays the 3 allowed signature variants of public actor methods: simple void, void with callback and 'returns IPromise'*.
+**Example:** *A 'Naming Service' published over WebSockets, Http and TCP. Also displays the 3 allowed signature variants of public actor methods: simple void, void with callback and 'returns IPromise'*.
 ```java
 public class HelloActor extends Actor<HelloActor> {
     String myName = "Kevin";
