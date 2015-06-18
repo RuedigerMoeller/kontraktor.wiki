@@ -260,12 +260,13 @@ The following transport options are available
 
 | Transport | Throughput tell/sec | Throughput ask/sec | supported # Clients | Use case |
 |----------|:-------------:|------:|------:|------:|
+| **None (Local)** |  7-8 million | 4 million | n/a (many) | simpler concurrency model, system scale down |
 | **TCP Blocking** |  2.2 million | 1 million | <500 (2 Threads per client) | System Interconnect |
 | **TCP NIO** |  1.8 million | 0.8 million | >10_000 | Service Provider, System interconnect |
 | **WebSocket** |  2 million | 1 million | >10_000 | System Interconnect, Serve GUI Clients, Service Provider|
 | **Http-Long Poll** | 200_000 | 120_000 | >10_000 | System Interconnect, Service Provider, Serve GUI + Mobile Clients, Unstable networks |
 
-**Note:** Numbers above are for fast-serialization encoding. Test Messages pass/return an integer, Linux/XEON 2.5 Ghz.
+**Note:** Throughput numbers above are for fast-serialization messages sent between two actor instances over the network. Test Messages pass/return an integer, Linux/XEON 2.5 Ghz.
 
 **Note 1:** Scaling numbers are conservative, current limit is caused by memory consumption. 15_000 connections require ~0.8GB. Memory footprint will be reduced in future releases.
 
