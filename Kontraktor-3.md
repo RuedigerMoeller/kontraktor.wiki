@@ -270,7 +270,7 @@ The following transport options are available
 
 **Note 1:** Scaling numbers are conservative, current limit is caused by memory consumption. 15_000 connections require ~0.8GB. Memory footprint will be reduced in future releases.
 
-** Encodings **
+**Encodings**
 
 The following encodings are available (they all directly support Java's Serializable and Externalizable interfaces, so zero to none extra work for application code):
 
