@@ -124,9 +124,9 @@ stream(connectables).forEach( connectable -> {
 Technically, an Actor divides into the actual Actor class implementation and a proxy object (Actor Reference) which automatically transforms all calls to **public** methods into messages put to the mailbox (or forward over network link).  
 The Actor Ref (Proxy) only is handed out to other remote or local components of an application.
 
-**DispatcherThread**
+**`DispatcherThread`**
 
-Each Actor is assigned a thread ("DispatcherThread"), however many actors can share one Dispatcher Thread. The DispatcherThread polls event from the actors mailbox and callback q and executes them. So inside one actor, everything is single threaded.
+Each Actor is assigned a thread ("`DispatcherThread`"), however many actors can share one. The dispatcher thread polls events from the actor's mailbox + callback queue and executes them. So inside one actor, everything is single threaded.
 
 **mailbox**
 
