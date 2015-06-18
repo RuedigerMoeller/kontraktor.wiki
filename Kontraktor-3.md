@@ -31,7 +31,7 @@ As Kontraktor frees applications from networking and marshalling details, it pro
 
  Current Java universe is a bad fit for modern responsive JavaScript powered browser app's. Kontraktor enables seamless and scalable communicaton with JavaScript Clients.  
 
-## Kontraktor's Actor / Eventloop model
+## Kontraktor's distributed Actor model
 
 Kontraktor implements an asynchronous Actor / Eventloop model similar to what is known from e.g. Node.js and many network centric libraries. This model has huge scaling and performance advantages over traditional synchronous thread-blocking approaches, especially when dealing with cascaded service calls (service calls service calls service) and high connection latency (e.g. cross data center, WAN).
 
