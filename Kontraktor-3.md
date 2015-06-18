@@ -19,9 +19,9 @@ As Kontraktor frees applications from networking and marshalling details, it pro
   Actors are modelled as a special kind of Java classes, so messages become asynchronous method calls. This keeps existing tooling (refactoring, code completion), reduces boilerplate and keeps code maintainable.  
 
 * **Abstraction over 'Frameworking'**
-  
-  Use Kontraktor Actors to partition your application into (potentially) distributable asynchronous services. Its not meant to provide a new paradigm to build your applications. Kontraktor actively supports interaction/mix up with idiomatic multithreaded/blocking code.  
-  Optional json-based marshalling enables exposure of service interfaces cross platform.
+
+Kontraktor does not provide prebuilt solutions, but helps you building solutions faster.  
+  Use Kontraktor Actors to partition your application into (potentially) distributable asynchronous services, power WebApps, thousands of clients, connect high throughput systems, built your very own SOA or HA platform.
 
 * **Service oriented Actors**
   
