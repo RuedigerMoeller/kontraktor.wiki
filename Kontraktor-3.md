@@ -78,7 +78,7 @@ public class HelloActor extends Actor<HelloActor> {
             .facade(myService)
             .port(6789)
             .serType(SerializerType.FSTSer)
-            .publish().await();
+            .publish();
     }
 }
 ```
