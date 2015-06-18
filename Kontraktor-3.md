@@ -310,7 +310,7 @@ public class MyHttpApp extends Actor<MyHttpApp> {
     [...]
 ```
 
-A client first connects to the "Facade" actor, and sends a `login(u,p)` message (aka calls `login()` on the remote reference after connecting).    
+A client first connects to the "facade" actor `MyHttpApp`, then sends a `login(u,p)` message (aka calls `login()` on the remote reference after connecting).    
   If the authentication is successful, at server side a session actor is created (sharing a thread with other session actors) and a reference to the session actor is sent back.   
 
   The serialization layer of kontraktor (fast-serialization) detects the actor reference during encoding and automatically registers an id to later route messages targeted at the actor reference behind the scenes.
