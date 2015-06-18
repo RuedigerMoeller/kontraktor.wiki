@@ -117,7 +117,7 @@ stream(connectables).forEach( connectable -> {
 });
 ```
 
-### Details, Terminology + API
+### Implementation, Terminology + API
 
 [[img/actorref.png]]
 
@@ -252,23 +252,24 @@ public void parallelLoop() {
 
 ## Kontraktor's Remoting 
 
-As actor's use message passing to communicate/share data, its easy to just route messages over a network link in order to distribute applications.
+As actor's use message passing to communicate/share data, its easy to just route messages over a network link in order to distribute applications. This is not a development time decision as actor's run fine sharing a single java VM (useful during test, development, debugging, downscale).
 
-The concrete implementation of message remoting is transparent to your application. An actor can be "published" using various "ActorPublisher" implementations. Vice versa clients can obtain a remote reference to an actor using various "ConnectableActor" implementations. A "remote reference" to an actor is kind of a proxy object: all messages sent to this object are automatically forwared via network.
-Kontraktor manages automatic forwarding of messages to remote actor references and Callbacks/Promises on a peer to peer base.
+**Transports**
 
-The following network link options are available
+The following transport options are available
 
 | Transport | Throughput tell/sec | Throughput ask/sec | supported # Clients | Use case |
 |----------|:-------------:|------:|------:|------:|
 | **TCP Blocking** |  2.2 million | 1 million | <500 (2 Threads per client) | System Interconnect |
-| **TCP NIO** |  1.8 million | 0.8 million | 10_000-15_000 | Service Provider, System interconnect |
-| **WebSocket** |  2 million | 1 million | 10_000-15_000 | System Interconnect, Serve GUI Clients, Service Provider|
-| **Http-Long Poll** | 200_000 | 120_000 | 10_000-15_000 | System Interconnect, Service Provider, Serve GUI + Mobile Clients, Unstable networks |
+| **TCP NIO** |  1.8 million | 0.8 million | >10_000 | Service Provider, System interconnect |
+| **WebSocket** |  2 million | 1 million | >10_000 | System Interconnect, Serve GUI Clients, Service Provider|
+| **Http-Long Poll** | 200_000 | 120_000 | >10_000 | System Interconnect, Service Provider, Serve GUI + Mobile Clients, Unstable networks |
 
-**Note:** Numbers above are for fast-serialization encoding. Test Messages pass/return a short String. Linux/XEON 2.5 Ghz.
+**Note:** Numbers above are for fast-serialization encoding. Test Messages pass/return an integer, Linux/XEON 2.5 Ghz.
 
-**Note 1:** Scaling numbers are conservative, current limit is caused by memory consumption. 15_000 connections require ~0.8GB. Memory footprint could get reduced drastically in future releases.
+**Note 1:** Scaling numbers are conservative, current limit is caused by memory consumption. 15_000 connections require ~0.8GB. Memory footprint will be reduced in future releases.
+
+** Encodings **
 
 The following encodings are available (they all directly support Java's Serializable and Externalizable interfaces, so zero to none extra work for application code):
 
@@ -277,21 +278,37 @@ The following encodings are available (they all directly support Java's Serializ
  * Json (java to java, java to javascript).
  * more might be added in the future if needed (e.g. protobuf, sbe)
 
+**Clients**
+
 The following standalone clients (no dependency to kontraktor-core.jar) exist:
 
  * JavaScript actor client (js4k.js). Allows to back a Single Page Application with Kontraktor Actors with a few lines of code (see examples). Supports json encoding only. Can transparently choose using WebSockets or Http-LongPoll or plain Http (no server push then).
  * Android / 1.7 compatible kontraktor-bare client library. Pure client, does *not* support definition and publishing of actors, kontraktor is not included as a dependency.
 
-### Remote Actor references and ConnectableActor
+### Remote References
 
-Let's use a chat server as an example.
- The chat server would create a session actor instance for each client connecting. 
- In order to let two clients communicate, it would just pass a remote actor reference of Client1 to Client2 and vice versa.  
- As Kontraktor remoting is peer to peer, if Client1 calls a `Client2.tell("Hello there")`, the message call would get routed to the server, the server then would route it to Client2 (overall 2 network hops).
- Of course it would be more efficient to connect Client1 to Client2 directly, without routing each message through the server. To do this, a ConnectableActor can be passed. `ConnectableActor` basically represents the necessary information to let Client1Actor build up a connection to Client2Actor.
+Consider the following actor implementation making up a Service for GUI clients:
 
-E.g. when building a Service oriented distributed system/infrastructure, a ServiceRegistry could serve "ConnectableActor's" for various services such that clients of those services are capable connecting them directly. 
- If a ServiceRegistry would hand out Remote Actor Refs instead, all messages would be routed "through" the Service Registry. Note that e.g. for http based system distribution this might be wanted as the network infrastructure (e.g. firewalls) do not allow arbitrary direct communication inbetween nodes. However in case two services run inside the same datacenter LAN, its much more efficient to let them communicate directly.
+```java
+public class MyHttpApp extends Actor<MyHttpApp> {
+    [...]
+    public IPromise<MyHttpAppSession> login( String user, String pwd ) {
+        Promise result = new Promise<>();
+        if ( "admin".equals(user) ) {
+            // deny access for admin's :)
+            result.reject("Access denied");
+        } else {
+            MyHttpAppSession sess = AsActor(MyHttpAppSession.class,clientScheduler);
+            sess.setThrowExWhenBlocked(true);
+            sess.init( self() );
+            result.resolve(sess);
+            sessionCount++;
+        }
+        return result;
+    }
+    [...]
+```
+
 
 ### Classpath and distributed deployment
 
