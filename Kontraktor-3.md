@@ -163,7 +163,7 @@ public void parallelLoop() {
 **`Actor.exec(Callable)`** enables executing blocking operations (e.g. database queries) in a thread pool. The result of the callable will be delivered thread safe inside the actor's thread to the promise returned by 'exec'. This way the actor thread is not blocked.
 
 
-**`Actor.stop()`** stops execution of current actor. If there are no other actors are scheduled on it, the associated thread will terminate.
+**`Actor.stop()`** stops execution of current actor. If there are no other actors scheduled on it, the associated thread will terminate.
 
 **`Actor.tell( "messageName", ... args ), IPromise Actor.ask("messageName", ... args )`** untyped messaging interface for actors.
 
