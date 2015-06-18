@@ -8,7 +8,7 @@ These actors can be distributed as needed using various networking "connectors".
 [[img/talkingactor.png]]
 
 
-As Kontraktor frees applications from networking and marshalling details, it provides a mighty abstraction with many use cases such as serving Single Page Web Apps (SPA's), Rich Clients, gaming back end infrastructure toolkit or as a foundation layer for (micro-)service oriented system architectures.
+As Kontraktor frees applications from networking and marshalling details, it provides a mighty abstraction with many use cases. Kontraktor does not provide pre-built solutions to imaginary use cases, but simplifies building your domain specific systems and applications.
 
 * **High Productivity, High Performance & Scalability** 
 
@@ -20,8 +20,8 @@ As Kontraktor frees applications from networking and marshalling details, it pro
 
 * **Abstraction over 'Frameworking'**
 
-Kontraktor does not provide prebuilt solutions, but helps you building solutions faster.  
-  Use Kontraktor Actors to partition your application into (potentially) distributable asynchronous services, power WebApps, thousands of clients, connect high throughput systems, built your very own SOA or HA platform.
+Kontraktor does not provide pre-built solutions, but helps you building solutions faster.  
+  Use Kontraktor Actors to partition your application into (potentially) distributable asynchronous services, power WebApps, thousands of clients, connect high throughput systems, built your very own SOA, microservices or HA platform.
 
 * **Service oriented Actors**
   
