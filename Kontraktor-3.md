@@ -85,10 +85,13 @@ public class HelloActor extends Actor<HelloActor> {
 Also displays the 3 supported asynchronous actor method signatures: 
 
 * **'simple void'** 
+
   an abstraction for a fire-and-forget message (method parameter make up the message data)
 * **'returns IPromise'** 
+
   an abstraction for (asynchronous) request-response
 * **'void with callback in parameters'** 
+
   an abstraction for a stream of results.
 
 For remoting, all arguments must be ```Serializable``` ofc.
@@ -114,6 +117,8 @@ stream(connectables).forEach( connectable -> {
 });
 ```
 
+### Technical Details, Terminology + API
+
 Technically, an Actor divides into the actual Actor class implementation and a proxy object (Actor Reference) which automatically transforms all calls to **public** methods into messages put to the mailbox (or forward over network link).  
 Only the Actor Ref (Proxy) is handed out to other remote or local components of an application.
 
@@ -122,8 +127,6 @@ The size of the mailbox queue is bounded. If the queue is full because of overlo
 Similar to other eventloop systems, Kontraktor provides actually 2 queues per Actor: mailbox and callback queue. The callback queue has higher priority.
 
 An Actor has a fixed assignment to a thread ("DispatcherThread"), however many actors can share one Dispatcher Thread.
-
-### Terminology + API
 
 To avoid "alienation" and name clashes with javax.concurrent, Kontraktor 3's terminology is borrowed from EcmaScript 5, 6 and 7. Many public educational articles/blogs dedicated to EcmaScript's promises also apply to Kontraktor, which reduces the amount of required documentation on my side :).
 
