@@ -141,9 +141,9 @@ the following code is **thread safe** ("close over actor state"):
 
 (implementation inside an actor)
 ```java
-HashMap notThreadSafe = new HashMap();           // <= This
+HashMap plainMap = new HashMap();      // <= This
 otherActor.doSomething().then( result -> {
-   notThreadSafe.put( "Yes", "you can" );        // and this run in the same thread !
+   plainMap.put( "Yes", "you can" );   // and this run in the same thread !
 });
 ```
 
