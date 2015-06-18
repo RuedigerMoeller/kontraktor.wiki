@@ -39,8 +39,7 @@ Kontraktor implements an asynchronous Actor / Eventloop model similar to what is
 
 **Example:** *A WebSocket based 'Naming Service'. Also displays the 3 allowed signature variants of public actor methods: simple void, void with callback and 'returns IPromise'*.
 ```java
-public class HelloActor extends Actor<HelloActor> /*<= generics trick to make inherited 'self()' return HelloActor */ 
-{
+public class HelloActor extends Actor<HelloActor> {
     String myName = "Kevin";
     public void setMyName( String name ) {
         if ( ! "Rüdiger".equals(name) )
@@ -53,13 +52,56 @@ public class HelloActor extends Actor<HelloActor> /*<= generics trick to make in
         myName.chars().forEach( ch -> channel.stream( (char) ch) );
         channel.finish();
     }
-    public static void main(String a) {
-        HelloActor actor = AsActor(HelloActor.class);
-        new WebSocketPublisher( actor, "localhost", "/hello", 8080 ).publish();
+    public static void main(String a[]) {
+        HelloActor myService = AsActor(HelloActor.class);
+
+        // as websocket service fast serialialized
+        new WebSocketPublisher()
+            .facade(myService)
+            .hostName("localhost")
+            .urlPath("/hello")
+            .port(8080)
+            .serType(SerializerType.FSTSer)
+            .publish();
+
+        // as http long poll service, json encoding
+        new HttpPublisher()
+            .facade(myService)
+            .hostName("localhost")
+            .urlPath("/hellohttp")
+            .port(8080)
+            .serType(SerializerType.JsonNoRefPretty)
+            .publish();
+
+        // as tcp nio service, fast serialized
+        new TCPNIOPublisher()
+            .facade(myService)
+            .port(6789)
+            .serType(SerializerType.FSTSer)
+            .publish().await();
     }
 }
 ```
+Client side (connect the HelloActor 3 times using different network transport)
+```java
+ConnectableActor connectables[] = {
+    new WebSocketConnectable(HelloActor.class,"http://localhost:8080/hello")
+        .serType(SerializerType.FSTSer),
+    new HttpConnectable( HelloActor.class, "http://localhost:8080/hellohttp" )
+        .serType(SerializerType.JsonNoRefPretty),
+    new TCPConnectable( HelloActor.class, "localhost", 6789 )
+};
 
+stream(connectables).forEach( connectable -> {
+    HelloActor remote = (HelloActor)
+        connectable
+            .connect((res, err) -> System.out.println(connectable + " disconnected !"))
+            .await();
+    remote.getMyName().then( name -> {
+        System.out.println(connectable.getClass().getSimpleName()+" "+name);
+    });
+});
+```
 Technically, an Actor divides into the actual Actor class implementation and a proxy object (Actor Reference) which automatically transforms all calls to **public** methods into messages put to the mailbox (or forward over network link).  
 Only the Actor Ref (Proxy) is handed out to other remote or local components of an application.
 
