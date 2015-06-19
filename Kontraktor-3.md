@@ -54,7 +54,7 @@ public class MyActor extends Actor {
 
 ```java
 public class MyActor extends Actor {
-    public void init( ... );
+    public void init( ... ) {}
     public void fireAndForget() {}
     public IPromise requestResponse(args,..) { return new Promise("empty"); }
     public void withCallback(args,..,Callback callback) { 
