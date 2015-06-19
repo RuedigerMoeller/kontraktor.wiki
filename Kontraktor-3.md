@@ -360,9 +360,64 @@ jsk.connect("ws://localhost:8080/ws","WS")
 
 **Passing RemoteRef's to other Remote Actors**
 
-Consider three Actors running in different processes A,B,C. A has a network connection to B, B has a network connection to C. B then passes its remote reference to C to A and A invokes a message.
+Consider three Actors running in different processes `A`,`B`,`C`. `A` has a network connection to `B`, `B` has a network connection to `C`. `B` then passes its remote reference to `C` to `A` and `A` invokes a message.
 
 [[img/refchain.png]]
+
+The message sent by `A` to its `C`-RemoteRef internally (transparent) is routed via the `B` actor then (peer to peer model). 
+
+```java
+public static class A extends Actor<A> {
+    public void showChain( ConnectableActor b ) {
+        B bref = (B) b.connect(null).await();
+        C cref = bref.getC().await();
+        String pok = cref.hello("POK").await();
+        System.out.println("received "+pok);
+    }
+}
+
+public static class B extends Actor<A> {
+    C c;
+    public void init(ConnectableActor connectable) {
+        connectable.connect( null ).then( c -> this.c = (C) c);
+    }
+    public IPromise<C> getC() {
+        return new Promise<>(c);
+    }
+}
+
+public static class C extends Actor<A> {
+    public IPromise<String> hello(String s) {
+        return new Promise<>("Hello:"+s);
+    }
+}
+
+public static void main(String[] args) throws InterruptedException {
+
+    // though a,b,c run inside single process use remote refs to interconnect
+    A a = Actors.AsActor(A.class);
+    B b = Actors.AsActor(B.class);
+    C c = Actors.AsActor(C.class);
+
+    new TCPPublisher(a, 4001).publish();
+    new TCPPublisher(b, 4002).publish();
+    new TCPPublisher(c, 4003).publish();
+
+    ConnectableActor cConnect = new TCPConnectable(C.class,"localhost",4003);
+    ConnectableActor bConnect = new TCPConnectable(B.class,"localhost",4002);
+
+    b.init(cConnect);
+    Thread.sleep(500); // don't program like this, init should return promise ..
+
+    a.showChain(bConnect);
+}
+```
+
+Although this can be useful at times, its not recommended to use this as a default pattern. It will increase network traffic and disconnects/failures are harder to handle. Best is to also prefer a peer-to-peer service/actor interface design (also better decoupling). 
+
+If `A` and `C` live in the same network, its favourable to let `B` pass a `Connectable` of `C` to `A`, so `A` could connect directly to `C`.
+
+However if network infrastructure is such that `A` cannot directly connect to `C`, then ReferenceChaining is a transparent way to make `B` act as a gateway/proxy node providing access to outside remote actors (like `C`).
 
 ### Classpath and distributed deployment
 
