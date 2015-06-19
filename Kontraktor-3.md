@@ -33,7 +33,7 @@ Kontraktor does not provide pre-built solutions, but helps you building solution
 
 ## Creating an Actor
 
-**Define a public class inheriting actor**
+**1. Define a public class inheriting actor**
 
 ```java
 public class MyActor extends Actor<MyActor> {
@@ -50,7 +50,7 @@ public class MyActor extends Actor {
 ```
 (Generics trickery just used to get proper return type of `self()`)
 
-**All public methods become messages. Define them**
+**2. All public methods become messages. Define them**
 
 ```java
 public class MyActor extends Actor {
@@ -62,26 +62,26 @@ public class MyActor extends Actor {
 
 > **similar to other actor implementations (e.g. Microsoft Orleans), only void or `IPromise` methods are allowed public. Non-public methods are just like normal methods (synchronous).**
 
-**run your actor**
+**3. run your actor**
 
 ```java
 MyActor act = Actors.AsActor(act);
 ```
 
-**publish it on the network if needed**
+**4. publish it on the network if needed**
 
 ```java
 new TCPPublisher(act, 4001).publish();
 ```
 
-**connect it from another machine/process**
+**5. connect it from another machine/process**
 
 ```java
 ConnectableActor con = TCPConnectable(MyActor.class,"localhost",4001);
 MyActor act = (MyActor) con.connect( disconnectCallback );
 ```
 
-**stop it**
+**6. stop it**
 
 ```java
 act.stop();
