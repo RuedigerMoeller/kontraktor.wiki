@@ -77,8 +77,8 @@ new TCPPublisher(act, 4001).publish();
 **connect it from another machine/process**
 
 ```java
-ConnectableActor connectable = TCPConnectable(MyActor.class,"localhost",4001);
-MyActor act = (MyActor) connectable.connect( disconnectCallback );
+ConnectableActor con = TCPConnectable(MyActor.class,"localhost",4001);
+MyActor act = (MyActor) con.connect( disconnectCallback );
 ```
 
 **stop it**
