@@ -129,6 +129,61 @@ stream(connectables).forEach( connectable -> {
 examples (SPA web apps, decoupling, ..) : 
 https://github.com/RuedigerMoeller/kontraktor/tree/trunk/examples
 
+## Creating an Actor
+
+* Define a public class inheriting actor
+
+```java
+public class MyActor extends Actor<MyActor> {
+}
+```
+
+>**don't define a constructor (use async init() method instead).**
+
+You can also inherit from existing actors. If the `Actor<MyActor>` gets you into compilation trouble, avoid it by
+```java
+public class MyActor extends Actor {
+    @Override MyActor self() { return super.self() }
+}
+```
+(Generics trickery just used to get proper return type of `self()`)
+
+* All public methods become messages. Define them
+
+```java
+public class MyActor extends Actor {
+    public void fireAndForget() {}
+    public IPromise requestResponse(args,..) { return new Promise("empty"); }
+    public void withCallback(args,..,Callback callback) { colback.stream("HellO"); callback.finish(); }
+}
+```
+
+> **similar to other actor implementations (e.g. Microsoft Orleans), only void or `IPromise` methods are allowed public (consider using '$' name prefix easier recognize them later). Non-public methods are just like normal methods (synchronous).**
+
+* run your actor
+
+```java
+MyActor act = Actors.AsActor(act);
+```
+
+* publish it on the network if needed
+
+```java
+new TCPPublisher(act, 4001).publish();
+```
+
+* connect it from another machine/process
+
+```java
+MyActor act = (MyActor) TCPConnectable(MyActor.class,"localhost",4001).connect( disconnectCallback );
+```
+
+* stop it
+
+```java
+act.stop();
+```
+
 ## Implementation, Terminology + API
 
 [[img/actorref.png]]
