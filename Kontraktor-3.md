@@ -56,7 +56,11 @@ public class MyActor extends Actor {
 public class MyActor extends Actor {
     public void fireAndForget() {}
     public IPromise requestResponse(args,..) { return new Promise("empty"); }
-    public void withCallback(args,..,Callback callback) { colback.stream("HellO"); callback.finish(); }
+    public void withCallback(args,..,Callback callback) { 
+        colback.stream("Hello"); 
+        colback.stream("Hello 1"); 
+        callback.finish(); 
+    }
 }
 ```
 
