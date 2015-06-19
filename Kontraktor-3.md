@@ -500,9 +500,10 @@ Passing `ConnectableActor`'s to an Actor's `init()` should be the preferred way 
 
 ## Mixing Actor's and 'old school' multithreading
 
-Though I started using actors also in single-process systems (simpler concurrency), asynchronous programming can be hard to get used to. In addition most of current Java API / frameworks contain lots of blocking calls.
+One can use actors (message passing/shared nothing) instead of multithreading/shared state by using actors to replace threads.  
+However, asynchronous programming can be hard to get used to, in addition most of current Java API / frameworks contain lots of blocking calls.
 
-Kontraktor's async primitives (Promise, Callback) automatically detect wether they are running inside an actor DispatcherThread or not. 
+Kontraktor's async primitives (Promise, Callback) automatically detect wether they are running inside an actor `DispatcherThread` or not. 
 
 E.g. `Promise.await()` invoked inside an actor does "pseudo-block" as instead of waiting, the current thread enters the actor's eventloop processing incoming messages while waiting (after each message processed, the promise state is checked).  
   If `Promise.await()` is called from within an 'ordinary' java thread (no actor code), await will block the current thread until the promise result is available.
