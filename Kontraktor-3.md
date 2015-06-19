@@ -358,6 +358,12 @@ jsk.connect("ws://localhost:8080/ws","WS")
 
 (all samples without error handling for simplicity)
 
+**Passing RemoteRef's to other Remote Actors**
+
+Consider three Actors running in different processes A,B,C. A has a network connection to B, B has a network connection to C. B then passes its remote reference to C to A and A invokes a message.
+
+[[img/refchain.png]]
+
 ### Classpath and distributed deployment
 
 If used naively, Kontraktor distributed applications require all application classes be present on the classpath of all nodes.
