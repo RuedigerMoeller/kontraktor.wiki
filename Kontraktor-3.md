@@ -419,6 +419,52 @@ If `A` and `C` live in the same network, its favourable to let `B` pass a `Conne
 
 However if network infrastructure is such that `A` cannot directly connect to `C`, then ReferenceChaining is a transparent way to make `B` act as a gateway/proxy node providing access to outside remote actors (like `C`).
 
+If actors run inside a single process, they can share ActorRef's without chaining effects of course.
+
+Passing `ConnectableActor`'s to an Actor's `init()` should be the preferred way to interconnect actors as there is also a 'LocalConnectable` implementation if one want's to run everything in a single process. When designing your app like this, its easy to determine level of system distribution by app startup configuration.
+
+### Mixing Actor's and 'old school' multithreading
+
+Though I started using actors also in single-process systems (simpler concurrency), asynchronous programming can be hard to get used to. In addition most of current Java API / frameworks contain lots of blocking calls.
+
+Kontraktor's async primitives (Promise, Callback) automatically detect wether they are running inside an actor DispatcherThread or not. 
+
+E.g. `Promise.await()` invoked inside an actor does "pseudo-block" as instead of waiting, the current thread enters the actor's eventloop processing incoming messages while waiting (after each message processed, the promise state is checked).  
+  If `Promise.await()` is called from within an 'ordinary' java thread (no actor code), await will block the current thread until the promise result is available.
+
+So in order to avoid Promise/Callback style in ordinary multithreaded java code, just use `await()` to get de-facto synchronous calls.
+
+**Blocking API (e.g. JDBC)**
+
+As you **CANNOT** block the actor's DispatcherThread (even if done rarely, it always fails ..), blocking calls need to get 'outsourced' to a thread pool. Use Promises/Callback's to stream back results 'into' the actors thread. The `Actor.exec( Callable )` is an util to safely execute blocking API without blocking the actor's `DispatcherThread`. Note there is `Actors.MAX_EXTERNAL_THREADS_POOL_SIZE` (default 1000) defining the max. amount of threads available to run blocking calls.
+
+example: *Use `exec()` to fetch an URL content using thread blocking API*
+```java
+public IPromise<String> get( final String url ) {
+    Promise<String> content = new Promise();
+    exec( () -> {
+        // here goes the blocking code snippet
+        return new Scanner(new URL(url).openStream(), "UTF-8").useDelimiter("\\A").next();
+    }).then( (result, error) -> {
+        content.complete(result, error);
+    });
+    return content;
+}
+```
+just as a note this can be shortened:
+```java
+public IPromise<String> get( final String url ) {
+    Promise<String> content = new Promise();
+    exec( () -> {
+        // here goes the blocking code snippet (read URL content)
+        return new Scanner(new URL(url).openStream(), "UTF-8").useDelimiter("\\A").next();
+    }).then( content ); // don't need manual forwarding code here
+    return content;
+}
+```
+
+
+
 ### Classpath and distributed deployment
 
 If used naively, Kontraktor distributed applications require all application classes be present on the classpath of all nodes.
