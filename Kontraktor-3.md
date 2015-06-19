@@ -54,6 +54,7 @@ public class MyActor extends Actor {
 
 ```java
 public class MyActor extends Actor {
+    public void init( ... );
     public void fireAndForget() {}
     public IPromise requestResponse(args,..) { return new Promise("empty"); }
     public void withCallback(args,..,Callback callback) { 
@@ -70,6 +71,7 @@ public class MyActor extends Actor {
 
 ```java
 MyActor act = Actors.AsActor(act);
+act.init( ... );
 ```
 
 **4. publish it on the network if needed**
