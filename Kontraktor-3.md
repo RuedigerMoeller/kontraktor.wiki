@@ -435,7 +435,7 @@ jsk.connect("ws://localhost:8080/ws","WS")
 
 **Passing RemoteRef's to other Remote Actors**
 
-Consider three Actors running in different processes `A`,`B`,`C`. `A` has a network connection to `B`, `B` has a network connection to `C`. `B` then passes its remote reference to `C` to `A` and `A` invokes a message.
+Consider three Actors running in different processes `A`,`B`,`C`. `A` has a network connection to `B`, `B` has a network connection to `C`. `B` then passes its `C`-remote-reference to `A`. `A` sends a message to it.
 
 [[img/refchain.png]]
 
