@@ -117,7 +117,19 @@ stream(connectables).forEach( connectable -> {
 });
 ```
 
-### Implementation, Terminology + API
+## Kontraktor Artifacts
+
+| artifact  | functionality | platform |
+|---|---|---|
+| kontraktor-core | actor implementation + TCP remoting  | Java 8  |
+| kontraktor-http | websocket + http long poll remoting support. Depends on kontraktor-core  | Java 8 |
+| js4k.js | javascript websocket/http long poll client (typeless tell/ask style API)  | ES5 |
+| kontraktor-bare | lean standalone http long poll client API | Java 7, Android |
+
+examples (SPA web apps, decoupling, ..) : 
+https://github.com/RuedigerMoeller/kontraktor/tree/trunk/examples
+
+## Implementation, Terminology + API
 
 [[img/actorref.png]]
 
@@ -423,7 +435,7 @@ If actors run inside a single process, they can share ActorRef's without chainin
 
 Passing `ConnectableActor`'s to an Actor's `init()` should be the preferred way to interconnect actors as there is also a 'LocalConnectable` implementation if one want's to run everything in a single process. When designing your app like this, its easy to determine level of system distribution by app startup configuration.
 
-### Mixing Actor's and 'old school' multithreading
+## Mixing Actor's and 'old school' multithreading
 
 Though I started using actors also in single-process systems (simpler concurrency), asynchronous programming can be hard to get used to. In addition most of current Java API / frameworks contain lots of blocking calls.
 
@@ -451,7 +463,7 @@ public IPromise<String> get( final String url ) {
     return content;
 }
 ```
-just as a note this can be shortened:
+just as a note: this can be shortened:
 ```java
 public IPromise<String> get( final String url ) {
     Promise<String> content = new Promise();
@@ -463,9 +475,16 @@ public IPromise<String> get( final String url ) {
 }
 ```
 
+## Misc
+
+### Actor Lifecycle
+
+### Queue sizes, blocking options
+
+### Async File API
 
 
-### Classpath and distributed deployment
+## Classpath and distributed deployment
 
 If used naively, Kontraktor distributed applications require all application classes be present on the classpath of all nodes.
  Designing Remoted Actor interfaces with care and discipline, it is possible to provide a minimal jar containing only the interface and pojos used within the interface methods to clients (see example).
