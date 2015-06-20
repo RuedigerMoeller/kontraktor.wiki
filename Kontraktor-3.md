@@ -352,10 +352,10 @@ Throughput, messages **pass/return fat 20-field Pojo**:
 | Transport | Throughput tell/sec | Throughput ask/sec | 
 |----------|:-------------:|------:|------:|------:|
 | **None (Local)** |  7-8 million | 4 million | 
-| **TCP Blocking** |  700_000 | 300_000 | 
-| **TCP NIO** |  650_000 | 300_000 | 
-| **WebSocket** |  650_000 | 300_000 | 
-| **Http-Long Poll** | 230_000 | 120_000 | 
+| **TCP Blocking** |  750_000 | 300_000 | 
+| **TCP NIO** |  620_000 | 250_000 | 
+| **WebSocket** |  750_000 | 550_000 | 
+| **Http-Long Poll** | 230_000 | 140_000 | 
 | **Http-Long Poll JSON** | 80_000 | 50_000 | 
 
 
