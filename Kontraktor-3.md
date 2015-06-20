@@ -71,11 +71,16 @@ public class MyActor extends Actor {
 **3. run your actor**
 
 ```java
-MyActor act = Actors.AsActor(act);
+MyActor act = Actors.AsActor(act); // act == act.self() - a proxy
 act.init( ... );
 ```
 
-**4. keep `this` secret, use `self()` to let other actors / threads send messages to your actor**
+**4. keep `this` secret, use `self()` instead**
+
+```java
+childActor.init( self() );
+```
+
 
 **5. publish it on the network if needed**
 
