@@ -747,7 +747,7 @@ The resource path is similar to java's classpath, however kontraktors http4k use
 * a component might contain arbitrary files
 * a component must contain a 'dep.kson' file defining its dependencies.
 * there are special directives (e.g. /dyn/merge/.snippet.html) recognized by http4k server which trigger a dynamic lookup for matching files travelling the resourcepath front to back.
-* there is a "root" component, which is your application. The dependencies of the application are ressolved automatically
+* there is a "root" component, which is your app. The dependencies of the app are resolved automatically such that all js libs required by your app are loaded in proper order
 * its possible to host different *resourcepath*'s with different url's.
 
 |||
