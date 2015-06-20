@@ -75,7 +75,7 @@ MyActor act = Actors.AsActor(act);
 act.init( ... );
 ```
 
-**4. keep `this` secret, use `self()` to let other actors / threads talk to you**
+**4. keep `this` secret, use `self()` to let other actors / threads send messages to your actor**
 
 **5. publish it on the network if needed**
 
