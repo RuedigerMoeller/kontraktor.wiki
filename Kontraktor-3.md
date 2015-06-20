@@ -8,7 +8,7 @@ These actors can be distributed as needed using various networking "connectors".
 [[img/talkingactor.png]]
 
 
-As Kontraktor frees applications from networking and marshalling details, it provides a mighty abstraction with many use cases. Kontraktor does not provide pre-built solutions to imaginary use cases, but helps and simplifies creation of domain specific systems and applications.
+As Kontraktor frees applications from networking and marshalling details, it provides a mighty abstraction with many use cases. Kontraktor does not provide pre-built solutions for imaginary use cases, but helps and simplifies creation of domain specific systems and applications.
 
 * **High Productivity, High Performance & Scalability** 
 
