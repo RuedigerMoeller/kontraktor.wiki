@@ -62,6 +62,7 @@ public class MyActor extends Actor {
         colback.stream("Hello 1"); 
         callback.finish(); 
     }
+    private String normalHelperMethod() { return "nothing special with me"; }
 }
 ```
 
