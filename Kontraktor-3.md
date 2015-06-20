@@ -210,7 +210,7 @@ The size of the mailbox queue is bounded. If the queue is full because of overlo
 
 **calback queue**
 
-Similar to other eventloop systems, Kontraktor provides actually 2 queues per Actor: mailbox and callback queue. The callback queue has higher priority.
+Similar to other eventloop systems, Kontraktor provides 2 queues per Actor: mailbox and callback queue. The callback queue has higher priority.
 
 The callback queue is used to enable **thread safe callback delivery**. Unlike in other actor implementations,
 the following code is **thread safe** ("close over actor state"):
