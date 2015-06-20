@@ -341,6 +341,7 @@ The following transport options are available
 | **TCP NIO** |  1.8 million | 0.8 million | >10_000 | Service Provider, System interconnect |
 | **WebSocket** |  2 million | 1 million | >10_000 | System Interconnect, Serve GUI Clients, Service Provider|
 | **Http-Long Poll** | 400_000 | 250_000 | >10_000 | Serve GUI + Mobile Clients, Unstable networks |
+| **Http-Long Poll JSON** | 200_000 | 120_000 | >10_000 | Serve GUI + Mobile Clients, Unstable networks |
 
 **Note:** Throughput numbers above are for fast-serialization messages sent between two actor instances over the network. Test Messages pass/return an integer, Linux/XEON 2.5 Ghz.
 
