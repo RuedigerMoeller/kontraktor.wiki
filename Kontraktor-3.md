@@ -343,11 +343,11 @@ The following transport options are available
 | **Http-Long Poll** | 400_000 | 250_000 | >10_000 | Serve GUI + Mobile Clients, Unstable networks |
 | **Http-Long Poll JSON** | 200_000 | 120_000 | >10_000 | Serve GUI + Mobile Clients, Unstable networks |
 
-**Note:** Throughput numbers above are for fast-serialization messages sent between two actor instances over the network. Test Messages pass/return an integer, Linux/XEON 2.5 Ghz.
+**Note:** Throughput numbers above are for fast-serialization messages sent between two actor instances over the network. Test Messages **pass/return an integer**, Linux/XEON 2.5 Ghz.
 
 **Note 1:** Scaling numbers are conservative, current limit is caused by memory consumption. 15_000 connections require ~0.8GB. Memory footprint will be reduced in future releases.
 
-THroughput with fat 20-field Pojo transmitted:
+Throughput, messages **pass/return fat 20-field Pojo**:
 
 | Transport | Throughput tell/sec | Throughput ask/sec | 
 |----------|:-------------:|------:|------:|------:|
