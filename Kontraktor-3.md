@@ -50,7 +50,7 @@ public class MyActor extends Actor {
 ```
 (Generics trickery just used to get proper return type of `self()`)
 
-**2. All public methods become messages. Define them**
+**2. All public methods become async messages. Define them**
 
 ```java
 public class MyActor extends Actor {
