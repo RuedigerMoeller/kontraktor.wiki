@@ -347,6 +347,18 @@ The following transport options are available
 
 **Note 1:** Scaling numbers are conservative, current limit is caused by memory consumption. 15_000 connections require ~0.8GB. Memory footprint will be reduced in future releases.
 
+THroughput with fat 20-field Pojo transmitted:
+
+| Transport | Throughput tell/sec | Throughput ask/sec | 
+|----------|:-------------:|------:|------:|------:|
+| **None (Local)** |  7-8 million | 4 million | 
+| **TCP Blocking** |  700_000 | 300_000 | 
+| **TCP NIO** |  650_000 | 300_000 | 
+| **WebSocket** |  650_000 | 300_000 | 
+| **Http-Long Poll** | 230_000 | 120_000 | 
+| **Http-Long Poll JSON** | 80_000 | 50_000 | 
+
+
 **Encodings**
 
 The following encodings are available (they all directly support Java's Serializable and Externalizable interfaces, so zero to none extra work for application code):
