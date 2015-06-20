@@ -75,20 +75,22 @@ MyActor act = Actors.AsActor(act);
 act.init( ... );
 ```
 
-**4. publish it on the network if needed**
+**4. keep `this` secret, use `self()` to let other actors / threads talk to you**
+
+**5. publish it on the network if needed**
 
 ```java
 new TCPPublisher(act, 4001).publish();
 ```
 
-**5. connect it from another machine/process**
+**6. connect it from another machine/process**
 
 ```java
 ConnectableActor con = TCPConnectable(MyActor.class,"localhost",4001);
 MyActor act = (MyActor) con.connect( disconnectCallback );
 ```
 
-**6. stop it**
+**7. stop it**
 
 ```java
 act.stop();
