@@ -1,3 +1,28 @@
+Table of Contents
+=================
+
+    * [Overview](#overview)
+    * [Creating an Actor](#creating-an-actor)
+    * [Kontraktor's distributed Actor model](#kontraktors-distributed-actor-model)
+    * [Kontraktor Artifacts](#kontraktor-artifacts)
+    * [Implementation, Terminology + API](#implementation-terminology--api)
+    * [Kontraktor's Remoting](#kontraktors-remoting)
+      * [Remote References](#remote-references)
+    * [Mixing Actor's and 'old school' multithreading](#mixing-actors-and-old-school-multithreading)
+    * [Misc](#misc)
+      * [Actor Lifecycle](#actor-lifecycle)
+      * [Queue sizes, blocking options](#queue-sizes-blocking-options)
+      * [Async File API](#async-file-api)
+    * [Classpath and distributed deployment](#classpath-and-distributed-deployment)
+    * [Modern WebApps with JavaScript interop &amp; Http4k](#modern-webapps-with-javascript-interop--http4k)
+      * [js4k.js](#js4kjs)
+      * [DependencyResolver](#dependencyresolver)
+        * [Resource Path](#resource-path)
+      * [File serving](#file-serving)
+    * [Security](#security)
+      * [unremotable Actor methods](#unremotable-actor-methods)
+      * [SSL](#ssl)
+
 ## Overview
 
 Kontraktor provides an abstraction layer to build distributed or client/server applications with little effort and high flexibility making system distribution and network infrastructure a deployment time decision
