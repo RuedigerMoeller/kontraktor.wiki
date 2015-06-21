@@ -301,11 +301,13 @@ Namely:
  * `Promise.then`, `Promise.catchError`, `Actors.all`, `Actors.race` like EcmaScript 6.
  * `Promise.await` (non blocking await), `Actor.yield`. Both implemented stackbased (see below on implications). 
 
-`Promise` in kontraktor differs in implementation a bit from ES6.
+**Promise**
+
+`Promise` in kontraktor differs in implementation a bit from ES6:
+
 * as Java is strongly typed, methods returning a promise need to return the `IPromise` interface (there are more than one implementations of this, required for e.g. remoting). Example: `public IPromise getPromise() { return new Promise("Hello");}`
 * one does not pass a callback, but the result into a `Promise` constructor. 
-  * `new Promise()` - unressolved (pending) promise. Later than call `reject(error)` or `resolve(result)` or   
-    just `complete(result,error)`
+  * `new Promise()` - unressolved (pending) promise. Later than call `reject(error)` or `resolve(result)` or just `complete(result,error)`
   * `new Promise("hello")` - promise is immediately ressolved
   * `new Promise(null,"error")` - promise is immediately rejected
 
