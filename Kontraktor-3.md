@@ -18,6 +18,8 @@ Table of Contents
   * [Classpath and distributed deployment](#classpath-and-distributed-deployment)
 * [Modern WebApps with JavaScript interop &amp; Http4k](#modern-webapps-with-javascript-interop--http4k)
   * [js4k.js](#js4kjs)
+     * [encoding Pojo's such that Java understands them](#encoding-pojos-such-that-java-understands-them)
+     * [Misc js4k functions](#misc-js4k-functions)
   * [DependencyResolver](#dependencyresolver)
     * [Resource Path](#resource-path)
   * [File serving](#file-serving)
