@@ -849,7 +849,7 @@ calls a fire-and-forget method on to the actor ref. Note in case signatures cont
 
 call an actor method returning a Promise. The java Promise is automatically transformed into a js4k.Promise (see samples above).
 
-> **if a `function(res,err) {..}` is put onto an argument list, it will be transformed to a Kontraktor `Callback` instance at server side.
+> **if a `function(res,err) {..}` is put onto an argument list, it will be transformed to a Kontraktor `Callback` instance at server side.**
 
 ## DependencyResolver
 
