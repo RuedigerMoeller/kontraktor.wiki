@@ -66,7 +66,7 @@ As Kontraktor frees applications from networking and marshalling details, it pro
 * organic scaling. Start with a monololith and split your app as requirements grow.
 * swiss army knife for distributed applications. Expose existing software as a service within minutes via http long poll, websockets or tcp or all at once.
 * high performance system interconnect (high point to point message volume) as well as client server patterns (one service, thousands of clients).
-* high level, high productivity network programming. Life is too short to deal with (un-)marshalling and  network transports differences manually.
+* high level, high productivity network programming. Life is too short to deal with marshalling and network transports manually.
 
 Concrete use case examples:
 
@@ -78,6 +78,8 @@ customizable actor nodes.
 * cross platform connectivity with based on (optional) Json encoding
 * generic remote deployment
 * remote logging/metrics service
+* simulation applications, distributed simulations
+* distribute computing intensive applications e.g. machine learning, real time analytics
 
 ## Kontraktor Artifacts
 
