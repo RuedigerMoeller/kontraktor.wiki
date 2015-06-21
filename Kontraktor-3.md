@@ -835,7 +835,7 @@ Connects a WebSocket or Http Long Poll Kontraktor actor (mode='WS' | 'HTLP' | 'H
 
 minimalistic js promise implementation. Note that result and error are delivered into the `then` function.
 
-** class jsk.KontrActor **
+**class jsk.KontrActor**
 
 the actor proxy implementation. There is no need to create those. Usually on obtains a proxy for the facade actor from the `connect` method. Other references to remote actors are then obtained by doing calls onto the facade. js4k automatically detects remote actor references and creates a proxy object on the fly.
 
