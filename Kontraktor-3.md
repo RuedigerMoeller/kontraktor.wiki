@@ -63,8 +63,8 @@ As Kontraktor frees applications from networking and marshalling details, it pro
 * simpler concurrency model inside "monolithic" applications
 * organic scaling. Start with a monololith and split your app as requirements grow.
 * swiss army knife for distributed applications. Expose existing software as a service within minutes via http long poll, websockets or tcp or all at once.
-* supports high performance system interconnect (high point to point message volume) as well as client server patterns (one service many clients).
-* high productivity network programming. Life is too short to deal with encoding and different network transports manually.
+* high performance system interconnect (high point to point message volume) as well as client server patterns (one service, thousands of clients).
+* high level, high productivity network programming. Life is too short to deal with (un-)marshalling and  network transports differences manually.
 
 Concrete use case examples:
 
