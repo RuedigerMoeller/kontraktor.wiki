@@ -241,24 +241,17 @@ Also displays the 3 supported asynchronous actor method signatures:
 
 For remoting, all arguments must be ```Serializable``` ofc.
 
-Client side (connect the HelloActor 3 times using different network transport)
+Client side: (connects the HelloActor via websocket)
 ```java
-ConnectableActor connectables[] = {
+ConnectableActor connectable = 
     new WebSocketConnectable(HelloActor.class,"http://localhost:8080/hello")
-        .serType(SerializerType.FSTSer),
-    new HttpConnectable( HelloActor.class, "http://localhost:8080/hellohttp" )
-        .serType(SerializerType.JsonNoRefPretty),
-    new TCPConnectable( HelloActor.class, "localhost", 6789 )
-};
+        .serType(SerializerType.FSTSer);
 
-stream(connectables).forEach( connectable -> {
-    HelloActor remote = (HelloActor)
-        connectable
-            .connect((res, err) -> System.out.println(connectable + " disconnected !"))
-            .await();
-    remote.getMyName().then( name -> {
-        System.out.println(connectable.getClass().getSimpleName()+" "+name);
-    });
+HelloActor remote = (HelloActor) connectable
+        .connect(null /*disconnect handler*/)
+        .await();
+remote.getMyName().then( name -> {
+    System.out.println(connectable.getClass().getSimpleName()+" "+name);
 });
 ```
 
