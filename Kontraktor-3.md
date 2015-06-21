@@ -57,6 +57,18 @@ As Kontraktor frees applications from networking and marshalling details, it pro
 
  Current Java universe is a poor fit for modern responsive JavaScript powered browser app's. Kontraktor enables seamless and scalable communicaton with JavaScript Clients.  
 
+## Kontraktor Artifacts
+
+| artifact  | functionality | platform |
+|---|---|---|
+| kontraktor-core | actor implementation + TCP remoting  | Java 8  |
+| kontraktor-http | websocket + http long poll remoting support. Depends on kontraktor-core  | Java 8 |
+| js4k.js | javascript websocket/http long poll client (typeless tell/ask style API)  | ES5 |
+| kontraktor-bare | lean standalone http long poll client API | Java 7, Android |
+
+examples (SPA web apps, decoupling, ..) : 
+https://github.com/RuedigerMoeller/kontraktor/tree/trunk/examples
+
 ## Creating an Actor
 
 **1. Define a public class inheriting actor**
@@ -227,18 +239,6 @@ stream(connectables).forEach( connectable -> {
     });
 });
 ```
-
-## Kontraktor Artifacts
-
-| artifact  | functionality | platform |
-|---|---|---|
-| kontraktor-core | actor implementation + TCP remoting  | Java 8  |
-| kontraktor-http | websocket + http long poll remoting support. Depends on kontraktor-core  | Java 8 |
-| js4k.js | javascript websocket/http long poll client (typeless tell/ask style API)  | ES5 |
-| kontraktor-bare | lean standalone http long poll client API | Java 7, Android |
-
-examples (SPA web apps, decoupling, ..) : 
-https://github.com/RuedigerMoeller/kontraktor/tree/trunk/examples
 
 ## Implementation, Terminology + API
 
