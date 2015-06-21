@@ -302,7 +302,7 @@ Namely:
  * `Promise.then`, `Promise.catchError`, `Actors.all`, `Actors.race` like EcmaScript 6.
  * `Promise.await` (non blocking await), `Actor.yield`. Both implemented stackbased (see below on implications). 
 
-there are various implementation related reasons Kontraktor cannot use javax.concurrent implementation classes directly, however a tighter integration/bridgeing is considered in future releases.
+there are various implementation related reasons Kontraktor cannot use JDK 8's javax.concurrent async additions directly, however a tighter integration/bridgeing is considered for future releases.
 
 **Promise**
 
