@@ -74,7 +74,7 @@ Concrete use case examples:
 * replace slow + inflexible infrastructure components (e.g. message queues's) by lightweight but highly
 customizable actor nodes.
 * Distributed load tests simulating thousands of clients
-* Build single page javascript applications servers using the js4k.js library.
+* Build single page javascript application back ends using the js4k.js library.
 * cross platform connectivity with based on (optional) Json encoding
 * generic remote deployment
 * remote logging/metrics service
