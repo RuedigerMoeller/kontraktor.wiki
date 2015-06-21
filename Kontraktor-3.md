@@ -3,15 +3,15 @@ Table of Contents
 =================
 
 * [Overview](#overview)
+* [Kontraktor Artifacts](#kontraktor-artifacts)
 * [Creating an Actor](#creating-an-actor)
 * [Kontraktor's distributed Actor model](#kontraktors-distributed-actor-model)
-* [Kontraktor Artifacts](#kontraktor-artifacts)
 * [Implementation, Terminology + API](#implementation-terminology--api)
 * [Kontraktor's Remoting](#kontraktors-remoting)
   * [Remote References](#remote-references)
 * [Mixing Actor's and 'old school' multithreading](#mixing-actors-and-old-school-multithreading)
+* [Actor Lifecycle](#actor-lifecycle)
 * [Misc](#misc)
-  * [Actor Lifecycle](#actor-lifecycle)
   * [Queue sizes, blocking options](#queue-sizes-blocking-options)
   * [Async File API](#async-file-api)
 * [Classpath and distributed deployment](#classpath-and-distributed-deployment)
