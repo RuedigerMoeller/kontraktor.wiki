@@ -94,6 +94,20 @@ public class MyActor extends Actor {
 
 > **similar to other actor implementations (e.g. Microsoft Orleans), only void or `IPromise` methods are  allowed async (=public). Non-public methods are just like normal methods (synchronous).**
 
+> **Overloading is not supported** for public actor methods.
+
+```java
+public IPromise getNameOf(X x) { return new Promise(x.getName()); }
+public IPromise getNameOf(Y y) { return new Promise(y.getNick(); }
+```
+
+will result in an error when starting the actor. Replace by something like
+
+```java
+public IPromise getNameOfX(X x) { return new Promise(x.getName()); }
+public IPromise getNameOfY(Y y) { return new Promise(y.getNick(); }
+```
+
 **3. run your actor**
 
 ```java
@@ -597,10 +611,22 @@ public IPromise<String> get( final String url ) {
 
 ## Classpath and distributed deployment
 
-If used naively, Kontraktor distributed applications require all application classes be present on the classpath of all nodes.
- Designing Remoted Actor interfaces with care and discipline, it is possible to provide a minimal jar containing only the interface and pojos used within the interface methods to clients (see example).
- The Android/1.7 client package enables a standalone connectivity via Json, even not requiring kontraktor.jar in the classpath. Only a subset of kontraktor, sufficient to implement a client is provided (similar to js4k.js JavaScript client).
- An automated deployment utility, capable to rollout changes from a "master" to a set of remote VM's is in the making and already has successfully been deployed in a customers project.
+As kontraktor uses Serialization for marshalling/unmarhsalling, plain vanilla distributed actor systems are version coupled: Each Node requires access to all classes involved in communication (sent inbetween remoted actors).
+
+So in order to update a single node only, care has to be taken not to change classes which are part of the protocol.
+
+Popular belief is, that this is a serialization specific problem, however if one thinks about it: *Any systems communicating need an agreement about the structure of data they exchange*. If binary formats such as protocol buffers are used, one needs to share the message definition files, for json its common to have the agreement "in the code" (worst option imo longterm).
+
+**Technical background**
+
+Kontraktor's remoting works via reflection, so its possible to use kind of ducktyping. As long a method can be found on receiver side, it will be invoked. So one can add methods (=messages) to an Actors interface without having to update existing remote deployments. However classes part of existing messages (aka part of parameters in a public method) must stay compatible (note: consider using fst versioning to soften this).
+
+So here are the options to decouple kontraktor services protocol/classpath/versioning wise:
+
+1. Connect via kontraktor-bare or js4k.js. Applicable for client/server patterns: clients talk to the service actor using json.  
+For Server Side system-node interconnect, Json probably is too slow, in addition one just moves the interface agreement "into the code" as it is expecting certain json structures to receive.
+2. separate remoted classes from application code. E.g. define a protocol package + .jar artifact containing all pojos and classes part of remoted actor interfaces. Only the protocol .jar needs to be shared and kept stable accross nodes. See https://github.com/RuedigerMoeller/kontraktor/blob/trunk/examples/non-shared-classpath/common-interface/src/main/java/service/common for an example. Ofc this creates some signifcant extra boilerplating, so ensure total version decoupling its actually a required feature.
+3. **Recommended:** Accept the constraint and keep your code organized (e.g. use extra package for remoted classes). Its possible to add new methods to an actor interface without breaking compatibility, you can change the implementation of existing ones. In case datastructures have to be changed, consider creating new classes e.g. x.y.protocol.v2.MyClass extends x.y.protocol.v1.MyClass. This is sufficient to apply fixes and minor enhancements without redeployment of all nodes. Use major releases to do breaking changes.
 
 ## Modern WebApps with JavaScript interop & Http4k
 
