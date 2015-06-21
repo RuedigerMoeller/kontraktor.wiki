@@ -779,6 +779,76 @@ Http4K.Build("localhost", 8080)
     .build();
 ```
 
+### encoding Pojo's such that Java understands them
+
+[FST JSon serialization](https://github.com/RuedigerMoeller/fast-serialization/wiki/JSON-serialization)
+has a deterministic way how java objects are serialized to json. While this is convenient on the java side,
+it can be somewhat clumsy for javascript. Therefore js4k simplifies json objects by flattening them and
+putting a _type property to denote the original java type.
+
+Naturally, when talking to the server, its necessary to create json structures which are understood by the
+Java server, js4k has some utils for that:
+
+```javascript
+  /**
+   * create wrapper object to make given list a valid fst-json Java array
+   */
+  jsk.prototype.buildJArray = function( type, list )
+
+ /**
+   *
+   * build java list style collection
+   * Does not work for java Map's
+   *
+   * @param type - 'list' for ArrayList, 'set' for HashSet, class name for subclassed
+   * @param list - list of properly structured (for java) objects
+   */
+  jsk.prototype.buildJColl = function( type, list )
+
+  /**
+   * builds a java hashmap from array like '[ key, val, key, val ]'
+   *
+   * @param type - "map" or class name if subclassed map is used
+   * @param list - of key, val, key1, val1 
+   */
+  jsk.prototype.buildJMap = function( type, list )
+
+  /**
+   * create wrapper object to make given list a valid fst-json Java Object for sending
+   * type - java type
+   */
+  jsk.prototype.buildJObject = function( type, obj ) 
+```
+
+Note that full qualified java class names can be avoided if registering a class mapping at the Coding instance configured in the Http4k builder.
+
+
+### Misc js4k functions
+
+**connect(wsurl, connectionMode, optErrorcallback)**
+
+Connects a WebSocket or Http Long Poll Kontraktor actor (mode='WS' | 'HTLP' | 'HTTP'). See js4k source documentation for details.
+
+**class jsk.Promise**
+
+minimalistic js promise implementation. Note that result and error are delivered into the `then` function.
+
+** class jsk.KontrActor **
+
+the actor proxy implementation. There is no need to create those. Usually on obtains a proxy for the facade actor from the `connect` method. Other references to remote actors are then obtained by doing calls onto the facade. js4k automatically detects remote actor references and creates a proxy object on the fly.
+
+methods:
+
+**jsk.KontrActor.tell(methodName, arg0, arg1, .. )**
+
+calls a fire-and-forget method on to the actor ref. Note in case signatures contain more complex objects (pojos, java collections), the arguments should have correct structure (see helpers above) to be decodable at server side. I recommend to stick to simple, plain types as much as possible to avoid trouble.
+
+**jsk.KontrActor.ask(methodName, arg0, arg1, .. )**
+
+call an actor method returning a Promise. The java Promise is automatically transformed into a js4k.Promise (see samples above).
+
+
+
 ## DependencyResolver
 
 Dependency resolution of JavaScript libraries can be really painful and tends to end up in mess and redundancy (source version, minified version, aggregates of different .js libs). Many copies of the same libraries.
