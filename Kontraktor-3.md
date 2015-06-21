@@ -76,7 +76,7 @@ customizable actor nodes.
 * Distributed load tests simulating thousands of clients
 * Build single page javascript application back ends using the js4k.js library.
 * cross platform connectivity using (optional) Json encoding
-* generic remote deployment
+* generic remote software deployment
 * remote logging/metrics service
 * simulation applications, distributed simulations
 * distribute computing intensive applications e.g. machine learning, real time analytics
