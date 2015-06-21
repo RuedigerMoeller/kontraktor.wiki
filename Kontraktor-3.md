@@ -301,9 +301,18 @@ Namely:
  * `Promise.then`, `Promise.catchError`, `Actors.all`, `Actors.race` like EcmaScript 6.
  * `Promise.await` (non blocking await), `Actor.yield`. Both implemented stackbased (see below on implications). 
 
-If you are not familar with `Future`/`Promise` style async programming here are some resources:
+`Promise` in kontraktor differs in implementation a bit from ES6.
+* as Java is strongly typed, methods returning a promise need to return the `IPromise` interface (there are more than one implementations of this, required for e.g. remoting). Example: `public IPromise getPromise() { return new Promise("Hello");}`
+* one does not pass a callback, but the result into a `Promise` constructor. 
+  * `new Promise()` - unressolved (pending) promise. Later than call `reject(error)` or `resolve(result)` or   
+    just `complete(result,error)`
+  * `new Promise("hello")` - promise is immediately ressolved
+  * `new Promise(null,"error")` - promise is immediately rejected
 
-In addition I'll try to give a brief explanation:
+The caller side adds can then add a callback using `then( result -> .. )`. Note that Kontraktor handles the case where the result/error is available before the callback has been added. Both resolving and registering a callback using `then` (+ derivates like `thenAnd`, `onError`, `onTimeout`, ..) can be arbitrary delayed.
+
+
+I'll try to give a brief explanation:
 
 A **`Callback`** is a lambda function created at caller side and then passed to another actor. The receiving actor then can send an arbitrary amount of objects to the caller until it "closes" by signaling no further data will be sent. It works like a streaming channel. 
 
@@ -350,6 +359,13 @@ actor.findInUrl( url, "Java" ).thenAnd( (res, err) -> {
     })
     .then( resOfPromise -> .. )
     .catchError( catchedErr -> .. ); 
+```
+or use a timeout
+```java
+actor.findInUrl( url, "Java" ).timeoutIn(5000)
+    .then( res -> ... )
+    .onTimeout( to -> ... ); 
+    .catchError( err -> ... ); 
 ```
 
 **`Promise.await`** enters the event-poll loop and returns once the the promise is resolved. This means other messages potentially modifying your Actor's state are processed meanwhile. Note that `await` does not block the Actor's thread this way.  
