@@ -24,7 +24,7 @@ Table of Contents
   * [unremotable Actor methods](#unremotable-actor-methods)
   * [SSL](#ssl)
 
-## Overview
+# Overview
 
 Kontraktor provides an abstraction layer to build distributed or client/server applications with little effort and high flexibility making system distribution and network infrastructure a deployment time decision
 
@@ -57,6 +57,8 @@ As Kontraktor frees applications from networking and marshalling details, it pro
 
  Current Java universe is a poor fit for modern responsive JavaScript powered browser app's. Kontraktor enables seamless and scalable communicaton with JavaScript Clients.  
 
+## What is kontraktor good for ?
+
 ## Kontraktor Artifacts
 
 | artifact  | functionality | platform |
@@ -68,6 +70,8 @@ As Kontraktor frees applications from networking and marshalling details, it pro
 
 examples (SPA web apps, decoupling, ..) : 
 https://github.com/RuedigerMoeller/kontraktor/tree/trunk/examples
+
+# Actors
 
 ## Creating an Actor
 
@@ -571,7 +575,7 @@ E.g. `Promise.await()` invoked inside an actor does "pseudo-block" as instead of
 
 So in order to avoid Promise/Callback style in ordinary multithreaded java code, just use `await()` to get de-facto synchronous calls.
 
-**Blocking API (e.g. JDBC)**
+**Deal with blocking API (e.g. JDBC)**
 
 As you **CANNOT** block the actor's DispatcherThread (even if done rarely, it always fails ..), blocking calls need to get 'outsourced' to a thread pool. Use Promises/Callback's to stream back results 'into' the actors thread. The `Actor.exec( Callable )` is an util to safely execute blocking API without blocking the actor's `DispatcherThread`. Note there is `Actors.MAX_EXTERNAL_THREADS_POOL_SIZE` (default 1000) defining the max. amount of threads available to run blocking calls.
 
@@ -600,14 +604,11 @@ public IPromise<String> get( final String url ) {
 }
 ```
 
-## Misc
+## handling failure
 
-### Actor Lifecycle
+## Actor Lifecycle
 
-### Queue sizes, blocking options
-
-### Async File API
-
+## Queue sizes, blocking options
 
 ## Classpath and distributed deployment
 
@@ -639,9 +640,9 @@ Sufficient to apply fixes and minor enhancements without redeployment of all nod
 
 Of course these approaches can be mixed depending on the role of an actor.
 
-## Modern WebApps with JavaScript interop & Http4k
+# Modern WebApps with JavaScript interop & Http4k
 
-### js4k.js
+## js4k.js
 
 js4k implements an untyped actor interface to kontraktor services (actors). `actorRef.tell` sends a message fire-and-forget, `actorRef.ask` can be used for messages returning a `Promise`. Automatic callback routing works same as with kontraktor remoting.  
 Both WebSocket's and Http LongPolling is supported via a unified API.
@@ -765,7 +766,7 @@ Http4K.Build("localhost", 8080)
     .build();
 ```
 
-### DependencyResolver
+## DependencyResolver
 
 Dependency resolution of JavaScript libraries can be really painful and tends to end up in mess and redundancy (source version, minified version, aggregates of different .js libs). Many copies of the same libraries.
 
@@ -775,7 +776,7 @@ DependencyResolver addresses that:
  * allows definition of .js lib dependencies, then automatically aggregates them in correct order into a single minified compressed file at runtime. This way all .js modules can be loaded with a single http request and puts an end to file clutter of .js libs and derivates (debug, minified etc.).
  * classpathishly resolve and aggregate resources (e.g. html or css snippets as used with modern javascript frameworks) into a single file at runtime.
 
-#### Resource Path 
+### Resource Path 
 
 The resource path is similar to java's classpath, however kontraktors http4k uses it to locate javascript libraries and html-snippets as used by modern js frameworks.
 
@@ -854,17 +855,17 @@ In prodmode, aggregated files are cached in memory. JavaScript are merged into a
 
 
 
-### File serving
+## File serving
 
 A js server without the ability to serve files isn't that useful, so there is shorthand API (mostly a wrap of Undertow API). In general its possible to directly access and configure Undertow instances if more specific setups are needed, it just does not make sense to build another wrapper layer.
 
-## Security
+# Security
 
-### unremotable Actor methods
+## unremotable Actor methods
 
 Actor methods annotated with "@Local" cannot be called from remote. This is implemented at receiver side in central dispatch, so there is no way of bypassing this from remote.
 
 
-### SSL 
+## SSL 
 
 (Server Side) SSL-Encryption is supported for Http and WebSocket Remoting. Client Certificate support can be added as the underlying Undertow Webserver currently used actually supports this. Subclassing the `Http4k` enables arbitrary tweaking of the Undertow configuration and setup used.
