@@ -247,9 +247,10 @@ ConnectableActor connectable =
     new WebSocketConnectable(HelloActor.class,"http://localhost:8080/hello")
         .serType(SerializerType.FSTSer);
 
-HelloActor remote = (HelloActor) connectable
-        .connect(null /*disconnect handler*/)
-        .await();
+HelloActor remote = (HelloActor) 
+    connectable
+      .connect(null /*disconnect handler*/)
+      .await();
 remote.getMyName().then( name -> {
     System.out.println(connectable.getClass().getSimpleName()+" "+name);
 });
