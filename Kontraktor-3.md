@@ -657,6 +657,17 @@ Of course these approaches can be mixed depending on the role of an actor.
 
 # Modern WebApps with JavaScript interop & Http4k
 
+**Example projects:**
+
+Simple (no dependency ressolving):
+
+https://github.com/RuedigerMoeller/kontraktor/tree/trunk/examples/http-ws-javascript
+
+SPA using dependency resolving with knockout, jquery ..
+
+https://github.com/RuedigerMoeller/kontraktor/tree/trunk/examples/spa-knockout
+
+
 ## js4k.js
 
 js4k implements an untyped actor interface to kontraktor services (actors). `actorRef.tell` sends a message fire-and-forget, `actorRef.ask` can be used for messages returning a `Promise`. Automatic callback routing works same as with kontraktor remoting.  
