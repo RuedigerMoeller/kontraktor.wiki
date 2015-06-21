@@ -568,7 +568,7 @@ public static void main(String[] args) throws InterruptedException {
 
 Although this can be useful at times, its not recommended to use this as a default pattern. It will increase network traffic and disconnects/failures are harder to handle. Best is to also prefer a peer-to-peer service/actor interface design (also better decoupling). 
 
-If `A` and `C` live in the same network, its favourable to let `B` pass a `Connectable` of `C` to `A`, so `A` could connect directly to `C`.
+If `A` and `C` live in the same network, its favourable to let `B` pass a `ConnectableActor` of `C` to `A`, so `A` could connect directly to `C`.
 
 However if network infrastructure is such that `A` cannot directly connect to `C`, then ReferenceChaining is a transparent way to make `B` act as a gateway/proxy node providing access to outside remote actors (like `C`).
 
