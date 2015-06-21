@@ -582,7 +582,7 @@ However, asynchronous programming can be hard to get used to, in addition most o
 
 Kontraktor's async primitives (Promise, Callback) automatically detect wether they are running inside an actor `DispatcherThread` or not. 
 
-E.g. `Promise.await()` invoked inside an actor does "pseudo-block" as instead of waiting, the current thread enters the actor's eventloop processing incoming messages while waiting (after each message processed, the promise state is checked).  
+E.g. `Promise.await()` invoked inside an actor does "pseudo-block" instead of blocking execution. The current (Dispatcher-)thread enters the actor's eventloop, processing incoming messages while waiting (after each message processed, the promise state is checked).  
   If `Promise.await()` is called from within an 'ordinary' java thread (no actor code), await will block the current thread until the promise result is available.
 
 So in order to avoid Promise/Callback style in ordinary multithreaded java code, just use `await()` to get de-facto synchronous calls.
