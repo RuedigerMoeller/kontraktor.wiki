@@ -976,7 +976,7 @@ In prodmode, aggregated files are cached in memory. JavaScript are merged into a
 
 ## File serving
 
-A js server without the ability to serve files isn't that useful, so there is shorthand API (mostly a wrap of Undertow API). In general its possible to directly access and configure Undertow instances if more specific setups are needed, it just does not make sense to build another wrapper layer.
+A js server without the ability to serve files isn't that useful, so there is shorthand API (mostly a wrap of Undertow API). In general its possible to directly access and configure Undertow instances if more specific setups are needed, it just does not make sense to build yet another wrapping layer.
 
 # Security
 
