@@ -64,7 +64,17 @@ As Kontraktor frees applications from networking and marshalling details, it pro
 * organic scaling. Start with a monololith and split your app as requirements grow.
 * swiss army knife for distributed applications. Expose existing software as a service within minutes via http long poll, websockets or tcp or all at once.
 * supports high performance system interconnect (high point to point message volume) as well as client server patterns (one service many clients).
-* Serve single page javascript applications using the js4k.js library.
+
+Concrete use case examples:
+
+* split fat java applications into separate JVM's to reduce GC pauses
+* replace slow + inflexible infrastructure components (e.g. message queues's) by lightweight but highly
+customizable actor nodes.
+* Distributed load tests simulating thousands of clients
+* Build single page javascript applications servers using the js4k.js library.
+* cross platform connectivity with based on (optional) Json encoding
+* generic remote deployment
+* remote logging/metrics service
 
 ## Kontraktor Artifacts
 
