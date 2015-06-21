@@ -50,7 +50,7 @@ As Kontraktor frees applications from networking and marshalling details, it pro
 * **Abstraction over 'Frameworking'**
 
   Kontraktor does not provide pre-built solutions, but helps you building solutions faster.  
-  Use Kontraktor Actors to partition your application into (potentially) distributable asynchronous services, power WebApps, thousands of clients, connect high throughput systems, built your very own SOA, microservices or HA platform.
+  Use Kontraktor Actors to partition your application into (potentially) distributable asynchronous services, power WebApps, thousands of clients, connect high throughput systems, built your very own SOA, microservice or HA platform.
 
 * **Service oriented Actors**
   
