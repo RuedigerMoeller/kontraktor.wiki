@@ -292,14 +292,17 @@ otherActor.doSomething().then( result -> {
 Kontraktor manages the thread switching for built in `Promise` and `Callback` classes. With help of `ìnThread()`, its possible to wrap any interface on-the-fly into a thread-switching callback.
   This avoids the need to deal with tricky and error prone details of concurrent state modification and rules of memory visibility as defined in the JMM.
 
+**EcmaScript Terminology**
 
-To avoid "alienation" and name clashes with javax.concurrent, Kontraktor 3's terminology is borrowed from EcmaScript 5, 6 and 7. Many public educational articles/blogs dedicated to EcmaScript's promises also apply to Kontraktor, which reduces the amount of required documentation on my side :).
+To avoid "alienation" and name clashes with `javax.concurrent`, Kontraktor 3's terminology is borrowed from EcmaScript 5, 6 and 7. Many public educational articles/blogs dedicated to EcmaScript's promises also apply to Kontraktor, which reduces the amount of required documentation on my side :).
 
 Namely:
 
  * A "Future" is called `Promise`. Kontraktor's `Promise` class is similar to Java 8's CompleteableFuture,  naming is borrowed from EcmaScript 6 Promises (with minor adaptions+extensions)
  * `Promise.then`, `Promise.catchError`, `Actors.all`, `Actors.race` like EcmaScript 6.
  * `Promise.await` (non blocking await), `Actor.yield`. Both implemented stackbased (see below on implications). 
+
+there are various implementation related reasons Kontraktor cannot use javax.concurrent implementation classes directly, however a tighter integration/bridgeing is considered in future releases.
 
 **Promise**
 
