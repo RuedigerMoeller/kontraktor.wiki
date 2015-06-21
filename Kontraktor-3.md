@@ -633,10 +633,11 @@ So here are the options to decouple kontraktor services protocol/classpath/versi
 1. **Connect via kontraktor-bare or js4k.js**. Applicable for **client/server patterns**: clients talk to the service actor using json.  
 For server side system-node interconnect, Json probably is too slow, in addition one just moves the interface agreement "into the code" as it is expecting certain json structures to receive.
 2. **Separate remoted classes from other application code**. E.g. define a protocol package + .jar artifact containing all pojos and classes part of remoted actor interfaces. Only the protocol .jar needs to be shared and kept stable accross nodes. See https://github.com/RuedigerMoeller/kontraktor/blob/trunk/examples/non-shared-classpath/common-interface/src/main/java/service/common for an example. This creates quite some  boilerplating overhead, so ensure total version and service decoupling its actually a required feature.
-3. **Recommended:** Accept the constraint and **keep your code organized** (e.g. use extra package for remoted classes). Its possible to add new methods to an actor interface without breaking compatibility, you can change the implementation of existing ones. In case datastructures have to be changed, consider creating new classes e.g. x.y.protocol.v2.MyClass extends x.y.protocol.v1.MyClass. This is sufficient to apply fixes and minor enhancements without redeployment of all nodes. Use major releases to do breaking changes.
+3. **Recommended:** Accept the constraint and **keep your code organized** (e.g. use extra package for remoted classes). Its possible to add new methods to an actor interface without breaking compatibility, you can change the implementation of existing ones. In case datastructures have to be changed, consider creating new classes e.g. `x.y.protocol.v2.MyClass extends x.y.protocol.v1.MyClass`.   
+Sufficient to apply fixes and minor enhancements without redeployment of all nodes. Use major releases to do breaking changes.
 4. **Simplest:** Always redeploy all nodes in case of software changes. Requires a short downtime or can be managed seamless with some reverse proxy (for webapps) trickery.
 
-Of course these approaches can be mixed depending on the role of a server/node.
+Of course these approaches can be mixed depending on the role of an actor.
 
 ## Modern WebApps with JavaScript interop & Http4k
 
