@@ -128,8 +128,9 @@ public class MyActor extends Actor {
 
 > **similar to other actor implementations (e.g. Microsoft Orleans), only void or `IPromise` methods are  allowed async (=public). Non-public methods are just like normal methods (synchronous).**
 
-> **Overloading is not supported** for public actor methods.
+**Overloading is not supported** for public actor methods:
 
+e.g.
 ```java
 public IPromise getNameOf(X x) { return new Promise(x.getName()); }
 public IPromise getNameOf(Y y) { return new Promise(y.getNick(); }
