@@ -659,7 +659,7 @@ Of course these approaches can be mixed depending on the role of an actor.
 
 **Example projects:**
 
-Simple (no dependency ressolving):
+Simple (no dependency resolving):
 
 https://github.com/RuedigerMoeller/kontraktor/tree/trunk/examples/http-ws-javascript
 
