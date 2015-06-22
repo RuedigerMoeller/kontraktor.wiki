@@ -818,8 +818,8 @@ Http4K.Build("localhost", 8080)
 ### encoding Pojo's such that Java understands them
 
 [FST JSon serialization](https://github.com/RuedigerMoeller/fast-serialization/wiki/JSON-serialization)
-has a deterministic way how java objects are serialized to json. While this is convenient on the java side,
-it can be somewhat clumsy for javascript. Therefore js4k simplifies json objects by flattening them and
+serializes objects to json in a deterministic way. While this is convenient on the java side,
+it can be somewhat clumsy for javascript sclients. Therefore js4k simplifies json objects by flattening them and
 putting a _type property to denote the original java type.
 
 Naturally, when talking to the server, its necessary to create json structures which are understood by the
