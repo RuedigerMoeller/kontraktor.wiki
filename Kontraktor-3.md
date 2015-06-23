@@ -649,7 +649,7 @@ There is no suitable default solution for recovering a disconnect to a remote ac
 
 Advanced mechanisms such as acknowledged message transfer have to be added at application level (e.g. sequence important messages or let them be acknoledged by the receiver).
 
-`Server` role actors can listen to clients disconnecting by implementing the `RemotedActor` interface:
+Published Actors can listen to clients disconnecting by implementing the `RemotedActor` interface:
 e.g.:
 ```java
 public class MyHttpAppSession extends Actor<MyHttpAppSession> implements RemotedActor {
