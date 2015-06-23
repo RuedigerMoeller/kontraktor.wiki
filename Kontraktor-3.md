@@ -644,7 +644,27 @@ public IPromise<String> get( final String url ) {
 
 ## handling failure
 
+When connecting a remote actor, `connect` method should be given a callback which is fired on disconnect.
+There is no suitable default solution for recovering a disconnect to a remote actor. Because its undefined which messages actually have reached the remote actor, most of the time a stop actor + reset + reconnect will be the only available option.
+
+Advanced mechanisms such as acknowledged message transfer have to be added at application level (e.g. sequence important messages or let them be acknoledged by the receiver).
+
+`Server` role actors can listen to clients disconnecting by implementing the `RemotedActor` interface:
+e.g.:
+```java
+public class MyHttpAppSession extends Actor<MyHttpAppSession> implements RemotedActor {
+[...]
+    @Override
+    public void hasBeenUnpublished() {
+        app.clientClosed(self());
+        self().stop();
+    }
+}
+```
+
 ## Actor Lifecycle
+
+Creation of an actor immediately starts it. `Actor.stop()` stops the actor. If there are no other Actors run by the associated DispatcherThread, the DispatcherThread will terminate.
 
 ## Queue sizes, blocking options
 
