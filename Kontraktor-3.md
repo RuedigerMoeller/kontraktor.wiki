@@ -1069,8 +1069,8 @@ public static interface LogWrapper {
 
 There are none. Everything is configured using builder style API. Imo it does not make sense
 to provide a huge configuration layer allowing to modify everything and the kitchen sink. You as
-an application developer want to control what can be changed by operation engineers, what you figure
-out automatically and what settings are untouchable for operators.
+an application developer want to control what what to figure
+out automatically, what can be changed and what is untouchable for operation engineers.
 
 It a matter of minutes to create KSon config support from a (strongly typed) corresponding class.
 see: https://github.com/RuedigerMoeller/fast-serialization/wiki/KSon
