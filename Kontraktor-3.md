@@ -24,7 +24,7 @@ Table of Contents
     * [Resource Path](#resource-path)
   * [File serving](#file-serving)
 * [Logging](#logging)
-* What about configuration files ? (#what-about-configuration-files-)
+* [What about configuration files ?](#what-about-configuration-files-)
 * [Security](#security)
   * [unremotable Actor methods](#unremotable-actor-methods)
   * [SSL](#ssl)
