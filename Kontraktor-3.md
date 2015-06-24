@@ -1072,7 +1072,7 @@ to provide a huge configuration layer allowing to modify everything and the kitc
 an application developer want to control what to figure
 out automatically, what can be changed and what is untouchable for operation engineers.
 
-It a matter of minutes to create KSon config support from a (strongly typed) corresponding class.
+It's a matter of minutes to create KSon config support from a (strongly typed) corresponding class.
 see: https://github.com/RuedigerMoeller/fast-serialization/wiki/KSon
 
 
