@@ -521,7 +521,9 @@ System.out.println("** login complete: "+session+" **");
 
 The client now holds two remote references: `myApp` and `session`.
 
-using js4k.js typeless actor client code. Actor messages are sent using `tell` for fire and forget,
+**using js4k.js typeless actor client code**
+
+Actor messages are sent using `tell` for fire and forget,
 `ask` for request/response, any javascript function passed as parameter to `tell(),ask()` is translated into a `Callback` at server side:
 ```javascript
 jsk.connect("ws://localhost:8080/ws","WS")
