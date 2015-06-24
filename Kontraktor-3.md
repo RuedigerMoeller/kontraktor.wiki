@@ -1000,6 +1000,17 @@ In prodmode, aggregated files are cached in memory. JavaScript are merged into a
 
 A js server without the ability to serve files isn't that useful, so there is shorthand API (mostly a wrap of Undertow API). In general its possible to directly access and configure Undertow instances if more specific setups are needed, it just does not make sense to build yet another wrapping layer.
 
+# Logging
+
+Kontraktor does not bring its own logger. It asynchronously logs to sysout by default (Log actor).
+Plug in your favourite logging api by setting `Log.Lg.setLogWrapper(yourLogWrapper)` at app startup.
+
+```java
+public static interface LogWrapper {
+    public void msg(Thread t, int level, Object source, Throwable ex, String msg);
+}
+```
+
 # Security
 
 ## unremotable Actor methods
