@@ -316,12 +316,12 @@ there are various implementation related reasons Kontraktor cannot use JDK 8's j
   * `new Promise("hello")` - promise is immediately ressolved
   * `new Promise(null,"error")` - promise is immediately rejected
 
-The caller side adds can then add a callback using `then( result -> .. )`. Note that Kontraktor handles the case where the result/error is available before the callback has been added. Both resolving and registering a callback using `then` (+ derivates like `thenAnd`, `onError`, `onTimeout`, ..) can be arbitrary delayed.
+The caller side then adds a callback using `then( result -> .. )`. Note that Kontraktor handles the case where the result/error is available before the callback has been added. Both resolving and registering a callback using `then` (+ derivates like `thenAnd`, `onError`, `onTimeout`, ..) can be arbitrary delayed.
 
 
-I'll try to give a brief explanation:
+Though there are many blogs and articles (of varying quality), i'll try to give a brief explanation for the two major async primitives:
 
-A **`Callback`** is a lambda function created at caller side and then passed to another actor. The receiving actor then can send an arbitrary amount of objects to the caller until it "closes" by signaling no further data will be sent. It works like a streaming channel. 
+A **`Callback`** is a lambda function created at caller side and then passed to another actor. The receiving actor then can send an arbitrary amount of objects to the caller until it "closes" by signaling no further data will be sent. It works like a streaming channel. (Actually a callback is transformed into a message put to the mailbox of the caller, so the callback method is executed in the thread of the caller). 
 
 Implementation in Actor subclass. (can run remote)
 ```java
@@ -391,7 +391,7 @@ This reduces the amount of nesting when using asynchronous API.
 
 A **`Spore`** is a snippet of code sent to and processed by the receiver (remotely or inside the thread of another actor). This enables to "send code" to a remote actor, let it work on remote data and stream results back to the callee (=sender).
 
-**`Actor.current()`** delivers the currently active actor. As the Actor class implements the `Executor` interface, this can be used to execute code on the actor's thread. It throws an exception of called from outside actor code. Use `Actor.inside()` to find out if running inside an Actor thread.
+**`Actor.current()`** delivers the currently active actor. As the Actor class implements the `Executor` interface, this can be used to execute code on the actor's thread. It throws an exception if called from outside actor code. Use `Actor.inside()` to find out if running inside an Actor thread.
 
 **`Actor.delayed(timeMs,Runnable)`** executes given runnable delayed on the actor's thread.
 
