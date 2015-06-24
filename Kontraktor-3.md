@@ -24,6 +24,7 @@ Table of Contents
     * [Resource Path](#resource-path)
   * [File serving](#file-serving)
 * [Logging](#logging)
+* What about configuration files ? (#what-about-configuration-files-)
 * [Security](#security)
   * [unremotable Actor methods](#unremotable-actor-methods)
   * [SSL](#ssl)
@@ -1064,6 +1065,17 @@ public static interface LogWrapper {
     public void msg(Thread t, int level, Object source, Throwable ex, String msg);
 }
 ```
+# What about configuration files ? 
+
+There are none. Everything is configured using builder style API. Imo it does not make sense
+to provide a huge configuration layer allowing to modify everything and the kitchen sink. You as
+an application developer want to control what can be changed by operation engineers, what you figure
+out automatically and what settings are untouchable for operators.
+
+It a matter of minutes to create KSon config support from a (strongly typed) corresponding class.
+see: https://github.com/RuedigerMoeller/fast-serialization/wiki/KSon
+
+
 
 # Security
 
