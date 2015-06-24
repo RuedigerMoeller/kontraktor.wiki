@@ -995,8 +995,6 @@ in devmode, the files + snippets are built and aggregated with each request, so 
 
 In prodmode, aggregated files are cached in memory. JavaScript are merged into a single file, which then gets minified and compressed (once per server start). This way you don't need to maintain debug and .min.js versions of files, in addition compressing over all .js files is more efficient. Even large code bases using many libs reduce to some 100-200kb and are loaded with a single request.
 
-## Logging
-
 ## File serving
 
 A js server without the ability to serve files isn't that useful, so there is shorthand API (mostly a wrap of Undertow API). In general its possible to directly access and configure Undertow instances if more specific setups are needed, it just does not make sense to build yet another wrapping layer.
