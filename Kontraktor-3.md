@@ -727,6 +727,38 @@ public IPromise<MyHttpAppSession> login( String user, String pwd ) {
 }
 ```
 
+**backpressure, yielding**
+
+As an actor is run by a single thread, operations doing a large amount of work can be problematic, 
+as meanwhile your mailbox gets full (as its not polled because your routine occupies the thread). Once your
+mailbox is full other actors get stuck/blocked in turn blocking your operation. Yes, actors can also deadlock.
+
+Kontraktor provides some pragmatic help:
+
+`yield()` calls the eventloop and processes all messages.
+`isMailboxPressured()` returns true if your mailbox if half full (similar `isCallbackQueuePressured()`).
+
+A typical example is a synthetic benchmark, where you want to send out 10 million messages to a remote actor.
+As you can put messages faster to the mailbox queue than they can get remoted/sent, one piles up a huge amount of pending messages which consume memory and finally the mailbox will be full and block.
+
+Example how this is solved (from remoting benchmark github repo):
+
+```java
+public IPromise benchAskSum() {
+    server.print("benchAskSum START"); // remote print ..
+    for ( int i = 0; i < NUM_MSG; i++ ) {
+        while ( server.isMailboxPressured() )
+            yield(); // nonblocking wait. else actor thread gets stuck as messages queue up massively
+        server.askSum(i, i + 1);
+    }
+    server.print("benchAskSum DONE");
+    Log.Info(this,"Done");
+    return resolve();
+}
+```
+Note that yield() just jumps into message polling an returns once the queue is empty. No thread is blocked.
+>**if yield() is called from non actor code, it's a NOP**
+
 ## Classpath and distributed deployment
 
 As kontraktor uses (fast-)serialization for marshalling/unmarshalling, distributed actor systems are version coupled: Each Node requires all classes involved in communication (sent inbetween remoted actors) in its classpath.
