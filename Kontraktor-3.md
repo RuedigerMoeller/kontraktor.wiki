@@ -671,6 +671,61 @@ Creation of an actor immediately starts it. `Actor.stop()` stops the actor. If t
 
 ## Queue sizes, blocking options
 
+By default each actor gets its own thread and a default queue size (32_000). Its possible (and necessary) to increase or decrease the queue size when creating an Actor. E.g. a Server facade serving many connections might want to have a queue of 256_000 elements, an Actor representing a web user session only needs a small queue of say 1000 (this is of importance when having thousands of session actors [see spa-knockout example]). 
+
+```java
+MyActor act = Actors.AsActor(MyActor.class, [QUEUE SIZE]);
+```
+
+If an actor queue is full, actors / threads trying to send messages to it are blocked (after 5 seconds a warning is logged). In case of a 'facade-role' actor dispatching to thousands of session actors, this is unwanted, frequently the client has just disconnected, so messages cannot be forwarded anymore.  
+Therefore on can set `act.setThrowExWhenBlocked(true);` so the sender gets an exception thrown instead of being stuck.
+
+The alternative to blocking is unlimited queue growth leading to performance degradation, self re-inforced more queue growth until out of memory. In addition linked list's do not perform too well (pointer chaising, cache misses). Kontraktor does not support that.
+
+**Scheduling**
+
+One can assign a scheduler to an actor at creation time. Either by creating a scheduler explicitely
+like
+
+```java
+SimpleScheduler sched = new SimpleScheduler(DefaultQSize);
+MyActor act = Actors.AsActor(MyActor.class, sched);
+MyActor act1 = Actors.AsActor(MyActor.class, sched);
+```
+`act`,`act1` will be run on the same thread and inherit the default queue size of the scheduler.
+
+Example for super simple load balancing (random assignment) from a web app server:
+
+```java
+public class MyServer extends Actor<MyServer> {
+[...]
+Scheduler clientThreads[];
+
+public void init() {
+    clientThreads = new Scheduler[]{
+        new SimpleScheduler(CLIENT_QSIZE),
+        new SimpleScheduler(CLIENT_QSIZE),
+        new SimpleScheduler(CLIENT_QSIZE),
+        new SimpleScheduler(CLIENT_QSIZE),
+    };
+    Thread.currentThread().setName("MyServer Dispatcher");
+}
+
+public IPromise<MyHttpAppSession> login( String user, String pwd ) {
+
+    // create new session and assign it a random scheduler (~thread). 
+    // Note that with async nonblocking style
+    // one thread will be sufficient most of the time. 
+    // For computing intensive apps increase clientThreads to like 2-4.
+    // This means you need to delegate any blocking operation outside of an actors thread
+
+    int random = (int) (Math.random() * clientThreads.length);
+    MyHttpAppSession sess = AsActor(MyHttpAppSession.class,clientThreads[random]);
+}
+[...]
+}
+```
+
 ## Classpath and distributed deployment
 
 As kontraktor uses (fast-)serialization for marshalling/unmarshalling, distributed actor systems are version coupled: Each Node requires all classes involved in communication (sent inbetween remoted actors) in its classpath.
