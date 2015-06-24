@@ -624,10 +624,10 @@ example: *Use `exec()` to fetch an URL content using thread blocking API*
 public IPromise<String> get( final String url ) {
     Promise<String> content = new Promise();
     exec( () -> {
-        // here goes the blocking code snippet
+        // here goes the blocking code snippet (runs in threadpool thread)
         return new Scanner(new URL(url).openStream(), "UTF-8").useDelimiter("\\A").next();
     }).then( (result, error) -> {
-        content.complete(result, error);
+        content.complete(result, error); // runs in actor thread
     });
     return content;
 }
@@ -647,9 +647,9 @@ public IPromise<String> get( final String url ) {
 ## handling failure
 
 When connecting a remote actor, `connect` method should be given a callback which is fired on disconnect.
-There is no suitable default solution for recovering a disconnect to a remote actor. Because its undefined which messages actually have reached the remote actor, most of the time a stop actor + reset + reconnect will be the only available option.
+There is no catch all solution for recovering a disconnect to a remote actor. Because its undefined which messages actually have reached the remote actor, most of the time a stop actor + reset + reconnect will be the only available option.
 
-Advanced mechanisms such as acknowledged message transfer have to be added at application level (e.g. sequence important messages or let them be acknoledged by the receiver).
+Advanced mechanisms such as acknowledged message transfer have to be added at application level (e.g. sequence important messages or let them be acknowledged by the receiver).
 
 Published Actors can listen to clients disconnecting by implementing the `RemotedActor` interface:
 e.g.:
@@ -678,7 +678,7 @@ In order to update a single node only, care has to be taken not to change classe
 
 Popular belief is, that this is a serialization specific problem, however if one thinks about it: 
 
-*Any systems communicating need an agreement about the structure of data they exchange*. 
+*Systems communicating need an agreement about the structure of data they exchange*. 
 
 If binary formats such as protocol buffers are used, one needs to share the message definition files, for json its common to have the agreement "in the code" (probably the worst option longterm).
 
