@@ -756,7 +756,7 @@ public IPromise benchAskSum() {
     return resolve();
 }
 ```
-Note that yield() just jumps into message polling an returns once the queue is empty. No thread is blocked.
+Note that yield() just jumps into message polling and returns once the queue is empty. No thread is blocked.
 >**if yield() is called from non actor code, it's a NOP**
 
 ## Classpath and distributed deployment
