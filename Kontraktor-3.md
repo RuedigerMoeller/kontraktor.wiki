@@ -736,7 +736,7 @@ mailbox is full other actors get stuck/blocked in turn blocking your operation. 
 Kontraktor provides some pragmatic help:
 
 `yield()` calls the eventloop and processes all messages.
-`isMailboxPressured()` returns true if your mailbox if half full (similar `isCallbackQueuePressured()`).
+`isMailboxPressured()` returns true if your mailbox is half full (similar `isCallbackQueuePressured()`).
 
 A typical example is a synthetic benchmark, where you want to send out 10 million messages to a remote actor.
 As you can put messages faster to the mailbox queue than they can get remoted/sent, one piles up a huge amount of pending messages which consume memory and finally the mailbox will be full and block.
