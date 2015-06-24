@@ -678,7 +678,7 @@ MyActor act = Actors.AsActor(MyActor.class, [QUEUE SIZE]);
 ```
 
 If an actor queue is full, actors / threads trying to send messages to it are blocked (after 5 seconds a warning is logged). In case of a 'facade-role' actor dispatching to thousands of session actors, this is unwanted, frequently the client has just disconnected, so messages cannot be forwarded anymore.  
-Therefore on can set `act.setThrowExWhenBlocked(true);` so the sender gets an exception thrown instead of being stuck.
+Therefore one can use `act.setThrowExWhenBlocked(true);` so the sender gets an exception thrown instead of being stuck.
 
 The alternative to blocking is unlimited queue growth leading to performance degradation, self re-inforced more queue growth until out of memory. In addition linked list's do not perform too well (pointer chaising, cache misses). Kontraktor does not support that.
 
