@@ -23,6 +23,7 @@ Table of Contents
   * [DependencyResolver](#dependencyresolver)
     * [Resource Path](#resource-path)
   * [File serving](#file-serving)
+* [Logging](#logging)
 * [Security](#security)
   * [unremotable Actor methods](#unremotable-actor-methods)
   * [SSL](#ssl)
