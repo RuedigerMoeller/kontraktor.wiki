@@ -231,6 +231,8 @@ public class HelloActor extends Actor<HelloActor> {
             .port(6789)
             .serType(SerializerType.FSTSer)
             .publish();
+
+        // there is also TCPPublisher - blocking IO, but highest throughput if few clients.
     }
 }
 ```
