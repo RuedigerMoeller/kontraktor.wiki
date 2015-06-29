@@ -1,3 +1,3 @@
 Welcome to the kontraktor wiki!
 
-check bar to the right ..
+### [Kontraktor 3 Documentation](https://github.com/RuedigerMoeller/kontraktor/wiki/Kontraktor-3)
