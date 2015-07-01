@@ -868,6 +868,33 @@ The sample won't work out as expected. The `Pitfall` class will get serialized. 
 
 **This limitation does not apply to Actor References**. These can be embedded deep into an object graph and still remoting and thread redirection mechanics will work out as expected.
 
+** Workarounds ? **
+
+Its possible to break down parameters containing embedded async primitives in case to provide
+a clean and simple interface, however this is advanced stuff and requires some understanding of kontraktor's internal mechanics.
+
+Outline: Mark `doSomething( new Pitfall )` as `@CallersideMethod` so its executed synchronously/at remote.
+Then decompose the Pitfall instance to plain signatures e.g.
+```java
+@CallersideMethod public void doSomething( Pitfall pitfall ) {
+   // executed at receiver side, now decompose to primitives and
+   // properly callback remote sender
+   __doSomething( pitfall.cb, pitfall.aPromise );
+}
+
+public void __doSomething( Callback pitfallCB, IPromise pitfallPromise ) {
+    // executed at sender side with proper remote forwarding  
+}
+```
+
+an example can be found in kontrakor's (remoteable) implementation of the reactive streams spec.
+This can be tricky, so stick to simple actor method signatures by putting async primitves onto the an async method's signature. It's not a hard restriction in practice, but more a matter of reduced aestethics.
+
+**Possible improvements in the future**
+
+Main reason for the restriction come from functional interfaces. If Callback could be made an abstract class, it could be recognized and handled by serialization for remote case, for local case thread switching transformations could be done dynamically. However lambda syntax cannot be applied to classes with a single abstract method. Maybe some advanced trickery with default method's can solve this for future releases of kontraktor.
+
+
 
 # Design advice
 
