@@ -791,6 +791,27 @@ Sufficient to apply fixes and minor enhancements without redeployment of all nod
 
 Of course these approaches can be mixed depending on the role of an actor.
 
+# Design advice
+
+If you have used or read about other actor systems, notice that Kontraktor has a different approach.
+
+* Kontraktor favours a course grained Actor design. Its primary target is to partition applications into distributable/separatable async components. Think of a kontraktor Actor more like a Node.js instance or something like Dart's Isolates. You'll be astonished what can be done on a single thread with nonblocking programming/app design.
+
+* Replace threads by actors (not classes).
+* Frequently an app will consist of <10 Actors, often only 1.
+* There are patterns where creation of many actors (sharing a handful of threads) makes sense:
+  * 'Sessions' in a server role actor having many clients (see HttpApp examples), each represented by an Actor instance.
+  * Simulation alike applications. 
+  * need to reduce queue sizes (default is 32k) when running many actors
+
+Reasoning: 
+* Asynchronous programs can be hard to debug and understand, so limit async programming to the most rewarding use cases (remote messaging, bulkheading, simplify complex multithreading).
+* Fine grained Actor design creates significant performance overhead as many method calls are replaced by messages then.
+* Kontraktor aims for a deterministic threading model (messages are not scheduled on a pool or a similar automatic machinery). This is less ambitious in favour of simplicity and easier reasoning. It has advantages, e.g. promise callbacks are executed on the sending actor's thread (low risk of accidental concurrency). One can "close over actor state" safely. Execution is mostly single threaded resulting in excellent serial performance, without negative drawbacks to scalability/concurrent processing. Scale out is then done by intent, not automatic. 
+
+"Experimentation" with real world teams and applications made me choose this model (kontraktor 1.0 was simple, 2.0 had a complex autoscaling scheduler, with 3.0 is simple again).
+
+
 # Modern WebApps with JavaScript interop & Http4k
 
 **Example projects:**
