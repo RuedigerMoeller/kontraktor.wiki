@@ -888,6 +888,8 @@ public void __doSomething( Callback pitfallCB, IPromise pitfallPromise ) {
 an example can be found in kontrakor's (remoteable) implementation of the reactive streams spec.
 This can be tricky, so stick to simple actor method signatures by putting async primitves onto the an async method's signature. It's not a hard restriction in practice, but more a matter of reduced aestethics.
 
+Another possibility would be the use of `inThread( Callback )` .. just have to try this myself, in theory it should work out :).
+
 **Possible improvements in the future**
 
 Main reason for the restriction come from functional interfaces. If Callback could be made an abstract class, it could be recognized and handled by serialization for remote case, for local case thread switching transformations could be done dynamically. However lambda syntax cannot be applied to classes with a single abstract method. Maybe some advanced trickery with default method's can solve this for future releases of kontraktor.
