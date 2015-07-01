@@ -846,12 +846,10 @@ public class OtherActor extends Actor<OtherActor> {
 
 public class SendingActor extends Actor<..> {
 
-HashMap plainMap = new HashMap();      // <= This
-Callback sampleCallback = (res,err) -> {
-   plainMap.put( "No", "i am a production killer" );
-};
-Promise pitfallPromise = res -> { .. };
-otherActor.doSomething( new Pitfall(res, sampleCallback) );
+HashMap plainMap = new HashMap();
+Callback mycb = (res,err) -> plainMap.put( "No", "production killer" );
+Promise myprom = res -> { .. };
+otherActor.doSomething( new Pitfall(myprom, mycb) );
 
 }
 ```
