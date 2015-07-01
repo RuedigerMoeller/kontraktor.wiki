@@ -16,6 +16,7 @@ Table of Contents
   * [Actor Lifecycle](#actor-lifecycle)
   * [Queue sizes, blocking options](#queue-sizes-blocking-options)
   * [Classpath and distributed deployment](#classpath-and-distributed-deployment)
+* [Design advice](#design-advice)
 * [Modern WebApps with JavaScript interop &amp; Http4k](#modern-webapps-with-javascript-interop--http4k)
   * [js4k.js](#js4kjs)
      * [encoding Pojo's such that Java understands them](#encoding-pojos-such-that-java-understands-them)
