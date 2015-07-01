@@ -16,6 +16,7 @@ Table of Contents
   * [Actor Lifecycle](#actor-lifecycle)
   * [Queue sizes, blocking options](#queue-sizes-blocking-options)
   * [Classpath and distributed deployment](#classpath-and-distributed-deployment)
+  * [Limits of automatism](#limits-of-automatism)
 * [Design advice](#design-advice)
 * [Modern WebApps with JavaScript interop &amp; Http4k](#modern-webapps-with-javascript-interop--http4k)
   * [js4k.js](#js4kjs)
@@ -791,6 +792,82 @@ Sufficient to apply fixes and minor enhancements without redeployment of all nod
 4. **Simplest:** Always redeploy all nodes in case of software changes. Requires a short downtime or can be managed seamless with some reverse proxy (for webapps) trickery.
 
 Of course these approaches can be mixed depending on the role of an actor.
+
+##Limits of automatism
+
+Its very important to understand both scheduling and remoting only scan and transform
+the signature of an async method. E.g. if a Callback or Promise is passed as an argument from one
+Actor to another, kontraktor automatically will create a wrapper such that callback invocations done in a foreign thread will result in an event on the calback queue of a sender (thread safe callbacks).  
+Similar, if the same call is done on a remote reference, a remote forwarding wrapper will be generated such that invocation of a callback (or promise resolve) will we transmitted over the network to the receiver.
+
+**These transformations are not applied to embedded objects**, as this would require kontraktor to iterate the full object graph of each parameter of an async method call (too slow). For remoting full traversal is performed anyway, so it **could** be done there, but its more important to have identical behaviour regardless wether an actor is remote or not.
+
+Example:
+```java
+public class OtherActor extends Actor<OtherActor> {
+    public IPromise doSomething( Callback cb ) {
+        cb.stream("A"); cb.stream("B"); cb.finish();
+    }
+}
+
+public class SendingActor extends Actor<..> {
+
+HashMap plainMap = new HashMap();      // <= This
+Callback sampleCallback = (res,err) -> {
+   // some code                           <= This
+};
+otherActor.doSomething( sampleCallback ).then( result -> {
+   plainMap.put( "Yes", "you can" );   // and this run in the sender Actor's thread !
+});
+
+}
+```
+If `OtherActor` and `SendingActor` run on different machines, this will be transparent. 
+Note that thread safe callbacks/promises are a unique feature of kontraktor. Though it
+might seem a mere detail, in practice this has big implications as accidental multithreading
+does not immediately fail. In most cases, related errors and data corruption show up under load/scale out conditions. Expensive production failures and long winded debug session put a big price tag on this one.
+
+So now for the pitfall:
+```java
+public class PitFall implements Serializable {
+    public PitFall( Promise p, Callback cb ) { .... }
+    Promise aPromise;
+    Callback cb;
+}
+
+public class OtherActor extends Actor<OtherActor> {
+    public void doSomething( Pitfall pitfall ) {
+        pitfall.cb.stream("I'll come in a foreign thread"); 
+        pitfall.cb.stream("I'll come in a foreign thread"); 
+        pitfall.cb.finish();
+        pitFall.aPromise.resolve("I'll come in a foreign thread");
+    }
+}
+
+public class SendingActor extends Actor<..> {
+
+HashMap plainMap = new HashMap();      // <= This
+Callback sampleCallback = (res,err) -> {
+   plainMap.put( "No", "i am a production killer" );
+};
+Promise pitfallPromise = res -> { .. };
+otherActor.doSomething( new Pitfall(res, sampleCallback) );
+
+}
+```
+**Implications for local (not remoted) execution:**
+
+As the instrumentation does not perform a deep scan (too expensive) of parameter objects,
+the callback's will be called in the thread of the receiver (e.g. `OtherActor`). So if callback code
+modifies internal actor state in `SendingActor`, synchronization is required as we have concurrent
+access to shared data now.
+
+**Implications for remoted execution:**
+
+The sample won't work out as expected. The `Pitfall` class will get serialized. If a callback is invoked, nothing (or an exception) will happen as the callbacks have not been replaced by "network forwarding" wrappers. Remote side is actually operating on a plain copy of the `Pitfall`instance.
+
+**This limitation does not apply to Actor References**. These can be embedded deep into an object graph and still remoting and thread redirection mechanics will work out as expected.
+
 
 # Design advice
 
