@@ -282,7 +282,7 @@ Each Actor is assigned a thread ("`DispatcherThread`"), however many actors can 
 
 The size of the mailbox queue is bounded. If the queue is full because of overload, sender gets blocked or optionally gets an exception thrown. The mailbox queue size can be set when creating an actor.
 
-**calback queue**
+**callback queue**
 
 Similar to other eventloop systems, Kontraktor provides 2 queues per Actor: mailbox and callback queue. The callback queue has higher priority.
 
@@ -797,7 +797,7 @@ Of course these approaches can be mixed depending on the role of an actor.
 
 Its very important to understand both scheduling and remoting only scan and transform
 the signature of an async method. E.g. if a Callback or Promise is passed as an argument from one
-Actor to another, kontraktor automatically will create a wrapper such that callback invocations done in a foreign thread will result in an event on the calback queue of a sender (thread safe callbacks).  
+Actor to another, kontraktor automatically will create a wrapper such that callback invocations done in a foreign thread will result in an event on the callback queue of a sender (thread safe callbacks).  
 Similar, if the same call is done on a remote reference, a remote forwarding wrapper will be generated such that invocation of a callback (or promise resolve) will we transmitted over the network to the receiver.
 
 **These transformations are not applied to embedded objects**, as this would require kontraktor to iterate the full object graph of each parameter of an async method call (too slow). For remoting full traversal is performed anyway, so it **could** be done there, but its more important to have identical behaviour regardless wether an actor is remote or not.
