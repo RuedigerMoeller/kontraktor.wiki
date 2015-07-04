@@ -87,6 +87,8 @@ customizable actor nodes.
 
 ## Kontraktor Artifacts
 
+[cut and paste maven dependencies](http://ruedigermoeller.github.io/kontraktor/#maven)
+
 | artifact  | functionality | platform |
 |---|---|---|
 | kontraktor-core | actor implementation + TCP remoting  | Java 8  |
