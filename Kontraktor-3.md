@@ -630,6 +630,28 @@ remote.getMyName().then( name -> {
 
 ## How to publish as server and connect as client
 
+All implementors of ActorPublisher can be used to "publish" and Actor on the network.
+
+```java
+ActorPublisher (org.nustaq.kontraktor.remoting.base)
+  WebSocketPublisher (org.nustaq.kontraktor.remoting.websockets)
+  TCPNIOPublisher (org.nustaq.kontraktor.remoting.tcp)
+    TCPPublisher (org.nustaq.kontraktor.remoting.tcp)
+  HttpPublisher (org.nustaq.kontraktor.remoting.http)
+```
+
+All implementors of ConnectableActor can be used to connect to a remote actor ("facade").
+
+```java
+ConnectableActor (org.nustaq.kontraktor.remoting.base)
+  TCPConnectable (org.nustaq.kontraktor.remoting.tcp)
+  LocalConnectable (org.nustaq.kontraktor.remoting.base)
+  HttpConnectable (org.nustaq.kontraktor.remoting.http)
+  WebSocketConnectable (org.nustaq.kontraktor.remoting.websockets)
+```
+
+for http/websockets there is also `Http4k` class offering file-serving and automatic js script aggregation
++ minification
 
 ## Remote References
 
