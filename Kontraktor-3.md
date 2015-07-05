@@ -577,35 +577,6 @@ public IPromise benchAskSum() {
 Note that yield() just jumps into message polling and returns once the queue is empty. No thread is blocked.
 >**if yield() is called from non actor code, it's a NOP**
 
-## Classpath and distributed deployment
-
-As kontraktor uses (fast-)serialization for marshalling/unmarshalling, distributed actor systems are version coupled: Each Node requires all classes involved in communication (sent inbetween remoted actors) in its classpath.
-
-In order to update a single node only, care has to be taken not to change classes which are part of the protocol.
-
-Popular belief is, that this is a serialization specific problem, however if one thinks about it: 
-
-*Systems communicating need an agreement about the structure of data they exchange*. 
-
-If binary formats such as protocol buffers are used, one needs to share the message definition files, for json its common to have the agreement "in the code" (probably the worst option longterm).
-
-**Technical background**
-
-Kontraktor's remoting works via reflection, its possible to use kind of ducktyping. As long a method can be found on receiver side, it will be invoked.   
-This way its possible to add methods (=messages) to an Actors interface without having to update existing remote deployments. However classes part of parameters in an actors public remote method need stay compatible. 
-
-**Options**
-
-So here are the options to decouple kontraktor services protocol/classpath/versioning wise:
-
-1. **Connect via kontraktor-bare or js4k.js**. Applicable for **client/server patterns**: clients talk to the service actor using json.  
-For server side system-node interconnect, Json probably is too slow, in addition one just moves the interface agreement "into the code" as it is expecting certain json structures to receive.
-2. **Separate remoted classes from other application code**. E.g. define a protocol package + .jar artifact containing all pojos and classes part of remoted actor interfaces. Only the protocol .jar needs to be shared and kept stable accross nodes. See https://github.com/RuedigerMoeller/kontraktor/blob/trunk/examples/non-shared-classpath/common-interface/src/main/java/service/common for an example. This creates quite some  boilerplating overhead, so ensure total version and service decoupling its actually a required feature.
-3. **Recommended:** Accept the constraint and **keep your code organized** (e.g. use extra package for remoted classes). Its possible to add new methods to an actor interface without breaking compatibility, you can change the implementation of existing ones. In case datastructures have to be changed, consider creating new classes e.g. `x.y.protocol.v2.MyClass extends x.y.protocol.v1.MyClass`.   
-Sufficient to apply fixes and minor enhancements without redeployment of all nodes. Use major releases to do breaking changes.
-4. **Simplest:** Always redeploy all nodes in case of software changes. Requires a short downtime or can be managed seamless with some reverse proxy (for webapps) trickery.
-
-Of course these approaches can be mixed depending on the role of an actor.
 
 
 # Distributed Actors
@@ -897,6 +868,35 @@ Another possibility would be the use of `inThread( Callback )` .. just have to t
 
 Main reason for the restriction come from functional interfaces. If Callback could be made an abstract class, it could be recognized and handled by serialization for remote case, for local case thread switching transformations could be done dynamically. However lambda syntax cannot be applied to classes with a single abstract method. Maybe some advanced trickery with default method's can solve this for future releases of kontraktor.
 
+## Classpath and distributed deployment
+
+As kontraktor uses (fast-)serialization for marshalling/unmarshalling, distributed actor systems are version coupled: Each Node requires all classes involved in communication (sent inbetween remoted actors) in its classpath.
+
+In order to update a single node only, care has to be taken not to change classes which are part of the protocol.
+
+Popular belief is, that this is a serialization specific problem, however if one thinks about it: 
+
+*Systems communicating need an agreement about the structure of data they exchange*. 
+
+If binary formats such as protocol buffers are used, one needs to share the message definition files, for json its common to have the agreement "in the code" (probably the worst option longterm).
+
+**Technical background**
+
+Kontraktor's remoting works via reflection, its possible to use kind of ducktyping. As long a method can be found on receiver side, it will be invoked.   
+This way its possible to add methods (=messages) to an Actors interface without having to update existing remote deployments. However classes part of parameters in an actors public remote method need stay compatible. 
+
+**Options**
+
+So here are the options to decouple kontraktor services protocol/classpath/versioning wise:
+
+1. **Connect via kontraktor-bare or js4k.js**. Applicable for **client/server patterns**: clients talk to the service actor using json.  
+For server side system-node interconnect, Json probably is too slow, in addition one just moves the interface agreement "into the code" as it is expecting certain json structures to receive.
+2. **Separate remoted classes from other application code**. E.g. define a protocol package + .jar artifact containing all pojos and classes part of remoted actor interfaces. Only the protocol .jar needs to be shared and kept stable accross nodes. See https://github.com/RuedigerMoeller/kontraktor/blob/trunk/examples/non-shared-classpath/common-interface/src/main/java/service/common for an example. This creates quite some  boilerplating overhead, so ensure total version and service decoupling its actually a required feature.
+3. **Recommended:** Accept the constraint and **keep your code organized** (e.g. use extra package for remoted classes). Its possible to add new methods to an actor interface without breaking compatibility, you can change the implementation of existing ones. In case datastructures have to be changed, consider creating new classes e.g. `x.y.protocol.v2.MyClass extends x.y.protocol.v1.MyClass`.   
+Sufficient to apply fixes and minor enhancements without redeployment of all nodes. Use major releases to do breaking changes.
+4. **Simplest:** Always redeploy all nodes in case of software changes. Requires a short downtime or can be managed seamless with some reverse proxy (for webapps) trickery.
+
+Of course these approaches can be mixed depending on the role of an actor.
 
 # Design advice
 
