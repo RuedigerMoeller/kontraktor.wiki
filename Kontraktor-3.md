@@ -630,7 +630,7 @@ remote.getMyName().then( name -> {
 
 ## How to publish as server and connect as client
 
-All implementors of ActorPublisher can be used to "publish" and Actor on the network.
+All implementors of `ActorPublisher` can be used to "publish" an Actor on the network.
 
 ```java
 ActorPublisher (org.nustaq.kontraktor.remoting.base)
@@ -640,7 +640,7 @@ ActorPublisher (org.nustaq.kontraktor.remoting.base)
   HttpPublisher (org.nustaq.kontraktor.remoting.http)
 ```
 
-All implementors of ConnectableActor can be used to connect to a remote actor ("facade").
+All implementors of `ConnectableActor` can be used to connect to a remote actor ("facade").
 
 ```java
 ConnectableActor (org.nustaq.kontraktor.remoting.base)
