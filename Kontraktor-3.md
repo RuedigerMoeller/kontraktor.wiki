@@ -423,194 +423,6 @@ public void parallelLoop() {
 **`Actor.serialOn( key, promise )`** enables guaranteed order of processing by key. Useful to implement non-blocking transactional processing.
 
 
-## Kontraktor's Remoting 
-
-As actor's use message passing to communicate/share data, its easy to just route messages over a network link in order to distribute applications. This is not a development time decision as actor's run fine sharing a single java VM (useful during test, development, debugging, downscale).
-
-**Transports**
-
-The following transport options are available
-
-| Transport | Throughput tell/sec | Throughput ask/sec | supported # Clients | Use case |
-|----------|:-------------:|------:|------:|------:|
-| **None (Local)** |  7-8 million | 4 million | n/a (many) | simpler concurrency model, system scale down |
-| **TCP Blocking** |  2.2 million | 1 million | <500 (2 Threads per client) | System Interconnect |
-| **TCP NIO** |  1.8 million | 0.8 million | >10_000 | Service Provider, System interconnect |
-| **WebSocket** |  2 million | 1 million | >10_000 | System Interconnect, Serve GUI Clients, Service Provider|
-| **Http-Long Poll** | 400_000 | 250_000 | >10_000 | Serve GUI + Mobile Clients, Unstable networks |
-| **Http-Long Poll JSON** | 200_000 | 120_000 | >10_000 | Serve GUI + Mobile Clients, Unstable networks |
-
-**Note:** Throughput numbers above are for fast-serialization messages sent between two actor instances over the network. Test Messages **pass/return an integer**, Linux/XEON 2.5 Ghz.
-
-**Note 1:** Scaling numbers are conservative, current limit is caused by memory consumption. 15_000 connections require ~0.8GB. Memory footprint will be reduced in future releases.
-
-Throughput, messages **pass/return fat 20-field Pojo**:
-
-| Transport | Throughput tell/sec | Throughput ask/sec | 
-|----------|:-------------:|------:|------:|------:|
-| **None (Local)** |  7-8 million | 4 million | 
-| **TCP Blocking** |  750_000 | 300_000 | 
-| **TCP NIO** |  620_000 | 250_000 | 
-| **WebSocket** |  750_000 | 550_000 | 
-| **Http-Long Poll** | 230_000 | 140_000 | 
-| **Http-Long Poll JSON** | 80_000 | 50_000 | 
-
-
-**Encodings**
-
-The following encodings are available (they all directly support Java's Serializable and Externalizable interfaces, so zero to none extra work for application code):
-
- * fast serialization binary (java to java only). Best performance.
- * minbin binary json (java to java, java to javascript).
- * Json (java to java, java to javascript).
- * more might be added in the future if needed (e.g. protobuf, sbe)
-
-**Clients**
-
-The following standalone clients (no dependency to kontraktor-core.jar) exist:
-
- * JavaScript actor client (js4k.js). Allows to back a Single Page Application with Kontraktor Actors with a few lines of code (see examples). Supports json encoding only. Can transparently choose using WebSockets or Http-LongPoll or plain Http (no server push then).
- * Android / 1.7 compatible kontraktor-bare client library. Pure client, does *not* support definition and publishing of actors, kontraktor is not included as a dependency.
-
-### Remote References
-
-Consider the following actor implementation making up a Service for GUI clients:
-
-```java
-public class MyHttpApp extends Actor<MyHttpApp> {
-    [...]
-    public IPromise<MyHttpAppSession> login( String user, String pwd ) {
-        Promise result = new Promise<>();
-        if ( "admin".equals(user) ) {
-            // deny access for admin's :)
-            result.reject("Access denied");
-        } else {
-            MyHttpAppSession sess = AsActor(MyHttpAppSession.class,clientScheduler);
-            sess.setThrowExWhenBlocked(true);
-            sess.init( self() );
-            result.resolve(sess);
-            sessionCount++;
-        }
-        return result;
-    }
-    [...]
-```
-
-A client first connects to the "facade" actor `MyHttpApp`, then sends a `login(u,p)` message (aka calls `login()` on the remote reference after connecting).    
-  If the authentication is successful, at server side a session actor is created (sharing a thread with other session actors) and a reference to the session actor is sent back.   
-
-  The serialization layer of kontraktor (fast-serialization) detects the actor reference during encoding and automatically registers an id to later route messages targeted at the actor reference behind the scenes.
-
-client code would look like this:  
-```java
-ConnectableActor connectable =
-    new WebSocketConnectable(MyHttpApp.class, "ws://localhost:8080/ws")
-        .serType(SerializerType.JsonNoRef);
-
-connectable
-    .connect( null ).then( (app,err) -> {
-        myApp = (MyHttpApp) app;
-        myApp.login("dummy", "dummy").then( (session, error) -> {
-            System.out.println("** login complete: "+session+" **");
-        });
-    });
-```
-or less asyncy (using await, caveat!)
-```java
-ConnectableActor connectable =
-    new WebSocketConnectable(MyHttpApp.class, "ws://localhost:8080/ws")
-        .serType(SerializerType.JsonNoRef);
-
-MyHttpApp myApp = (MyHttpApp) connectable.connect(null).await(); 
-MyHttpAppSession session = myApp.login("dummy", "dummy").await();
-System.out.println("** login complete: "+session+" **");
-// errors are transformed to exceptions by 'await()'
-```
-
-The client now holds two remote references: `myApp` and `session`.
-
-**using js4k.js typeless actor client code**
-
-Actor messages are sent using `tell` for fire and forget,
-`ask` for request/response, any javascript function passed as parameter to `tell(),ask()` is translated into a `Callback` at server side:
-```javascript
-jsk.connect("ws://localhost:8080/ws","WS")
-  .then( function( app, error ) {
-    server = app;
-    server.ask("login", "clientuser", "clientpwd")
-      .then( function(mySession,err) {
-        console.log("login successfull");
-      }
-  };
-```
-
-(all samples without error handling for simplicity)
-
-**Passing RemoteRef's to other Remote Actors**
-
-Consider three Actors running in different processes `A`,`B`,`C`. `A` has a network connection to `B`, `B` has a network connection to `C`. `B` then passes its `C`-remote-reference to `A`. `A` sends a message to it.
-
-[[img/refchain.png]]
-
-The message sent by `A` to its `C`-RemoteRef internally (transparent) is routed via the `B` actor then (peer to peer model). 
-
-```java
-public static class A extends Actor<A> {
-    public void showChain( ConnectableActor b ) {
-        B bref = (B) b.connect(null).await();
-        C cref = bref.getC().await();
-        String pok = cref.hello("POK").await();
-        System.out.println("received "+pok);
-    }
-}
-
-public static class B extends Actor<A> {
-    C c;
-    public void init(ConnectableActor connectable) {
-        connectable.connect( null ).then( c -> this.c = (C) c);
-    }
-    public IPromise<C> getC() {
-        return new Promise<>(c);
-    }
-}
-
-public static class C extends Actor<A> {
-    public IPromise<String> hello(String s) {
-        return new Promise<>("Hello:"+s);
-    }
-}
-
-public static void main(String[] args) throws InterruptedException {
-
-    // though a,b,c run inside single process use remote refs to interconnect
-    A a = Actors.AsActor(A.class);
-    B b = Actors.AsActor(B.class);
-    C c = Actors.AsActor(C.class);
-
-    new TCPPublisher(a, 4001).publish();
-    new TCPPublisher(b, 4002).publish();
-    new TCPPublisher(c, 4003).publish();
-
-    ConnectableActor cConnect = new TCPConnectable(C.class,"localhost",4003);
-    ConnectableActor bConnect = new TCPConnectable(B.class,"localhost",4002);
-
-    b.init(cConnect);
-    Thread.sleep(500); // don't program like this, init should return promise ..
-
-    a.showChain(bConnect);
-}
-```
-
-Although this can be useful at times, its not recommended to use this as a default pattern. It will increase network traffic and disconnects/failures are harder to handle. Best is to also prefer a peer-to-peer service/actor interface design (also better decoupling). 
-
-If `A` and `C` live in the same network, its favourable to let `B` pass a `ConnectableActor` of `C` to `A`, so `A` could connect directly to `C`.
-
-However if network infrastructure is such that `A` cannot directly connect to `C`, then ReferenceChaining is a transparent way to make `B` act as a gateway/proxy node providing access to outside remote actors (like `C`).
-
-If actors run inside a single process, they can share ActorRef's without chaining effects of course.
-
-Passing `ConnectableActor`'s to an Actor's `init()` should be the preferred way to interconnect actors as there is also a 'LocalConnectable` implementation if one want's to run everything in a single process. When designing your app like this, its easy to determine level of system distribution by app startup configuration.
-
 ## Mixing Actor's and 'old school' multithreading
 
 One can use actors (message passing/shared nothing) instead of multithreading/shared state by using actors to replace threads.  
@@ -795,6 +607,195 @@ Sufficient to apply fixes and minor enhancements without redeployment of all nod
 
 Of course these approaches can be mixed depending on the role of an actor.
 
+
+# Distributed Actors
+
+As actor's use message passing to communicate/share data, its easy to just route messages over a network link in order to distribute applications. This is not a development time decision as actor's run fine sharing a single java VM (useful during test, development, debugging, downscale).
+
+**Transports**
+
+The following transport options are available
+
+| Transport | Throughput tell/sec | Throughput ask/sec | supported # Clients | Use case |
+|----------|:-------------:|------:|------:|------:|
+| **None (Local)** |  7-8 million | 4 million | n/a (many) | simpler concurrency model, system scale down |
+| **TCP Blocking** |  2.2 million | 1 million | <500 (2 Threads per client) | System Interconnect |
+| **TCP NIO** |  1.8 million | 0.8 million | >10_000 | Service Provider, System interconnect |
+| **WebSocket** |  2 million | 1 million | >10_000 | System Interconnect, Serve GUI Clients, Service Provider|
+| **Http-Long Poll** | 400_000 | 250_000 | >10_000 | Serve GUI + Mobile Clients, Unstable networks |
+| **Http-Long Poll JSON** | 200_000 | 120_000 | >10_000 | Serve GUI + Mobile Clients, Unstable networks |
+
+**Note:** Throughput numbers above are for fast-serialization messages sent between two actor instances over the network. Test Messages **pass/return an integer**, Linux/XEON 2.5 Ghz.
+
+**Note 1:** Scaling numbers are conservative, current limit is caused by memory consumption. 15_000 connections require ~0.8GB. Memory footprint will be reduced in future releases.
+
+Throughput, messages **pass/return fat 20-field Pojo**:
+
+| Transport | Throughput tell/sec | Throughput ask/sec | 
+|----------|:-------------:|------:|------:|------:|
+| **None (Local)** |  7-8 million | 4 million | 
+| **TCP Blocking** |  750_000 | 300_000 | 
+| **TCP NIO** |  620_000 | 250_000 | 
+| **WebSocket** |  750_000 | 550_000 | 
+| **Http-Long Poll** | 230_000 | 140_000 | 
+| **Http-Long Poll JSON** | 80_000 | 50_000 | 
+
+
+**Encodings**
+
+The following encodings are available (they all directly support Java's Serializable and Externalizable interfaces, so zero to none extra work for application code):
+
+ * fast serialization binary (java to java only). Best performance.
+ * minbin binary json (java to java, java to javascript).
+ * Json (java to java, java to javascript).
+ * more might be added in the future if needed (e.g. protobuf, sbe)
+
+**Clients**
+
+The following standalone clients (no dependency to kontraktor-core.jar) exist:
+
+ * JavaScript actor client (js4k.js). Allows to back a Single Page Application with Kontraktor Actors with a few lines of code (see examples). Supports json encoding only. Can transparently choose using WebSockets or Http-LongPoll or plain Http (no server push then).
+ * Android / 1.7 compatible kontraktor-bare client library. Pure client, does *not* support definition and publishing of actors, kontraktor is not included as a dependency.
+
+## Remote References
+
+Consider the following actor implementation making up a Service for GUI clients:
+
+```java
+public class MyHttpApp extends Actor<MyHttpApp> {
+    [...]
+    public IPromise<MyHttpAppSession> login( String user, String pwd ) {
+        Promise result = new Promise<>();
+        if ( "admin".equals(user) ) {
+            // deny access for admin's :)
+            result.reject("Access denied");
+        } else {
+            MyHttpAppSession sess = AsActor(MyHttpAppSession.class,clientScheduler);
+            sess.setThrowExWhenBlocked(true);
+            sess.init( self() );
+            result.resolve(sess);
+            sessionCount++;
+        }
+        return result;
+    }
+    [...]
+```
+
+A client first connects to the "facade" actor `MyHttpApp`, then sends a `login(u,p)` message (aka calls `login()` on the remote reference after connecting).    
+  If the authentication is successful, at server side a session actor is created (sharing a thread with other session actors) and a reference to the session actor is sent back.   
+
+  The serialization layer of kontraktor (fast-serialization) detects the actor reference during encoding and automatically registers an id to later route messages targeted at the actor reference behind the scenes.
+
+client code would look like this:  
+```java
+ConnectableActor connectable =
+    new WebSocketConnectable(MyHttpApp.class, "ws://localhost:8080/ws")
+        .serType(SerializerType.JsonNoRef);
+
+connectable
+    .connect( null ).then( (app,err) -> {
+        myApp = (MyHttpApp) app;
+        myApp.login("dummy", "dummy").then( (session, error) -> {
+            System.out.println("** login complete: "+session+" **");
+        });
+    });
+```
+or less asyncy (using await, caveat!)
+```java
+ConnectableActor connectable =
+    new WebSocketConnectable(MyHttpApp.class, "ws://localhost:8080/ws")
+        .serType(SerializerType.JsonNoRef);
+
+MyHttpApp myApp = (MyHttpApp) connectable.connect(null).await(); 
+MyHttpAppSession session = myApp.login("dummy", "dummy").await();
+System.out.println("** login complete: "+session+" **");
+// errors are transformed to exceptions by 'await()'
+```
+
+The client now holds two remote references: `myApp` and `session`.
+
+**using js4k.js typeless actor client code**
+
+Actor messages are sent using `tell` for fire and forget,
+`ask` for request/response, any javascript function passed as parameter to `tell(),ask()` is translated into a `Callback` at server side:
+```javascript
+jsk.connect("ws://localhost:8080/ws","WS")
+  .then( function( app, error ) {
+    server = app;
+    server.ask("login", "clientuser", "clientpwd")
+      .then( function(mySession,err) {
+        console.log("login successfull");
+      }
+  };
+```
+
+(all samples without error handling for simplicity)
+
+**Passing RemoteRef's to other Remote Actors**
+
+Consider three Actors running in different processes `A`,`B`,`C`. `A` has a network connection to `B`, `B` has a network connection to `C`. `B` then passes its `C`-remote-reference to `A`. `A` sends a message to it.
+
+[[img/refchain.png]]
+
+The message sent by `A` to its `C`-RemoteRef internally (transparent) is routed via the `B` actor then (peer to peer model). 
+
+```java
+public static class A extends Actor<A> {
+    public void showChain( ConnectableActor b ) {
+        B bref = (B) b.connect(null).await();
+        C cref = bref.getC().await();
+        String pok = cref.hello("POK").await();
+        System.out.println("received "+pok);
+    }
+}
+
+public static class B extends Actor<A> {
+    C c;
+    public void init(ConnectableActor connectable) {
+        connectable.connect( null ).then( c -> this.c = (C) c);
+    }
+    public IPromise<C> getC() {
+        return new Promise<>(c);
+    }
+}
+
+public static class C extends Actor<A> {
+    public IPromise<String> hello(String s) {
+        return new Promise<>("Hello:"+s);
+    }
+}
+
+public static void main(String[] args) throws InterruptedException {
+
+    // though a,b,c run inside single process use remote refs to interconnect
+    A a = Actors.AsActor(A.class);
+    B b = Actors.AsActor(B.class);
+    C c = Actors.AsActor(C.class);
+
+    new TCPPublisher(a, 4001).publish();
+    new TCPPublisher(b, 4002).publish();
+    new TCPPublisher(c, 4003).publish();
+
+    ConnectableActor cConnect = new TCPConnectable(C.class,"localhost",4003);
+    ConnectableActor bConnect = new TCPConnectable(B.class,"localhost",4002);
+
+    b.init(cConnect);
+    Thread.sleep(500); // don't program like this, init should return promise ..
+
+    a.showChain(bConnect);
+}
+```
+
+Although this can be useful at times, its not recommended to use this as a default pattern. It will increase network traffic and disconnects/failures are harder to handle. Best is to also prefer a peer-to-peer service/actor interface design (also better decoupling). 
+
+If `A` and `C` live in the same network, its favourable to let `B` pass a `ConnectableActor` of `C` to `A`, so `A` could connect directly to `C`.
+
+However if network infrastructure is such that `A` cannot directly connect to `C`, then ReferenceChaining is a transparent way to make `B` act as a gateway/proxy node providing access to outside remote actors (like `C`).
+
+If actors run inside a single process, they can share ActorRef's without chaining effects of course.
+
+Passing `ConnectableActor`'s to an Actor's `init()` should be the preferred way to interconnect actors as there is also a 'LocalConnectable` implementation if one want's to run everything in a single process. When designing your app like this, its easy to determine level of system distribution by app startup configuration.
+
 ##Limits of automatism
 
 Its very important to understand both scheduling and remoting only scan and transform
@@ -895,7 +896,6 @@ Another possibility would be the use of `inThread( Callback )` .. just have to t
 **Possible improvements in the future**
 
 Main reason for the restriction come from functional interfaces. If Callback could be made an abstract class, it could be recognized and handled by serialization for remote case, for local case thread switching transformations could be done dynamically. However lambda syntax cannot be applied to classes with a single abstract method. Maybe some advanced trickery with default method's can solve this for future releases of kontraktor.
-
 
 
 # Design advice
