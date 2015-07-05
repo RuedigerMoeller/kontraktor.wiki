@@ -186,89 +186,6 @@ MyActor act = (MyActor) con.connect( disconnectCallback );
 act.stop();
 ```
 
-
-## Kontraktor's distributed Actor model
-
-Kontraktor implements an asynchronous Actor / Eventloop model similar to what is known from e.g. Node.js and many network centric libraries. This model has huge scaling and performance advantages over traditional synchronous thread-blocking approaches, especially when dealing with cascaded service calls (service calls service calls service) and high connection latency (e.g. cross data center, WAN).
-
-**Actor:** A class having an **asynchronous public API**, sits behind a queue (=**mailbox**) and has an associated **thread**.
-
-**Example:** *A 'Naming Service' published over WebSockets, Http and TCP.*
-```java
-public class HelloActor extends Actor<HelloActor> {
-    String myName = "Kevin";
-    public void setMyName( String name ) {
-        if ( ! "Rüdiger".equals(name) )
-            myName = name;
-    }
-    public IPromise<String> getMyName() {
-        return new Promise<>(myName);
-    }
-    public void streamMyName( Callback<Character> channel ) {
-        myName.chars().forEach( ch -> channel.stream( (char) ch) );
-        channel.finish();
-    }
-    public static void main(String a[]) {
-        HelloActor myService = AsActor(HelloActor.class);
-
-        // as websocket service fast serialialized
-        new WebSocketPublisher()
-            .facade(myService)
-            .hostName("localhost")
-            .urlPath("/hello")
-            .port(8080)
-            .serType(SerializerType.FSTSer)
-            .publish();
-
-        // as http long poll service, json encoding
-        new HttpPublisher()
-            .facade(myService)
-            .hostName("localhost")
-            .urlPath("/hellohttp")
-            .port(8080)
-            .serType(SerializerType.JsonNoRefPretty)
-            .publish();
-
-        // as tcp nio service, fast serialized
-        new TCPNIOPublisher()
-            .facade(myService)
-            .port(6789)
-            .serType(SerializerType.FSTSer)
-            .publish();
-
-        // there is also TCPPublisher - blocking IO, but highest throughput if few clients.
-    }
-}
-```
-Also displays the 3 supported asynchronous actor method signatures: 
-
-* **'simple void'** 
-
-  an abstraction for a fire-and-forget message (method parameter make up the message data)
-* **'returns IPromise'** 
-
-  an abstraction for (asynchronous) request-response
-* **'void with callback in parameters'** 
-
-  an abstraction for a stream of results.
-
-For remoting, all arguments must be ```Serializable``` ofc.
-
-Client side: (connects the HelloActor via websocket)
-```java
-ConnectableActor connectable = 
-    new WebSocketConnectable(HelloActor.class,"http://localhost:8080/hello")
-        .serType(SerializerType.FSTSer);
-
-HelloActor remote = (HelloActor) 
-    connectable
-      .connect(null /*disconnect handler*/)
-      .await();
-remote.getMyName().then( name -> {
-    System.out.println(connectable.getClass().getSimpleName()+" "+name);
-});
-```
-
 ## Implementation, Terminology + API
 
 [[img/actorref.png]]
@@ -628,8 +545,89 @@ The following standalone clients (no dependency to kontraktor-core.jar) exist:
  * JavaScript actor client (js4k.js). Allows to back a Single Page Application with Kontraktor Actors with a few lines of code (see examples). Supports json encoding only. Can transparently choose using WebSockets or Http-LongPoll or plain Http (no server push then).
  * Android / 1.7 compatible kontraktor-bare client library. Pure client, does *not* support definition and publishing of actors, kontraktor is not included as a dependency.
 
-## How to publish as server and connect as client
+## Kontraktor's distributed Actor model
 
+Kontraktor implements an asynchronous Actor / Eventloop model similar to what is known from e.g. Node.js and many network centric libraries. This model has huge scaling and performance advantages over traditional synchronous thread-blocking approaches, especially when dealing with cascaded service calls (service calls service calls service) and high connection latency (e.g. cross data center, WAN).
+
+**Actor:** A class having an **asynchronous public API**, sits behind a queue (=**mailbox**) and has an associated **thread**.
+
+**Example:** *A 'Naming Service' published over WebSockets, Http and TCP.*
+```java
+public class HelloActor extends Actor<HelloActor> {
+    String myName = "Kevin";
+    public void setMyName( String name ) {
+        if ( ! "Rüdiger".equals(name) )
+            myName = name;
+    }
+    public IPromise<String> getMyName() {
+        return new Promise<>(myName);
+    }
+    public void streamMyName( Callback<Character> channel ) {
+        myName.chars().forEach( ch -> channel.stream( (char) ch) );
+        channel.finish();
+    }
+    public static void main(String a[]) {
+        HelloActor myService = AsActor(HelloActor.class);
+
+        // as websocket service fast serialialized
+        new WebSocketPublisher()
+            .facade(myService)
+            .hostName("localhost")
+            .urlPath("/hello")
+            .port(8080)
+            .serType(SerializerType.FSTSer)
+            .publish();
+
+        // as http long poll service, json encoding
+        new HttpPublisher()
+            .facade(myService)
+            .hostName("localhost")
+            .urlPath("/hellohttp")
+            .port(8080)
+            .serType(SerializerType.JsonNoRefPretty)
+            .publish();
+
+        // as tcp nio service, fast serialized
+        new TCPNIOPublisher()
+            .facade(myService)
+            .port(6789)
+            .serType(SerializerType.FSTSer)
+            .publish();
+
+        // there is also TCPPublisher - blocking IO, but highest throughput if few clients.
+    }
+}
+```
+Also displays the 3 supported asynchronous actor method signatures: 
+
+* **'simple void'** 
+
+  an abstraction for a fire-and-forget message (method parameter make up the message data)
+* **'returns IPromise'** 
+
+  an abstraction for (asynchronous) request-response
+* **'void with callback in parameters'** 
+
+  an abstraction for a stream of results.
+
+For remoting, all arguments must be ```Serializable``` ofc.
+
+Client side: (connects the HelloActor via websocket)
+```java
+ConnectableActor connectable = 
+    new WebSocketConnectable(HelloActor.class,"http://localhost:8080/hello")
+        .serType(SerializerType.FSTSer);
+
+HelloActor remote = (HelloActor) 
+    connectable
+      .connect(null /*disconnect handler*/)
+      .await();
+remote.getMyName().then( name -> {
+    System.out.println(connectable.getClass().getSimpleName()+" "+name);
+});
+```
+
+## How to publish as server and connect as client
 
 
 ## Remote References
