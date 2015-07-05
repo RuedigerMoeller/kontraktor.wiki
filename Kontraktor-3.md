@@ -628,6 +628,10 @@ The following standalone clients (no dependency to kontraktor-core.jar) exist:
  * JavaScript actor client (js4k.js). Allows to back a Single Page Application with Kontraktor Actors with a few lines of code (see examples). Supports json encoding only. Can transparently choose using WebSockets or Http-LongPoll or plain Http (no server push then).
  * Android / 1.7 compatible kontraktor-bare client library. Pure client, does *not* support definition and publishing of actors, kontraktor is not included as a dependency.
 
+## How to publish as server and connect as client
+
+
+
 ## Remote References
 
 Consider the following actor implementation making up a Service for GUI clients:
