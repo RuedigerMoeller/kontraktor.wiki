@@ -95,6 +95,7 @@ customizable actor nodes.
 | kontraktor-core | actor implementation + TCP remoting  | Java 8  |
 | kontraktor-http | websocket + http long poll remoting support. Depends on kontraktor-core  | Java 8 |
 | js4k.js | javascript websocket/http long poll client (typeless tell/ask style API)  | ES5 |
+| kontraktor-reactive-streams | Implementation of reactive streams spec 1.0 . Supports streaming over network. | Java 8 |
 | kontraktor-bare | lean standalone http long poll client API | Java 7, Android |
 
 examples (SPA web apps, decoupling, ..) : 
