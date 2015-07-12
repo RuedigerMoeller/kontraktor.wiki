@@ -5,6 +5,7 @@ Table of Contents
 * [Overview](#overview)
   * [What is kontraktor good for ?](#what-is-kontraktor-good-for-)
   * [Kontraktor Artifacts](#kontraktor-artifacts)
+  * [Reactive Streams 1.0 interop](#reactive-streams-1.0-interop)
 * [Actors](#actors)
   * [Creating an Actor](#creating-an-actor)
   * [Implementation, Terminology + API](#implementation-terminology--api)
@@ -95,11 +96,15 @@ customizable actor nodes.
 | kontraktor-core | actor implementation + TCP remoting  | Java 8  |
 | kontraktor-http | websocket + http long poll remoting support. Depends on kontraktor-core  | Java 8 |
 | js4k.js | javascript websocket/http long poll client (typeless tell/ask style API)  | ES5 |
-| kontraktor-reactive-streams | Implementation of reactive streams spec 1.0 . Supports streaming over network. | Java 8 |
+| [kontraktor-reactive-streams](https://github.com/RuedigerMoeller/kontraktor/tree/trunk/modules/reactive-streams) | Implementation of reactive streams spec 1.0 . Supports streaming over network. | Java 8 |
 | kontraktor-bare | lean standalone http long poll client API | Java 7, Android |
 
 examples (SPA web apps, decoupling, ..) : 
 https://github.com/RuedigerMoeller/kontraktor/tree/trunk/examples
+
+##Reactive Streams 1.0 interop
+
+see https://github.com/RuedigerMoeller/kontraktor/tree/trunk/modules/reactive-streams
 
 # Actors
 
