@@ -1159,6 +1159,8 @@ call an actor method returning a Promise. The java Promise is automatically tran
 
 ## DependencyResolver
 
+>**Attention: Next release of Kontraktor will use (optionally server side polyfilled) HtmlImports for dependency management. So stuff below will vanish. However its not too hard to migrate existing projects**
+
 Dependency resolution of JavaScript libraries can be really painful and tends to end up in mess and redundancy (source version, minified version, aggregates of different .js libs). Many copies of the same libraries.
 
 DependencyResolver addresses that:
