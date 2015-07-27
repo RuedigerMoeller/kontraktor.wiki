@@ -24,7 +24,7 @@ Table of Contents
   * [js4k.js](#js4kjs)
     * [encoding Pojo's such that Java understands them](#encoding-pojos-such-that-java-understands-them)
     * [Misc js4k functions](#misc-js4k-functions)
-  * [DependencyResolver](#dependencyresolver)
+  * [Polymer WebComponents and server side Html Import shim](#polymer-webcomponents-and-server-side-html-import-shim)
     * [Resource Path](#resource-path)
   * [File serving](#file-serving)
 * [Logging](#logging)
@@ -954,13 +954,15 @@ Reasoning:
 
 **Example projects:**
 
-Simple (no dependency resolving):
+Simple (no html import support):
 
 https://github.com/RuedigerMoeller/kontraktor/tree/trunk/examples/http-ws-javascript
 
-SPA using dependency resolving with knockout, jquery ..
+SPA's using html import (shim) with polymer, knockout, jquery ..
 
-https://github.com/RuedigerMoeller/kontraktor/tree/trunk/examples/spa-knockout
+https://github.com/RuedigerMoeller/kontraktor-polymer-example
+
+https://github.com/RuedigerMoeller/kontraktor-spa-example
 
 
 ## js4k.js
@@ -1157,94 +1159,33 @@ call an actor method returning a Promise. The java Promise is automatically tran
 
 > **if a `function(res,err) {..}` is put onto an argument list, it will be transformed to a Kontraktor `Callback` instance at server side.**
 
-## DependencyResolver
-
->**Attention: Next release of Kontraktor will use (optionally server side polyfilled) HtmlImports for dependency management. So stuff below will vanish. However its not too hard to migrate existing projects**
+## Polymer WebComponents and server side Html Import shim
 
 Dependency resolution of JavaScript libraries can be really painful and tends to end up in mess and redundancy (source version, minified version, aggregates of different .js libs). Many copies of the same libraries.
 
-DependencyResolver addresses that:
+Kontraktor Http4k addresses that:
 
- * provides kind of a (server side) classpath for .js libraries
- * allows definition of .js lib dependencies, then automatically aggregates them in correct order into a single minified compressed file at runtime. This way all .js modules can be loaded with a single http request and puts an end to file clutter of .js libs and derivates (debug, minified etc.).
- * classpathishly resolve and aggregate resources (e.g. html or css snippets as used with modern javascript frameworks) into a single file at runtime.
+ * provides kind of a (server side) classpath for html resources (js + html snippets + css)
+ * during development use html imports (devmode). Currently test+debug best with chrome
+ * in production mode, Kontraktor Http4k inlines, aggregates and minifies html import statements + scripts automatically resulting in a very low number of http requests and size. This also lets your webapp work in browsers lacking html import support.
 
 ### Resource Path 
 
-The resource path is similar to java's classpath, however kontraktors http4k uses it to locate javascript libraries and html-snippets as used by modern js frameworks.
+The resource path is similar to java's classpath, however kontraktors http4k uses it to locate html import resources. Note that you can expose more than one resource path on different url roots.
 
-* resourcepath consists of a list of directories. 
-* 1st level subdirectories of a single resourcepath item make up a component (named same as the dir)
-* a component might contain arbitrary files
-* a component must contain a 'dep.kson' file defining its dependencies.
-* there are special directives (e.g. /dyn/merge/.snippet.html) recognized by http4k server which trigger a dynamic lookup for matching files travelling the resourcepath front to back.
-* there is a "root" component, which is your app. The dependencies of the app are resolved automatically such that all js libs required by your app are loaded in proper order
-* its possible to host different *resourcepath*'s with different url's.
+Detail documentation pending, check examples for now
 
-|||
-| ------- | --- |
-| A project layout of a JavaScript app backed by Kontraktor/Http4k. The resource path is ```.resourcePath(                    "./web", "./web/components", "./web/lib")```. The "root component" (=my app) is named 'app' and has the following content in its dep.kson file: ```{ depends: [ js4k punches skeleton charts textilate sample ] }```. Application components go to the components dir (only one here: 'sample'), the lib folder contains a set of libraries (and their dependencies, e.g. textilate has a dep.kson of ```{ depends: [ lettering animate ] }```.  | [[img/spa-project.png]] .......................................................... |
+https://github.com/RuedigerMoeller/kontraktor-polymer-example
 
-A resource path can be added using the Http4k builder:
-```java
-Http4K.Build("localhost", 8080)
-    .fileRoot( "/", root)
-    .httpAPI(  "/api", app)
-        .serType(SerializerType.JsonNoRef)
-        .setSessionTimeout(30_000)
-        .build()
-    .websocket("ws", app )
-        .serType(SerializerType.JsonNoRef)
-        .build()
-    .resourcePath( "/dyn" )
-        .rootComponent("app")
-        .resourcePath(
-            "./web",
-            "./web/components",
-            "../../modules/kontraktor-http/src/main/javascript",
-            "./web/lib")
-        .devMode(false)
-        .build()
-    .build();
-```
-Note that you can expose more than one resource path.
-
-**dyn/js** will resolve + load all dependencies of your root component 'app' in proper order and pack them into a single file.
-```html
-<script src="dyn/js"></script>
-```
-
-**dyn/+jquery1.7.2.js+textile.js** will load and pack specified .js files from the resource path (ordered lookup) skipping any dependency resolving.
-
-**dyn/lookup/somefile.css** will search the resourcepath and component dependency hierarchy ordered for the first occurence of 'somefile.css' and serve it.
-```html
-<link rel="stylesheet" href="dyn/lookup/normalize.css">
-<link rel="stylesheet" href="dyn/lookup/skeleton.css">
-<link rel="stylesheet" href="dyn/lookup/animate.css">
-```
-
-**dyn/merge/fileending** will search the resourcepath for matching files and pack them together. Useful to load html component templates with a single request.
-index.html:
-```html
-<script src="dyn/merged/.auto.html"></script>
-```
-sample.auto.html
-```html
-<!-- this snippet is automatically merged with others by '<script src="dyn/merged/.auto.html"></script>' in index.html -->
-<template id="sampletemplate">
-  <canvas width="{{width}}" height="{{height}}"></canvas>
-</template>
-```
-
-note that the ```dyn``` prefix isn't fixed, it has been specified in the Http4k builder.
+https://github.com/RuedigerMoeller/kontraktor-spa-example
 
 **DevMode**
 
-in devmode, the files + snippets are built and aggregated with each request, so changes in files are reflected immediately. Scripts are not aggregated as its hard to debug inside a huge file containing all your javascript source.
+in devmode, http4k does not resolve + cache html imports, so changes in files are reflected immediately. Scripts are not aggregated + minified as its hard to debug inside a huge file containing all your javascript source.
 
 **ProdMode**
 
-In prodmode, aggregated files are cached in memory. JavaScript are merged into a single file, which then gets minified and compressed (once per server start). This way you don't need to maintain debug and .min.js versions of files, in addition compressing over all .js files is more efficient. Even large code bases using many libs reduce to some 100-200kb and are loaded with a single request.
+In prodmode, html imports are inlined server side. The result is cached in-memory. JavaScripts minified, all files are compressed. Its unnecessary this way to maintain debug and .min.js versions of files, in addition compressing one big file is more efficient. Even large code bases using many libs reduce to some 100-300kb and are loaded with a single request.
 
 ## File serving
 
