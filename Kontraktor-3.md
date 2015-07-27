@@ -1166,8 +1166,10 @@ Dependency resolution of JavaScript libraries can be really painful and tends to
 Kontraktor Http4k addresses that:
 
  * provides kind of a (server side) classpath for html resources (js + html snippets + css)
- * during development use html imports (devmode). Currently test+debug best with chrome
+ * during development use Html Imports (devmode). Currently test+debug best with Chrome
  * in production mode, Kontraktor Http4k inlines, aggregates and minifies html import statements + scripts automatically resulting in a very low number of http requests and size. This also lets your webapp work in browsers lacking html import support.
+
+[Eric Bidelman has some pretty strong arguments for using html imports as dependency mechanism + some in depth explanations](http://www.html5rocks.com/en/tutorials/webcomponents/imports/?redirect_from_locale=de) 
 
 ### Resource Path 
 
