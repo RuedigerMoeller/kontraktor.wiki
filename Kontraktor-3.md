@@ -967,7 +967,7 @@ https://github.com/RuedigerMoeller/kontraktor-spa-example
 
 ## js4k.js
 
-js4k implements an untyped actor interface to kontraktor services (actors). `actorRef.tell` sends a message fire-and-forget, `actorRef.ask` can be used for messages returning a `Promise`. Automatic callback routing works same as with kontraktor remoting.  
+[js4k](https://github.com/RuedigerMoeller/kontraktor/blob/trunk/modules/kontraktor-http/src/main/javascript/js4k/js4k.js) implements an untyped actor interface to kontraktor services (actors). `actorRef.tell` sends a message fire-and-forget, `actorRef.ask` can be used for messages returning a `Promise`. Automatic callback routing works same as with kontraktor remoting.  
 Both WebSocket's and Http LongPolling is supported via a unified API.
 
 > **With Kontraktor/Http4k/js4k "server push" is the default. Its always possible to send a message to a client session actor. Still it scales well, serving thousands of clients with a handful of threads is not an issue (non-blocking IO).**
