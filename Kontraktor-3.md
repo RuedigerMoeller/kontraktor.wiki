@@ -657,7 +657,7 @@ ConnectableActor (org.nustaq.kontraktor.remoting.base)
 ```
 
 for http/websockets there is also `Http4k` class offering file-serving and automatic js script aggregation
-+ minification
+and minification
 
 ## Remote References
 
@@ -1132,6 +1132,7 @@ Java server, js4k has some utils for that:
 
 Note that full qualified java class names can be avoided if registering a class mapping at the Coding instance configured in the Http4k builder.
 
+> **see also the node.js example application (`npm install js4k`) [on how to connect from node.js to a java actors via websockets](https://github.com/RuedigerMoeller/kontraktor/tree/trunk/examples/node2java).**
 
 ### Misc js4k functions
 
