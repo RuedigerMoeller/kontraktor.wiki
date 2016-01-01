@@ -414,6 +414,8 @@ Creation of an actor immediately starts it. `Actor.stop()` stops the actor. If t
 
 ## Queue sizes, blocking options
 
+> **With 3.16 Kontraktor defaults to unbounded queues, so stuff below partially not apply anymore. The old bounded queue implementation can be enabled by setting the public global flag in the `Actors``class (not recommended). Because of the blocking nature of bounded queues, system behaviour completely changes once a queue is full, leading to very unpredictable behaviour. In practice/production I found myself to always increases queue sizes heuristically to a point where they never will get full, leading to issues once this happened due to load peaks. Giving up on bounded queues has some implications, especially methods involving computation of queue sizes get very expensive ( O(n) ), also system overload frequently results in OOM, so putting a fuse on system input is strongly recommended.**
+
 By default each actor gets its own thread and a default queue size (32_000). Its possible (and necessary) to increase or decrease the queue size when creating an Actor. E.g. a Server facade serving many connections might want to have a queue of 256_000 elements, an Actor representing a web user session only needs a small queue of say 1000 (this is of importance when having thousands of session actors [see spa-knockout example]). 
 
 ```java
@@ -426,6 +428,8 @@ Therefore one can use `act.setThrowExWhenBlocked(true);` so the sender gets an e
 The alternative to blocking is unlimited queue growth leading to performance degradation, self re-inforced more queue growth until out of memory. In addition linked list's do not perform too well (pointer chaising, cache misses). Kontraktor does not support that.
 
 **Scheduling**
+
+> **With 3.16 Kontraktor defaults to unbounded queues, so stuff below partially might not apply anymore.**
 
 One can assign a scheduler to an actor at creation time. Either by creating a scheduler explicitely
 like
@@ -470,6 +474,8 @@ public IPromise<MyHttpAppSession> login( String user, String pwd ) {
 ```
 
 **backpressure, yielding**
+
+> **With 3.16 Kontraktor defaults to unbounded queues, so stuff below partially might not apply anymore. (a caller is never blocked now)**
 
 As an actor is run by a single thread, operations doing a large amount of work can be problematic, 
 as meanwhile your mailbox gets full (as its not polled because your routine occupies the thread). Once your
