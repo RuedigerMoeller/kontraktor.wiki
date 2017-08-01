@@ -9,7 +9,6 @@ Table of Contents
   * [Mixing Actor's and 'old school' multithreading](#mixing-actors-and-old-school-multithreading)
   * [handling failure](#handling-failure)
   * [Actor Lifecycle](#actor-lifecycle)
-  * [Queue sizes, blocking options](#queue-sizes-blocking-options)
 * [Distributed Actors](#distributed-actors)
   * [Kontraktor's distributed Actor model](#kontraktors-distributed-actor-model)
   * [How to publish as server and connect as client](#how-to-publish-as-server-and-connect-as-client)
@@ -159,16 +158,9 @@ The Actor Ref (Proxy) only is handed out to other remote or local components of 
 
 Each Actor is assigned a thread ("`DispatcherThread`"), however many actors can share one. The dispatcher thread polls events from the actor's mailbox + callback queue and executes them. So inside one actor, everything is single threaded.
 
-**mailbox**
+**mailbox, callback queue**
 
-The size of the mailbox queue is bounded. If the queue is full because of overload, sender gets blocked or optionally gets an exception thrown (**>3.16: not anymore, see below**). The mailbox queue size can be set when creating an actor.
-
-**callback queue**
-
-Similar to other eventloop systems, Kontraktor provides 2 queues per Actor: mailbox and callback queue. The callback queue has higher priority.
-
-The callback queue is used to enable **thread safe callback delivery**. Unlike in other actor implementations,
-the following code is **thread safe** ("close over actor state"):
+Kontraktor provides 2 queues per Actor: mailbox and callback queue. The mailbox queues regular method calls on the public Actor interface, the callback queue (higher priority) queues callback and promise results coming back from calls from other actors. This way typical concurrency issues caused by foreign thread scheduled asynchronous replies is avoided.
 
 (implementation inside an actor)
 ```java
