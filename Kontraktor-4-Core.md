@@ -37,7 +37,7 @@ Kontraktor provides an abstraction layer to build distributed or client/server a
 The smallest distributable entity is made up by a service having an asynchronous API (**Actor** [or eventloop, isolate, Service ..]).  
 These actors can be distributed as needed using various networking "connectors". Of course they can also run inside a single process providing a message passing paradigm instead of traditional multi threading.
 
-As Kontraktor frees applications from networking and marshalling details, it provides a mighty abstraction with many use cases. Kontraktor does not provide pre-built solutions for imaginary use cases, but helps and simplifies creation of domain specific systems and applications.
+As Kontraktor frees applications from networking and marshalling details, it provides a mighty abstraction with many use cases.
 
 # Actors
 
