@@ -20,7 +20,7 @@ As Kontraktor frees applications from networking and marshalling details, it pro
 
 ## What's an Actor
 
-[[img/actorref.png]]
+[[img/actor.png]]
 
 (This is a very non-academical explanation ..).
 An actor can be seen as a class which methods are not executed directly, but are queued into a "mailbox" queue instead. An event loop then reads messages from the mailbox and runs the actual code.  It's very similar to node.js' main event loop. Note that I'll use "messages" and "methods" as a synonym here.
@@ -34,7 +34,7 @@ As there is plenty of stuff to read in the web regarding the Actor Model and Nod
 
 Other approaches to implement Actors require the definition of "Message Classes" which then can be sent to an Actor. As this requires some boilerplate (at least in java), kontraktor takes a "regular" java class and generates a proxy object, which basically redirects all method calls to a queue (mailbox). The eventloop (or dispatcherthread) then takes the messages (in exact order) and calls the "real" implementation of the original actor class.
 
-[[img/actorref.png]]
+[[img/kactor.png]]
 
 The proxy object ( **'self()'** ) is thread safe and can be passed to any outer multithreaded code or other actors. Even more: the proxy object can be remoted transparently, either by explicitely "publishing" it on a network or implicitely by returning it from a remoted actor method. As kontraktor makes heavy use of (fast-)serialization, application code has not to deal with remoting details such as network protocol or en-/decoding.
  
