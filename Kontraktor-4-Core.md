@@ -3,9 +3,6 @@ Table of Contents
 =================
 
 * [Overview](#overview)
-  * [What is kontraktor good for ?](#what-is-kontraktor-good-for-)
-  * [Kontraktor Artifacts](#kontraktor-artifacts)
-  * [Reactive Streams 1.0 interop](#reactive-streams-10-interop)
 * [Actors](#actors)
   * [Creating an Actor](#creating-an-actor)
   * [Implementation, Terminology + API](#implementation-terminology--api)
