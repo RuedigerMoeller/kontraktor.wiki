@@ -3,38 +3,18 @@ Table of Contents
 =================
 
 * [Overview](#overview)
-* [Actors](#actors)
-  * [Creating an Actor](#creating-an-actor)
-  * [Implementation, Terminology + API](#implementation-terminology--api)
-  * [Mixing Actor's and 'old school' multithreading](#mixing-actors-and-old-school-multithreading)
-  * [handling failure](#handling-failure)
-  * [Actor Lifecycle](#actor-lifecycle)
+* [Actors in Code](#actors-in-code)
 * [Distributed Actors](#distributed-actors)
-  * [Kontraktor's distributed Actor model](#kontraktors-distributed-actor-model)
-  * [How to publish as server and connect as client](#how-to-publish-as-server-and-connect-as-client)
-  * [Remote References](#remote-references)
-  * [Limits of automatism](#limits-of-automatism)
-  * [Classpath and distributed deployment](#classpath-and-distributed-deployment)
 * [Design advice](#design-advice)
-* [Modern WebApps with JavaScript interop &amp; Http4k](#modern-webapps-with-javascript-interop--http4k)
-  * [js4k.js](#js4kjs)
-    * [encoding Pojo's such that Java understands them](#encoding-pojos-such-that-java-understands-them)
-    * [Misc js4k functions](#misc-js4k-functions)
-  * [Polymer WebComponents and server side Html Import shim](#polymer-webcomponents-and-server-side-html-import-shim)
-    * [Resource Path](#resource-path)
-  * [File serving](#file-serving)
 * [Logging](#logging)
-* [What about configuration files ?](#what-about-configuration-files-)
 * [Security](#security)
-  * [unremotable Actor methods](#unremotable-actor-methods)
-  * [SSL](#ssl)
-
+  
 # Overview
 
-Kontraktor provides an abstraction layer to build distributed or client/server applications with little effort and high flexibility making system distribution and network infrastructure a deployment time decision
+Kontraktor provides an abstraction layer to build distributed applications (SOA, microservices, client server, webapps) with little effort and high flexibility.
 
-The smallest distributable entity is made up by a service having an asynchronous API (**Actor** [or eventloop, isolate, Service ..]).  
-These actors can be distributed as needed using various networking "connectors". Of course they can also run inside a single process providing a message passing paradigm instead of traditional multi threading.
+The smallest distributable entity is an Actor **Actor** (or eventloop, isolate, async Service ..), made up by a service having an asynchronous API.
+These actors can be distributed as needed using various networking "connectors" (tcp, websockets, http). Of course they can also run inside a single process providing a message passing concurrency paradigm instead of traditional multi threading.
 
 As Kontraktor frees applications from networking and marshalling details, it provides a mighty abstraction with many use cases.
 
