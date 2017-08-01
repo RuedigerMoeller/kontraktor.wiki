@@ -39,7 +39,29 @@ These actors can be distributed as needed using various networking "connectors".
 
 As Kontraktor frees applications from networking and marshalling details, it provides a mighty abstraction with many use cases.
 
-# Actors
+## What's an Actor
+
+[[img/actorref.png]]
+
+(This is a very non-academical explanation ..).
+An actor can be seen as a class which methods are not executed directly, but are queued into a "mailbox" queue instead. An event loop then reads messages from the mailbox and runs the actual code.  It's very similar to node.js' main event loop. Note that I'll use "messages" and "methods" as a synonym here.
+
+As there is plenty of stuff to read in the web regarding the Actor Model and Node's Event Loop I won't dig deeper here. The following insights should be present:
+
+* as the message is executed delayed (its queued), the result of a computation is available "some time later", so it can only be made available to the caller asynchronously.
+* Promises and Callbacks are used to map and handle asynchronous calls/results in a simple way. The code of a `Promise.then` handler or a callback is always executed in the thread of the caller (at least in kontraktor, some frameworks get this wrong).
+
+## How is this implemented in Kontraktor
+
+Other approaches to implement Actors require the definition of "Message Classes" which then can be sent to an Actor. As this requires some boilerplate (at least in java), kontraktor takes a "regular" java class and generates a proxy object, which basically redirects all method calls to a queue (mailbox). The eventloop (or dispatcherthread) then takes the messages (in exact order) and calls the "real" implementation of the original actor class.
+
+[[img/actorref.png]]
+
+The proxy object ( **'self()'** ) is thread safe and can be passed to any outer multithreaded code or other actors. Even more: the proxy object can be remoted transparently, either by explicitely "publishing" it on a network or implicitely by returning it from a remoted actor method. As kontraktor makes heavy use of (fast-)serialization, application code has not to deal with remoting details such as network protocol or en-/decoding.
+ 
+**Remoting:** instead of putting a message on the queue, it gets serialized, sent over the network and is put on the mailbox queue of the remote target actor. This way it does not make a difference wether one talks to a local or a remoted actor instance.
+
+# Actors in Code
 
 ## Creating an Actor
 
