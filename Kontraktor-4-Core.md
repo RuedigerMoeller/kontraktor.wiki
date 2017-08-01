@@ -40,71 +40,7 @@ Kontraktor provides an abstraction layer to build distributed or client/server a
 The smallest distributable entity is made up by a service having an asynchronous API (**Actor** [or eventloop, isolate, Service ..]).  
 These actors can be distributed as needed using various networking "connectors". Of course they can also run inside a single process providing a message passing paradigm instead of traditional multi threading.
 
-[[img/talkingactor.png]]
-
-
 As Kontraktor frees applications from networking and marshalling details, it provides a mighty abstraction with many use cases. Kontraktor does not provide pre-built solutions for imaginary use cases, but helps and simplifies creation of domain specific systems and applications.
-
-* **High Productivity, High Performance & Scalability** 
-
-  Kontraktor implements a high performance asynchronous remote message passing scheme featuring a pluggable transport. Wether you are connecting Actors/Services locally, via Http (Long/Short Polling), WebSockets or TCP, binary encoded messages or json for interoperability: Kontraktor strips away unnecessary networking and marshalling details and differences. Your application code keeps the same.
-
-* **Typed Actors, asynchronous foundation.**
-  
-  Actors are modelled as a special kind of Java classes, so messages become asynchronous method calls. This keeps existing tooling (refactoring, code completion), reduces boilerplate and keeps code maintainable.  
-
-* **Abstraction over 'Frameworking'**
-
-  Kontraktor does not provide pre-built solutions, but helps you building solutions faster.  
-  Use Kontraktor Actors to partition your application into (potentially) distributable asynchronous services, power WebApps, thousands of clients, connect high throughput systems, built your very own SOA, microservice or HA platform.
-
-* **Service oriented Actors**
-  
-  Kontraktor features a service oriented peer-to-peer (or client-server) model of distribution. This matches  today's heterogenous infrastructure; nodes can connect via TCP inside LAN, via websockets or http long poll over WAN. 
-
-* **JavaScript interoperability, Android + Java 7 client support**
-
- Current Java universe is a poor fit for modern responsive JavaScript powered browser app's. Kontraktor enables seamless and scalable communicaton with JavaScript Clients.  
-
-## What is kontraktor good for ?
-
-* simpler concurrency model inside "monolithic" applications
-* organic scaling. Start with a monololith and split your app as requirements grow.
-* swiss army knife for distributed applications. Expose existing software as a service within minutes via http long poll, websockets or tcp or all at once.
-* high performance system interconnect (high point to point message volume) as well as client server patterns (one service, thousands of clients).
-* high level, high productivity network programming. Life is too short to deal with marshalling and network transports manually.
-
-Concrete use case examples:
-
-* split fat java applications into separate JVM's to reduce GC pauses
-* replace slow + inflexible infrastructure components (e.g. message queues's) by lightweight but highly
-customizable actor nodes.
-* Distributed load tests simulating thousands of clients
-* Build single page javascript application back ends using the js4k.js library.
-* cross platform connectivity using (optional) Json encoding
-* generic remote software deployment
-* remote logging/metrics service
-* simulation applications, distributed simulations
-* distribute computing intensive applications e.g. machine learning, real time analytics
-
-## Kontraktor Artifacts
-
-[cut and paste maven dependencies](http://ruedigermoeller.github.io/kontraktor/#maven)
-
-| artifact  | functionality | platform |
-|---|---|---|
-| kontraktor-core | actor implementation + TCP remoting  | Java 8  |
-| kontraktor-http | websocket + http long poll remoting support. Depends on kontraktor-core  | Java 8 |
-| js4k.js | javascript websocket/http long poll client (typeless tell/ask style API)  | ES5 |
-| [kontraktor-reactive-streams](https://github.com/RuedigerMoeller/kontraktor/tree/trunk/modules/reactive-streams) | Implementation of reactive streams spec 1.0 . Supports streaming over network. | Java 8 |
-| kontraktor-bare | lean standalone http long poll client API | Java 7, Android |
-
-examples (SPA web apps, decoupling, ..) : 
-https://github.com/RuedigerMoeller/kontraktor/tree/trunk/examples
-
-##Reactive Streams 1.0 interop
-
-see https://github.com/RuedigerMoeller/kontraktor/tree/trunk/modules/reactive-streams
 
 # Actors
 
