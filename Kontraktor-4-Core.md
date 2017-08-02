@@ -44,103 +44,104 @@ The proxy object ( **'self()'** ) is thread safe and can be passed to any outer 
 
 ## Creating an Actor
 
-**1. Define a public class inheriting actor**
+**1. Defining an Actor**
+
+As the "real" actor implementation must not be exposed to the outer world (read "other threads"), all public 
+methods are automatically transformed to asynchronous "actor messages". 
+As asynchronous messages cannot return a result (because that's synchronous), the only allowed return type is "IPromise".
 
 ```java
-public class MyActor extends Actor<MyActor> {
+public class MyActor<T extends MyActor> extends Actor<T> {
+  
+  // an async redirection on the proxy object will be generated for this
+  public void officialActorMessage(String greet) {
+    System.println("Hello "+greet);
+  }
+
+  // an async redirection on the proxy object will be generated for this.
+  // Request-Response using Promises
+  public IPromise<Long> whatTimeIsIt() {
+    return new Promise(System.currentTimeMillis());
+  }
+
+  // an async redirection on the proxy object will be generated for this.
+  public void withCallback(String arg, Callback callback) { 
+    callback.pipe("Hello"); 
+    callback.pipe(arg); 
+    callback.finish(); 
+  }
+
+  // these are ordinary synchronous helpers accessible from within the actor only
+  private String normalHelperMethod() { return "nothing special with me"; }
+  protected String normalHelperMethod1() { return "nothing special with me"; }
+
 }
 ```
+(Generics trickery in class definition just used to get proper return type of inherited `self()`)
 
->**don't define a constructor (use async init() method instead).**
+>**All public methods become async actor messages.**
 
-You can also inherit from existing actors. If the `Actor<MyActor>` gets you into compilation trouble, avoid it by
-```java
-public class MyActor extends Actor {
-    @Override MyActor self() { return super.self() }
-}
-```
-(Generics trickery just used to get proper return type of `self()`)
+>**Don't define a constructor (use init() method instead).**
 
-**2. All public methods become async messages. Define them**
+>**only void or `IPromise`-returning methods are  allowed public.**
 
-```java
-public class MyActor extends Actor {
-    public void init( ... ) {}
-    public void fireAndForget() {}
-    public IPromise requestResponse(args,..) { return new Promise("empty"); }
-    public void withCallback(args,..,Callback callback) { 
-        colback.stream("Hello"); 
-        colback.stream("Hello 1"); 
-        callback.finish(); 
-    }
-    private String normalHelperMethod() { return "nothing special with me"; }
-}
-```
+>**Overloading is not supported** for public actor methods. There cannot be 2 public methods with same name (regardless of argument types and agument list length)
 
-> **similar to other actor implementations (e.g. Microsoft Orleans), only void or `IPromise` methods are  allowed async (=public). Non-public methods are just like normal methods (synchronous).**
-
-**Overloading is not supported** for public actor methods:
-
-e.g.
-```java
-public IPromise getNameOf(X x) { return new Promise(x.getName()); }
-public IPromise getNameOf(Y y) { return new Promise(y.getNick(); }
-```
-
-will result in an error when starting the actor. Replace by something like
-
-```java
-public IPromise getNameOfX(X x) { return new Promise(x.getName()); }
-public IPromise getNameOfY(Y y) { return new Promise(y.getNick(); }
-```
-
-**3. run your actor**
+**2. Run your actor**
 
 ```java
 MyActor act = Actors.AsActor(act); // act == act.self() - a proxy
-act.init( ... );
+act.init();
 ```
 
-**4. keep `this` secret, use `self()` instead**
+**3. keep `this` secret, use `self()` instead**
 
 ```java
 childActor.init( self() );
 ```
+When passing references to the outer world (other actors or multithreaded code) always pass self() instead of this.
 
 
-**5. publish it on the network if needed**
+**4. publish it on the network**
 
 ```java
 new TCPPublisher(act, 4001).publish();
 ```
 
-**6. connect it from another machine/process**
+There are more "connectors" in addition to TCP available in the kontraktor-http package (Http Longpoll, WebSockets).
+
+**5. connect it from another machine/process**
 
 ```java
 ConnectableActor con = TCPConnectable(MyActor.class,"localhost",4001);
 MyActor act = (MyActor) con.connect( disconnectCallback );
 ```
 
-**7. stop it**
+**6. stopping it**
 
 ```java
 act.stop();
 ```
 
-## Implementation, Terminology + API
+This will stop an Actor. If the Thread running this actor is not assigned to other Actors, it will terminate.
+>**actors cannot be stopped by a remote call (security)**
+ 
+## API walkthrough
 
 [[img/actorref.png]]
 
 Technically, an Actor divides into the actual Actor class implementation and a proxy object (Actor Reference) which automatically transforms all calls to **public** methods into messages put to the mailbox (or forward over network link).  
-The Actor Ref (Proxy) only is handed out to other remote or local components of an application.
+The Actor Ref (Proxy) can be passed to outer world (actors, threads, remote processes).
 
-**`DispatcherThread`**
+**DispatcherThread**
 
 Each Actor is assigned a thread ("`DispatcherThread`"), however many actors can share one. The dispatcher thread polls events from the actor's mailbox + callback queue and executes them. So inside one actor, everything is single threaded.
 
-**mailbox, callback queue**
+**Mailbox, Callback queue**
 
-Kontraktor provides 2 queues per Actor: mailbox and callback queue. The mailbox queues regular method calls on the public Actor interface, the callback queue (higher priority) queues callback and promise results coming back from calls from other actors. This way typical concurrency issues caused by foreign thread scheduled asynchronous replies is avoided.
+Kontraktor internally manages 2 queues per Actor: mailbox and callback queue. The mailbox queues regular method calls on the public Actor interface, 
+the callback queue (higher priority) queues callback's and promise.then handlers coming back from network or other actors. 
+This way typical concurrency issues caused by foreign-thread-scheduled asynchronous replies is avoided.
 
 (implementation inside an actor)
 ```java
@@ -153,39 +154,18 @@ otherActor.doSomething().then( result -> {
 Kontraktor manages the thread switching for built in `Promise` and `Callback` classes. With help of `ìnThread()`, its possible to wrap any interface on-the-fly into a thread-switching callback.
   This avoids the need to deal with tricky and error prone details of concurrent state modification and rules of memory visibility as defined in the JMM.
 
-**EcmaScript Terminology**
-
-To avoid "alienation" and name clashes with `javax.concurrent`, Kontraktor 3's terminology is borrowed from EcmaScript 5, 6 and 7. Many public educational articles/blogs dedicated to EcmaScript's promises also apply to Kontraktor, which reduces the amount of required documentation on my side :).
-
-Namely:
-
- * A "Future" is called `Promise`. Kontraktor's `Promise` class is similar to Java 8's CompleteableFuture,  naming is borrowed from EcmaScript 6 Promises (with minor adaptions+extensions)
- * `Promise.then`, `Promise.catchError`, `Actors.all`, `Actors.race` like EcmaScript 6.
- * `Promise.await` (non blocking await), `Actor.yield`. Both implemented stackbased (see below on implications). 
-
-there are various implementation related reasons Kontraktor cannot use JDK 8's javax.concurrent async additions directly, however a tighter integration/bridgeing is considered for future releases.
-
 **Promise**
 
-`Promise` in kontraktor differs in implementation a bit from ES6:
+A Promise is a handle to a future result. Its similar to a "callback created at callee side".
+Kontraktor's Promises work different (basically as at time of creation, promises and futures were uncommon).
 
-* as Java is strongly typed, methods returning a promise need to return the `IPromise` interface (there are more than one implementations of this, required for e.g. remoting). Example: `public IPromise getPromise() { return new Promise("Hello");}`
-* one does not pass a callback, but the result into a `Promise` constructor. 
-  * `new Promise()` - unressolved (pending) promise. Later than call `reject(error)` or `resolve(result)` or just `complete(result,error)`
-  * `new Promise("hello")` - promise is immediately ressolved
-  * `new Promise(null,"error")` - promise is immediately rejected
-
-The caller side then adds a callback using `then( result -> .. )`. Note that Kontraktor handles the case where the result/error is available before the callback has been added. Both resolving and registering a callback using `then` (+ derivates like `thenAnd`, `onError`, `onTimeout`, ..) can be arbitrary delayed.
-
-
-Though there are many blogs and articles (of varying quality), i'll try to give a brief explanation for the two major async primitives:
 
 A **`Callback`** is a lambda function created at caller side and then passed to another actor. The receiving actor then can send an arbitrary amount of objects to the caller until it "closes" by signaling no further data will be sent. It works like a streaming channel. (Actually a callback is transformed into a message put to the mailbox of the caller, so the callback method is executed in the thread of the caller). 
 
 Implementation in Actor subclass. (can run remote)
 ```java
 public void streamMyName( Callback<Character> channel ) {
-    myName.chars().forEach( ch -> channel.stream( (char) ch) );
+    myName.chars().forEach( ch -> channel.pipe( (char) ch) );
     channel.finish();
 }
 ```
@@ -339,24 +319,7 @@ public class MyHttpAppSession extends Actor<MyHttpAppSession> implements Remoted
 
 Creation of an actor immediately starts it. `Actor.stop()` stops the actor. If there are no other Actors run by the associated DispatcherThread, the DispatcherThread will terminate.
 
-## Queue sizes, blocking options
-
-> **With 3.16 Kontraktor defaults to unbounded queues, so stuff below partially does not apply anymore. The old bounded queue implementation can be enabled by setting the public global flag in the `Actors` class (not recommended). Because of the blocking nature of bounded queues, system behaviour completely changes once a queue is full, leading to very unpredictable behaviour. In practice/production I found myself to always increases queue sizes heuristically to a point where they never will get full, leading to issues once this happened due to load peaks. Giving up on bounded queues has some implications, especially methods involving computation of queue sizes get very expensive ( O(n) ), also system overload will result in OOM instead of blocking/deadlocks, so putting a fuse on system master input is strongly recommended.**
-
-By default each actor gets its own thread and a default queue size (32_000). Its possible (and necessary) to increase or decrease the queue size when creating an Actor. E.g. a Server facade serving many connections might want to have a queue of 256_000 elements, an Actor representing a web user session only needs a small queue of say 1000 (this is of importance when having thousands of session actors [see spa-knockout example]). 
-
-```java
-MyActor act = Actors.AsActor(MyActor.class, [QUEUE SIZE]);
-```
-
-If an actor queue is full, actors / threads trying to send messages to it are blocked (after 5 seconds a warning is logged). In case of a 'facade-role' actor dispatching to thousands of session actors, this is unwanted, frequently the client has just disconnected, so messages cannot be forwarded anymore.  
-Therefore one can use `act.setThrowExWhenBlocked(true);` so the sender gets an exception thrown instead of being stuck.
-
-The alternative to blocking is unlimited queue growth leading to performance degradation, self re-inforced more queue growth until out of memory. In addition linked list's do not perform too well (pointer chaising, cache misses). Kontraktor does not support that.
-
 **Scheduling**
-
-> **With 3.16 Kontraktor defaults to unbounded queues, so stuff below partially might not apply anymore.**
 
 One can assign a scheduler to an actor at creation time. Either by creating a scheduler explicitely
 like
@@ -366,7 +329,7 @@ SimpleScheduler sched = new SimpleScheduler(DefaultQSize);
 MyActor act = Actors.AsActor(MyActor.class, sched);
 MyActor act1 = Actors.AsActor(MyActor.class, sched);
 ```
-`act`,`act1` will be run on the same thread and inherit the default queue size of the scheduler.
+`act`,`act1` will be run on the same thread.
 
 Example for super simple load balancing (random assignment) from a web app server:
 
@@ -400,42 +363,6 @@ public IPromise<MyHttpAppSession> login( String user, String pwd ) {
 }
 ```
 
-**backpressure, yielding**
-
-> **With 3.16 Kontraktor defaults to unbounded queues, so stuff below partially might not apply anymore. (a caller is never blocked now)**
-
-As an actor is run by a single thread, operations doing a large amount of work can be problematic, 
-as meanwhile your mailbox gets full (as its not polled because your routine occupies the thread). Once your
-mailbox is full other actors get stuck/blocked in turn blocking your operation. Yes, actors can also deadlock.
-
-Kontraktor provides some pragmatic help:
-
-`yield()` calls the eventloop and processes all messages.
-`isMailboxPressured()` returns true if your mailbox is half full (similar `isCallbackQueuePressured()`).
-
-A typical example is a synthetic benchmark, where you want to send out 10 million messages to a remote actor.
-As you can put messages faster to the mailbox queue than they can get remoted/sent, one piles up a huge amount of pending messages which consume memory and finally the mailbox will be full and block.
-
-Example how this is solved (from remoting benchmark github repo):
-
-```java
-public IPromise benchAskSum() {
-    server.print("benchAskSum START"); // remote print ..
-    for ( int i = 0; i < NUM_MSG; i++ ) {
-        while ( server.isMailboxPressured() )
-            yield(); // nonblocking wait. else actor thread gets stuck as messages queue up massively
-        server.askSum(i, i + 1);
-    }
-    server.print("benchAskSum DONE");
-    Log.Info(this,"Done");
-    return resolve();
-}
-```
-Note that yield() just jumps into message polling and returns once the queue is empty. No thread is blocked.
->**if yield() is called from non actor code, it's a NOP**
-
-
-
 # Distributed Actors
 
 As actor's use message passing to communicate/share data, its easy to just route messages over a network link in order to distribute applications. This is not a development time decision as actor's run fine sharing a single java VM (useful during test, development, debugging, downscale).
@@ -443,30 +370,21 @@ As actor's use message passing to communicate/share data, its easy to just route
 **Transports**
 
 The following transport options are available
+(**Note:** Throughput numbers have halved compared to kontraktor 3, reason is, that network messages
+are now routable without requiring the routing process to have all message classes on the claspath)
 
 | Transport | Throughput tell/sec | Throughput ask/sec | supported # Clients | Use case |
 |----------|:-------------:|------:|------:|------:|
-| **None (Local)** |  7-8 million | 4 million | n/a (many) | simpler concurrency model, system scale down |
-| **TCP Blocking** |  2.2 million | 1 million | <500 (2 Threads per client) | System Interconnect |
-| **TCP NIO** |  1.8 million | 0.8 million | >10_000 | Service Provider, System interconnect |
-| **WebSocket** |  2 million | 1 million | >10_000 | System Interconnect, Serve GUI Clients, Service Provider|
+| **None (Single Process)** |  7-8 million | 4 million | n/a (many) | simpler concurrency model, system scale down |
+| **TCP Blocking** |  800.000 | 500.000 | <500 (2 Threads per client) | System Interconnect |
+| **TCP NIO** |  ~750.000 | 500.000 | >10_000 | Service Provider, System interconnect |
+| **WebSocket** |  1 million | 500.000 | >10_000 | System Interconnect, Serve GUI Clients, Service Provider|
 | **Http-Long Poll** | 400_000 | 250_000 | >10_000 | Serve GUI + Mobile Clients, Unstable networks |
 | **Http-Long Poll JSON** | 200_000 | 120_000 | >10_000 | Serve GUI + Mobile Clients, Unstable networks |
 
-**Note:** Throughput numbers above are for fast-serialization messages sent between two actor instances over the network. Test Messages **pass/return an integer**, Linux/XEON 2.5 Ghz.
+**Note:** Throughput numbers above are for very small fast-serialization messages sent between two actor instances over the network. Test Messages **pass/return an integer**, Linux/XEON 2.5 Ghz.
 
 **Note 1:** Scaling numbers are conservative, current limit is caused by memory consumption. 15_000 connections require ~0.8GB. Memory footprint will be reduced in future releases.
-
-Throughput, messages **pass/return fat 20-field Pojo**:
-
-| Transport | Throughput tell/sec | Throughput ask/sec | 
-|----------|:-------------:|------:|------:|------:|
-| **None (Local)** |  7-8 million | 4 million | 
-| **TCP Blocking** |  750_000 | 300_000 | 
-| **TCP NIO** |  620_000 | 250_000 | 
-| **WebSocket** |  750_000 | 550_000 | 
-| **Http-Long Poll** | 230_000 | 140_000 | 
-| **Http-Long Poll JSON** | 80_000 | 50_000 | 
 
 
 **Encodings**
@@ -474,8 +392,8 @@ Throughput, messages **pass/return fat 20-field Pojo**:
 The following encodings are available (they all directly support Java's Serializable and Externalizable interfaces, so zero to none extra work for application code):
 
  * fast serialization binary (java to java only). Best performance.
- * minbin binary json (java to java, java to javascript).
  * Json (java to java, java to javascript).
+ * **[deprecated]** minbin binary json (java to java, java to javascript).
  * more might be added in the future if needed (e.g. protobuf, sbe)
 
 **Clients**
