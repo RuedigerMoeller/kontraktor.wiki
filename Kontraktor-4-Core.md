@@ -11,12 +11,14 @@ Table of Contents
   
 # Overview
 
-Kontraktor provides an abstraction layer to build distributed applications (SOA, microservices, client server, webapps) with little effort and high flexibility.
+Kontraktor provides an abstraction layer to build distributed applications (SOA, microservices, client server, webapps, p2p) with little effort and high flexibility.
 
-The smallest distributable entity is an Actor **Actor** (or eventloop, isolate, async Service ..), made up by a service having an asynchronous API.
+The smallest distributable entity is an **Actor** (or eventloop, isolate, async service ..), made up by an asynchronous API.
 These actors can be distributed as needed using various networking "connectors" (tcp, websockets, http). Of course they can also run inside a single process providing a message passing concurrency paradigm instead of traditional multi threading.
 
-As Kontraktor frees applications from networking and marshalling details, it provides a mighty abstraction with many use cases.
+As Kontraktor frees applications from networking and marshalling details, it provides a mighty abstraction with many use cases. In
+addition, message passing system designs also ease polyglot applications. Though java is primary target platform, there are modules
+to support interoperation with javascript (both browser and nodejs).
 
 ## What's an Actor
 
@@ -25,7 +27,7 @@ As Kontraktor frees applications from networking and marshalling details, it pro
 (This is a very non-academical explanation ..).
 An actor can be seen as a class which methods are not executed directly, but are queued into a "mailbox" queue instead. An event loop then reads messages from the mailbox and runs the actual code.  It's very similar to node.js' main event loop. Note that I'll use "messages" and "methods" as a synonym here.
 
-As there is plenty of stuff to read in the web regarding the Actor Model and Node's Event Loop I won't dig deeper here. The following insights should be present:
+As there is plenty of information on the web regarding the Actor Model and Node's Event Loop I won't dig deeper here. The following insights should be present:
 
 * as the message is executed delayed (its queued), the result of a computation is available "some time later", so it can only be made available to the caller asynchronously.
 * Promises and Callbacks are used to map and handle asynchronous calls/results in a simple way. The code of a `Promise.then` handler or a callback is always executed in the thread of the caller (at least in kontraktor, some frameworks get this wrong).
@@ -117,7 +119,7 @@ ConnectableActor con = TCPConnectable(MyActor.class,"localhost",4001);
 MyActor act = (MyActor) con.connect( disconnectCallback );
 ```
 
-**6. stopping it**
+**6. stop it**
 
 ```java
 act.stop();
@@ -125,36 +127,65 @@ act.stop();
 
 This will stop an Actor. If the Thread running this actor is not assigned to other Actors, it will terminate.
 >**actors cannot be stopped by a remote call (security)**
- 
-## API walkthrough
 
-[[img/actorref.png]]
+## Promises and Callbacks
 
-Technically, an Actor divides into the actual Actor class implementation and a proxy object (Actor Reference) which automatically transforms all calls to **public** methods into messages put to the mailbox (or forward over network link).  
-The Actor Ref (Proxy) can be passed to outer world (actors, threads, remote processes).
+Callbacks and Promises are used to organize asynchronous datatransfer, results and multiple results (streaming). 
+Differences are
+* a Promise is created and returned by the callee, a Callback is created by the caller and passed as (last!) argument to a method.
+* a Promise can only receive one result or error
+* a Callback can receive multiple result objects (streaming)
 
-**DispatcherThread**
+Don't let convenience API and interfacing required for remoting confuse you, there are actually only 1,2 methods (all other methods are sugar):
 
-Each Actor is assigned a thread ("`DispatcherThread`"), however many actors can share one. The dispatcher thread polls events from the actor's mailbox + callback queue and executes them. So inside one actor, everything is single threaded.
+**Callback:**
 
-**Mailbox, Callback queue**
+**void complete( result, error )**
 
-Kontraktor internally manages 2 queues per Actor: mailbox and callback queue. The mailbox queues regular method calls on the public Actor interface, 
-the callback queue (higher priority) queues callback's and promise.then handlers coming back from network or other actors. 
-This way typical concurrency issues caused by foreign-thread-scheduled asynchronous replies is avoided.
+Called by callee to submit a result object or error. if 'error' is != 'CNT', the callback stream is closed and no further results can be
+sent (important to cleanup resources in a distributed environment). 
 
-(implementation inside an actor)
+Overriden by the caller in order to receive results sent by the callee.
+
 ```java
-HashMap plainMap = new HashMap();      // <= This
-otherActor.doSomething().then( result -> {
-   plainMap.put( "Yes", "you can" );   // and this run in the same thread !
-});
+
+  // Actor method
+  public void withCallback(String arg, Callback callback) { 
+    callback.complete("Hello", 'CNT'); 
+    callback.complete(arg,'CNT'); 
+    callback.complete(null,null); 
+  }
+
+//... at caller side:
+actor.withCallback("Me", (res,err) -> {
+    if ( res != null ) {
+        System.out.println(res);
+    }
+})
+
 ```
 
-Kontraktor manages the thread switching for built in `Promise` and `Callback` classes. With help of `ìnThread()`, its possible to wrap any interface on-the-fly into a thread-switching callback.
-  This avoids the need to deal with tricky and error prone details of concurrent state modification and rules of memory visibility as defined in the JMM.
+using convenience methods this can look like:
+```java
 
-**Promise**
+  // Actor method
+  public void withCallback(String arg, Callback callback) { 
+    callback.pipe("Hello"); 
+    callback.pipe(arg); 
+    callback.finish(); 
+  }
+
+//... at caller side:
+actor.withCallback("Me", (res,err) -> {
+    if ( res != null ) {
+        System.out.println(res);
+    }
+})
+
+```
+
+
+###Promise
 
 A Promise is a handle to a future result. Its similar to a "callback created at callee side".
 Kontraktor's Promises work different (basically as at time of creation, promises and futures were uncommon).
@@ -243,6 +274,35 @@ public void parallelLoop() {
     }   
 }
 ```
+
+## API walkthrough
+
+[[img/actorref.png]]
+
+Technically, an Actor divides into the actual Actor class implementation and a proxy object (Actor Reference) which automatically transforms all calls to **public** methods into messages put to the mailbox (or forward over network link).  
+The Actor Ref (Proxy) can be passed to outer world (actors, threads, remote processes).
+
+**DispatcherThread**
+
+Each Actor is assigned a thread ("`DispatcherThread`"), however many actors can share one. The dispatcher thread polls events from the actor's mailbox + callback queue and executes them. So inside one actor, everything is single threaded.
+
+**Mailbox, Callback queue**
+
+Kontraktor internally manages 2 queues per Actor: mailbox and callback queue. The mailbox queues regular method calls on the public Actor interface, 
+the callback queue (higher priority) queues callback's and promise.then handlers coming back from network or other actors. 
+This way typical concurrency issues caused by foreign-thread-scheduled asynchronous replies is avoided.
+
+(implementation inside an actor)
+```java
+HashMap plainMap = new HashMap();      // <= This
+otherActor.doSomething().then( result -> {
+   plainMap.put( "Yes", "you can" );   // and this run in the same thread !
+});
+```
+
+Kontraktor manages the thread switching for built in `Promise` and `Callback` classes. With help of `ìnThread()`, its possible to wrap any interface on-the-fly into a thread-switching callback.
+  This avoids the need to deal with tricky and error prone details of concurrent state modification and rules of memory visibility as defined in the JMM.
+
 
 **`Actor.exec(Callable)`** enables executing blocking operations (e.g. database queries) in a thread pool. The result of the callable will be delivered thread safe inside the actor's thread to the promise returned by 'exec'. This way the actor thread is not blocked.
 
