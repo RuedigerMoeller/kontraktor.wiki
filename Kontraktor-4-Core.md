@@ -2,23 +2,25 @@
 Table of Contents
 =================
 
-* [Overview](#overview)
-  * [What's an Actor](#whats-an-actor)
-  * [How is this implemented in Kontraktor](#how-is-this-implemented-in-kontraktor)
-* [Actors in Code](#actors-in-code)
-  * [Creating an Actor](#creating-an-actor)
-  * [Promises and Callbacks](#promises-and-callbacks)
-     * [Callback](#callback)
-     * [Promise](#promise)
-* [Distributed Actors](#distributed-actors)
-  * [remote call scheduling](#remote-call-scheduling)
-  * [Remote References](#remote-references)
-  * [Classpath and distributed deployment](#classpath-and-distributed-deployment)
-* [Design advice](#design-advice)
-  * [API walkthrough](#api-walkthrough)
-  * [Mixing Actor's and 'old school' multithreading](#mixing-actors-and-old-school-multithreading)
-  * [handling failure](#handling-failure)
-  * [Actor Lifecycle](#actor-lifecycle)
+   * [Overview](#overview)
+      * [What's an Actor](#whats-an-actor)
+      * [How is this implemented in Kontraktor](#how-is-this-implemented-in-kontraktor)
+   * [Actors in Code](#actors-in-code)
+      * [Creating an Actor](#creating-an-actor)
+      * [Promises and Callbacks](#promises-and-callbacks)
+         * [Callback](#callback)
+         * [Promise](#promise)
+   * [Distributed Actors](#distributed-actors)
+      * [remote call scheduling](#remote-call-scheduling)
+      * [Remote References](#remote-references)
+      * [Limits](#limits)
+      * [Classpath and distributed deployment](#classpath-and-distributed-deployment)
+   * [Advanced topics](#advanced-topics)
+      * [Design advice](#design-advice)
+      * [API walkthrough](#api-walkthrough)
+      * [Mixing Actor's and 'old school' multithreading](#mixing-actors-and-old-school-multithreading)
+      * [handling failure](#handling-failure)
+      * [Actor Lifecycle](#actor-lifecycle)
   
 # Overview
 
@@ -477,12 +479,15 @@ The client now holds two remote references: `myApp` and `session`.
 
 todo: lifecycle, remote vs local, immutable args
 
-## Limits of automatism
+## Limits
 
 Its very important to understand both scheduling and remoting only scan and transform
-the signature of an async method. E.g. if a Callback or Promise is passed as an argument from one
-Actor to another, kontraktor automatically will create a wrapper such that callback invocations done in a foreign thread will result in an event on the callback queue of a sender (thread safe callbacks).  
-Similar, if the same call is done on a remote reference, a remote forwarding wrapper will be generated such that invocation of a callback (or promise resolve) will we transmitted over the network to the receiver.
+return value and arguments of an public actor method. E.g. if a Callback or Promise is passed as an argument from one
+Actor to another, a wrapper will be created such that callback invocations done in a foreign thread will result in an event on 
+the callback queue of a sender (thread safe callbacks).  
+Similar, if the same call is done on a remote reference, 
+a remote forwarding wrapper will be generated such that invocation of a callback (or promise resolve) will 
+we transmitted over the network to the receiver.
 
 **These transformations are not applied reliably to embedded objects, only objects of a message-methods signature are managed by kontraktor (performance, memory management)**
 
