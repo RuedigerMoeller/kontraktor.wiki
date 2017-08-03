@@ -7,6 +7,7 @@ kontraktor-http ..
 * contains javascript npm modules for use of kontraktor in nodejs and browser 
 * java clients talking to remote javascript implemented actors
 * javascript clients talking to remote java implemented actors
+* fundamentals of session handling/timeout/cleanup for browser clients
 
 In addition, optimizations + packaging for webapps ('Http4k' on top of undertow):
  
