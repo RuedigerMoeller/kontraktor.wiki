@@ -109,7 +109,6 @@ When passing references to the outer world (other actors or multithreaded code) 
 ```java
 new TCPPublisher(act, 4001).publish();
 ```
-
 There are more "connectors" in addition to TCP available in the kontraktor-http package (Http Longpoll, WebSockets).
 
 **5. connect it from another machine/process**
@@ -144,7 +143,7 @@ The callback interface has one method (all other methods are convenience sugar):
 
 **void complete( result, error )**
 
-Example Server side:
+Example Actor Server:
 
 ```java
 public class CBSampleServer<T extends CBSampleServer> extends Actor<T> {
@@ -166,7 +165,6 @@ public class CBSampleServer<T extends CBSampleServer> extends Actor<T> {
 
 }
 ```
-
 if error has the special value **'CNT'**, this signals to the receiver (and the remoting machinery) there are more results to come.
 
 using convenience methods this looks somewhat more readable:
@@ -192,22 +190,6 @@ public static void main(String[] args) {
 }
 
 ```
-
-
-Client code:
-```java
-public static void main(String[] args) {
-    CBSampleServer server = (CBSampleServer) new TCPConnectable()
-        .actorClass(CBSampleServer.class)
-        .serType(SerializerType.FSTSer).host("localhost").port(9090)
-        .connect((connector,actor) -> System.out.println("disconnected from server"))
-        .await();
-
-    server.withCallback("beep", (res,err) -> System.out.println("res:"+res+" err:"+err));
-}
-
-```
-
 Callbacks can be seen as a kind of unidirected channel or stream between 2 actors (wether
 they are run by different threads or on different machines).
 
