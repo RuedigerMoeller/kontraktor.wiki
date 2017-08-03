@@ -474,7 +474,8 @@ System.out.println("** login complete: "+session+" **");
 ```
 
 The client now holds two remote references: `myApp` and `session`.
-todo: lifecycle
+
+todo: lifecycle, remote vs local, immutable args
 
 ##Limits of automatism
 
@@ -561,7 +562,9 @@ Popular belief is, that this is a serialization specific problem, however if one
 
 If binary formats such as protocol buffers are used, one needs to share the message definition files, for json its common to have the agreement "in the code" (probably the worst option longterm).
 
-# Design advice
+# Advanced topics
+
+## Design advice
 
 If you have used or read about other actor systems, notice that Kontraktor has a different approach.
 
@@ -582,7 +585,6 @@ One can "close over actor state" safely. Execution is mostly single threaded res
 without negative drawbacks to scalability/concurrent processing. Scale out is then done by intent, not automatic. 
 
 ## API walkthrough
-
 
 A **`Spore`** is a snippet of code sent to and processed by the receiver (remotely or inside the thread of another actor). This enables to "send code" to a remote actor, let it work on remote data and stream results back to the callee (=sender).
 See examples for on how to use Spores.
@@ -698,6 +700,8 @@ public class MyHttpAppSession extends Actor<MyHttpAppSession> implements Remoted
 
 Creation of an actor immediately starts it. `Actor.stop()` stops the actor. If there are no other Actors run by the associated DispatcherThread, the DispatcherThread will terminate.
 
+todo: unpublish, no stop remote
+
 One can assign a scheduler to an actor at creation time. Either by creating a scheduler explicitely
 like
 
@@ -739,3 +743,4 @@ public IPromise<MyHttpAppSession> login( String user, String pwd ) {
 [...]
 }
 ```
+todo: logging
