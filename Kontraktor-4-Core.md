@@ -536,7 +536,7 @@ public class OtherActor extends Actor<OtherActor> {
 }
 ```
 
-** Workaround using @Callerside **
+**Workaround using `@Callerside`**
 
 Its possible to break down parameters containing embedded async primitives in case to provide
 a clean and simple interface, however this is advanced stuff and requires some understanding of kontraktor's internal mechanics.
