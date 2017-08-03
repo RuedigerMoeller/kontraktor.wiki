@@ -15,5 +15,9 @@ In addition, optimizations + packaging for webapps ('Http4k' on top of undertow)
 * minification of js
 * machinery to integrate transpilers (babel/jsx, coffeescript included)
 
-All preprocessing is done **dynamically**, no build step required, no file clutter. In **development mode** files are served without minification/inlining, when running in **production mode** optimization takes place once upon first request and is cached.
-Http4K in production mode generates a single huge index.html from your application (however its possible to partition those). (Example: juptr.io)
+All preprocessing is done **dynamically**, no build step required, no file clutter. In **development mode** files are served without minification/inlining, when running in **production mode** optimization takes place upon first request and is cached.
+
+Http4K in production mode generates a single huge index.html from your application (however its possible to partition those). As bandwidth is improving every year, but latency stays constant (physics) its usually faster 
+to load a single large application file instead of loading hundreds of smallish fragments.
+
+(Example: juptr.io)
