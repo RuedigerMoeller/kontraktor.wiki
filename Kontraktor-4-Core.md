@@ -328,9 +328,6 @@ This reduces the amount of nesting when using asynchronous API.
 
 >As await can only be implemented stack based (jvm limit), DO NOT USE AWAIT ON CRITICAL PATH (e.g. where you expect high load). You will run into stack overflows quickly.
 
-**`Promise.yield(), Promise.yield(timeMillis)`**.
-  `yield()` enters the eventloop, processing messages from the mailbox if available. It returns once queue(s) are empty. This reduces queue sizes and latency if an actor method enqueues a lot of callbacks to self() or does a long iteration.   
-`yield(timeMillis)` enters event loop polling for other messages for the given amount of milliseconds.
 
 # Distributed Actors
 
