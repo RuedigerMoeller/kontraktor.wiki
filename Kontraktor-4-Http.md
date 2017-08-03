@@ -1,0 +1,17 @@
+#Overview
+
+kontraktor-http ..
+
+* adds more network connectors to kontraktor: HttpConnector (Long Poll, Push) and WebSocketConnector
+* embeds Undertow web server
+* contains javascript npm modules for use of kontraktor in nodejs and browser 
+
+In addition, optimizations for webapps ('Http4k' on top of undertow):
+ 
+* inlining of polymer-style imports (via <link>)
+* inlining of scripts, css
+* minification of js
+* machinery to integrate transpilers (babel/jsx, coffeescript included)
+
+All preprocessing is done **dynamically**, no build step required, no file clutter. In **development mode** files are served without minification/inlining, when running in **production mode** optimization takes place once upon first request and is cached.
+Http4K in production mode generates a single huge index.html from your application. (Example: juptr.io)
