@@ -484,7 +484,7 @@ the signature of an async method. E.g. if a Callback or Promise is passed as an 
 Actor to another, kontraktor automatically will create a wrapper such that callback invocations done in a foreign thread will result in an event on the callback queue of a sender (thread safe callbacks).  
 Similar, if the same call is done on a remote reference, a remote forwarding wrapper will be generated such that invocation of a callback (or promise resolve) will we transmitted over the network to the receiver.
 
-**These transformations are not applied reliably to embedded objects, only Object in the message signature are managed by kontraktor (performance, memory management)**
+**These transformations are not applied reliably to embedded objects, only objects of a message-methods signature are managed by kontraktor (performance, memory management)**
 
 Example:
 ```java
