@@ -133,67 +133,87 @@ This will stop an Actor. If the Thread running this actor is not assigned to oth
 Callbacks and Promises are used to organize asynchronous datatransfer, results and multiple results (streaming). 
 Differences are
 * a Promise is created and returned by the callee, a Callback is created by the caller and passed as (last!) argument to a method.
-* a Promise can only receive one result or error
+* a Promise can only receive exactly one result or error
 * a Callback can receive multiple result objects (streaming)
 
 Don't let convenience API and interfacing required for remoting confuse you, there are actually only 1,2 methods (all other methods are sugar):
 
-**Callback:**
+### Callback
+
+The callback interface has one method (all other methods are convenience sugar):
 
 **void complete( result, error )**
 
-Called by callee to submit a result object or error. if 'error' is != 'CNT', the callback stream is closed and no further results can be
-sent (important to cleanup resources in a distributed environment). 
-
-Overriden by the caller in order to receive results sent by the callee.
+Example Server side:
 
 ```java
+public class CBSampleServer<T extends CBSampleServer> extends Actor<T> {
 
-  // Actor method
-  public void withCallback(String arg, Callback callback) { 
-    callback.complete("Hello", 'CNT'); 
-    callback.complete(arg,'CNT'); 
-    callback.complete(null,null); 
-  }
-
-//... at caller side:
-actor.withCallback("Me", (res,err) -> {
-    if ( res != null ) {
-        System.out.println(res);
+    // Actor method using a Callback
+    public void withCallbackRaw(String arg, Callback callback) {
+        callback.complete("Hello", "CNT");
+        callback.complete(arg,"CNT");
+        callback.complete(null,null);
     }
-})
+    
+    // run and publish
+    public static void main(String[] args) {
+        CBSampleServer actor = Actors.AsActor(CBSampleServer.class);
+        new TCPNIOPublisher().port(9090).serType(SerializerType.FSTSer)
+            .facade(actor)
+            .publish( discact -> System.out.println("a client disconnected "+discact));
+    }
 
+}
 ```
 
-using convenience methods this can look like:
-```java
+if error has the special value **'CNT'**, this signals to the receiver (and the remoting machinery) there are more results to come.
 
-  // Actor method
+using convenience methods this looks somewhat more readable:
+```java
   public void withCallback(String arg, Callback callback) { 
     callback.pipe("Hello"); 
     callback.pipe(arg); 
     callback.finish(); 
   }
 
-//... at caller side:
-actor.withCallback("Me", (res,err) -> {
-    if ( res != null ) {
-        System.out.println(res);
-    }
-})
+```
+
+Client code:
+```java
+public static void main(String[] args) {
+    CBSampleServer server = (CBSampleServer) new TCPConnectable()
+        .actorClass(CBSampleServer.class)
+        .serType(SerializerType.FSTSer).host("localhost").port(9090)
+        .connect((connector,actor) -> System.out.println("disconnected from server"))
+        .await();
+
+    server.withCallback("beep", (res,err) -> System.out.println("res:"+res+" err:"+err));
+}
 
 ```
 
 
-###Promise
+Client code:
+```java
+public static void main(String[] args) {
+    CBSampleServer server = (CBSampleServer) new TCPConnectable()
+        .actorClass(CBSampleServer.class)
+        .serType(SerializerType.FSTSer).host("localhost").port(9090)
+        .connect((connector,actor) -> System.out.println("disconnected from server"))
+        .await();
 
-A Promise is a handle to a future result. Its similar to a "callback created at callee side".
-Kontraktor's Promises work different (basically as at time of creation, promises and futures were uncommon).
+    server.withCallback("beep", (res,err) -> System.out.println("res:"+res+" err:"+err));
+}
 
+```
 
-A **`Callback`** is a lambda function created at caller side and then passed to another actor. The receiving actor then can send an arbitrary amount of objects to the caller until it "closes" by signaling no further data will be sent. It works like a streaming channel. (Actually a callback is transformed into a message put to the mailbox of the caller, so the callback method is executed in the thread of the caller). 
+Callbacks can be seen as a kind of unidirected channel or stream between 2 actors (wether
+they are run by different threads or on different machines).
 
-Implementation in Actor subclass. (can run remote)
+example:
+
+Implementation inside Actor (server).
 ```java
 public void streamMyName( Callback<Character> channel ) {
     myName.chars().forEach( ch -> channel.pipe( (char) ch) );
@@ -203,13 +223,73 @@ public void streamMyName( Callback<Character> channel ) {
 client usage:
 ```java
 actor.streamMyName( (ch,err) -> {
-    if ( ! Actors.isFinal(err) ) // check for channel finish message
+    if ( ! Actors.isFinal(err) ) // == err.equals("CNT")
         System.out.print(ch);
 });
 ```
 
 
-A **`Promise`** is somewhat similar to a `Callback`, but created by the callee. The caller then registers a lambda receiving the result thrown in by the callee. Note that unlike to callbacks, only one result or error can be sent to a Promise. 
+**Remoting, Lifecycle**
+
+If callbacks are used inside a single process, GC takes care of cleanup. However in case of remoted
+actors, there is some bookkeepiing required in order to map network message to their target actor/callback 
+instance.
+
+Bookkeeping for a callback is cleaned up as soon the 'error' value of 'complete(result,error)' does
+not equal 'CNT' (for continue). If values are emitted to a callback after that, the remote instance
+won't receive the value, as internal maps have been cleand up. As a callback is not bidirectional
+only the sending side (the server above) can close ('finish') a callback.
+
+The **JavaScript** implementation does not support 'convenience' method, so only the base method 
+'complete(r,e)' is available.
+
+example server javascript implementation
+
+```javascript
+const kontraktor = require("kontraktor-server");
+
+const KPromise = kontraktor.KPromise;
+const decodingHelper = new kontraktor.DecodingHelper();
+
+class KServer {
+
+  withCallback(astring,callback) {
+    callback.complete("hello",'CNT');
+    callback.complete(astring,'CNT');
+    callback.complete(null,null);
+  }
+
+}
+const server = new kontraktor.KontraktorServer(new KServer(),{port:3998},decodingHelper);
+```
+
+and the client ..
+
+```javascript
+const kontraktorClient = require("kontraktor-client");
+const KClient = kontraktorClient.KClient;
+
+const kclient = new KClient();
+
+kclient.connect("ws://localhost:3998","WS").then( (remote,e) => {
+
+  remote.withCallback('its me', (r, e) => {
+    console.log("withCallback received ", r, e);
+  });
+
+});
+```
+
+Note: kontraktor-js has some limitations as its primary target was to be able to connect a
+java server from the browser (see chapter javascript).
+
+>**There can only be one callback in an actor method signature and it has to be the last parameter**
+
+### Promise
+
+A Promise is a handle to a future result. Its similar to a "callback created at callee side".
+Kontraktor's Promises work different compared to es6 promises.
+
 
 ```java
 public IPromise<Boolean> findInUrl( URL url, String toFind ) {
