@@ -21,4 +21,4 @@ All preprocessing is done **dynamically**, no build step required, no file clutt
 Http4K in production mode generates a single huge index.html from your application (however its possible to partition those). As bandwidth is improving every year, but latency stays constant (physics) its usually faster 
 to load a single large application file instead of loading hundreds of smallish fragments. The limiting factor is the concurrent connection limit of browsers, not bandwidth.
 
-(Example: juptr.io)
+(Example: http://juptr.io)
