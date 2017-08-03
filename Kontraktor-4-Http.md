@@ -10,7 +10,7 @@ kontraktor-http ..
 
 In addition, optimizations + packaging for webapps ('Http4k' on top of undertow):
  
-* inlining of polymer-style imports (link tag type='import')
+* inlining of polymer-style imports (link tag, rel='import')
 * inlining of scripts, css
 * minification of js
 * machinery to integrate transpilers (babel/jsx, coffeescript included)
