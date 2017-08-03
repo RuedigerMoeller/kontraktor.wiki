@@ -332,6 +332,8 @@ This reduces the amount of nesting when using asynchronous API.
 
 # Distributed Actors
 
+[[img/actorref.png]]
+
 As any actor communication takes place by message-passing, transparent remoting can be implemented 
 by forwarding messages to a remote actors mailbox.
 This can be done using an arbitrary transport and encoding, so your application code does not depend on a specific transport, protocol or encoding used.
@@ -581,7 +583,6 @@ without negative drawbacks to scalability/concurrent processing. Scale out is th
 
 ## API walkthrough
 
-[[img/actorref.png]]
 
 A **`Spore`** is a snippet of code sent to and processed by the receiver (remotely or inside the thread of another actor). This enables to "send code" to a remote actor, let it work on remote data and stream results back to the callee (=sender).
 See examples for on how to use Spores.
