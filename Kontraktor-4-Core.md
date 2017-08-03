@@ -477,7 +477,7 @@ The client now holds two remote references: `myApp` and `session`.
 
 todo: lifecycle, remote vs local, immutable args
 
-##Limits of automatism
+## Limits of automatism
 
 Its very important to understand both scheduling and remoting only scan and transform
 the signature of an async method. E.g. if a Callback or Promise is passed as an argument from one
