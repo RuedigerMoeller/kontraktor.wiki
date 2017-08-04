@@ -30,13 +30,14 @@ to load a single large application file instead of loading hundreds of smallish 
 ## Nodejs
 
 # Http4k WebApp / SPA support
-## resource path / link rel='import'
-## resource inlining
-## development mode
-## transpilers
-## file serving
-## handling raw requests
+## Builder
+### Resource path / link rel='import'
+### Resource inlining
+### Development mode
+### Transpilers
+### File serving
+### Handling raw http requests
 ## Security
 ## Long Polling vs WebSockets
-## Servlet adapter
+## Servlet Adapter
 
