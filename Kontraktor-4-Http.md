@@ -22,3 +22,17 @@ Http4K in production mode generates a single huge index.html from your applicati
 to load a single large application file instead of loading hundreds of smallish fragments. The limiting factor is the concurrent connection limit of browsers, not bandwidth.
 
 (Example: http://juptr.io)
+
+# JavaScript interop
+## API
+## Encoding
+## Browser
+## Nodejs
+
+# Http4k WebApp / SPA support
+## resource path / link rel='import'
+## resource inlining
+## development mode
+## transpilers
+## file serving
+## security
