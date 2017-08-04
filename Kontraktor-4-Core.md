@@ -27,7 +27,7 @@ Table of Contents
 Kontraktor provides an abstraction layer to build distributed applications (SOA, microservices, client server, webapps, p2p) with little effort and high flexibility.
 
 The smallest distributable entity is an **Actor** (or eventloop, isolate, async service ..), made up by an asynchronous API.
-These actors can be distributed as needed using various networking "connectors" (tcp, websockets, http). Of course they can also run inside a single process providing a message passing concurrency paradigm instead of traditional multi threading.
+These actors can be distributed physically as needed using various networking "connectors" (tcp, websockets, http). Of course they can also run inside a single process providing a message passing concurrency paradigm instead of traditional multi threading.
 
 As Kontraktor frees applications from networking and marshalling details, it provides a mighty abstraction with many use cases. In
 addition, message passing system designs also ease polyglot applications. Though java is primary target platform, there are modules
