@@ -98,8 +98,8 @@ public class TestActor extends Actor<TestActor> {
     }
 
     public IPromise<TestActor> createAnotherOne(String name) {
-        TestActor TestActor = AsActor(TestActor.class,getScheduler()); // use same thread to run it
-        return new Promise<>(TestActor); // remoteref !!
+        TestActor testActor = AsActor(TestActor.class,getScheduler()); // use same thread to run it
+        return new Promise<>(testActor); // remoteref !!
     }
 
     ///////////////////////////////// startup /////////////////////////////////////////////////////////
