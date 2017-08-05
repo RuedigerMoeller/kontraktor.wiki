@@ -53,7 +53,7 @@ If this is turned off (KCLient option), one has to use `tell( methodname, arg0,a
 actually has no access to meta data and remoting needs to know in advance wether a remote promise
 will be mapped)
 
-**Example**
+###Example
 
 The following example contains most important variants:
 * void method
