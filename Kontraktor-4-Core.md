@@ -2,6 +2,7 @@
 Table of Contents
 =================
 
+   * [Table of Contents](#table-of-contents)
    * [Overview](#overview)
       * [What's an Actor](#whats-an-actor)
       * [How is this implemented in Kontraktor](#how-is-this-implemented-in-kontraktor)
@@ -14,12 +15,13 @@ Table of Contents
       * [remote call scheduling](#remote-call-scheduling)
       * [Remote References](#remote-references)
       * [Limits](#limits)
-      * [Classpath and distributed deployment](#classpath-and-distributed-deployment)
+   * [Javascript](#javascript)
    * [Advanced topics](#advanced-topics)
       * [Design advice](#design-advice)
       * [API walkthrough](#api-walkthrough)
       * [Mixing Actor's and 'old school' multithreading](#mixing-actors-and-old-school-multithreading)
-      * [handling failure](#handling-failure)
+      * [Classpath and distributed deployment](#classpath-and-distributed-deployment)
+      * [Handling Failure](#handling-failure)
       * [Actor Lifecycle](#actor-lifecycle)
   
 # Overview
@@ -449,7 +451,6 @@ ConnectableActor (org.nustaq.kontraktor.remoting.base)
   WebSocketConnectable (org.nustaq.kontraktor.remoting.websockets)
 ```
 
-todo: javascript limits
 
 todo: benchmarks encoding
 
@@ -594,17 +595,12 @@ public void __doSomething( Callback pitfallCB, IPromise pitfallPromise ) {
 }
 ```
 
-## Classpath and distributed deployment
+# Javascript 
 
-As kontraktor uses (fast-)serialization for marshalling/unmarshalling, distributed actor systems are version coupled: Each Node requires all classes involved in communication (sent inbetween remoted actors) in its classpath.
+Its possible to connect with java actors from java script from the browser as well as nodejs.
+Its also possible to write services using javascript and connect them from remote.
 
-In order to update a single node only, care has to be taken not to change classes which are part of the remotable method signatures.
-
-Popular belief is, that this is a serialization specific problem, however if one thinks about it: 
-
-*Systems communicating need an agreement about the structure of data they exchange*. 
-
-If binary formats such as protocol buffers are used, one needs to share the message definition files, for json its common to have the agreement "in the code" (probably the worst option longterm).
+see [Kontraktor Http](https://github.com/RuedigerMoeller/kontraktor/wiki/Kontraktor-4-Http) 
 
 # Advanced topics
 
@@ -720,7 +716,19 @@ public IPromise<String> get( final String url ) {
 }
 ```
 
-## handling failure
+## Classpath and distributed deployment
+
+As kontraktor uses (fast-)serialization for marshalling/unmarshalling, distributed actor systems are version coupled: Each Node requires all classes involved in communication (sent inbetween remoted actors) in its classpath.
+
+In order to update a single node only, care has to be taken not to change classes which are part of the remotable method signatures.
+
+Popular belief is, that this is a serialization specific problem, however if one thinks about it: 
+
+*Systems communicating need an agreement about the structure of data they exchange*. 
+
+If binary formats such as protocol buffers are used, one needs to share the message definition files, for json its common to have the agreement "in the code" (probably the worst option longterm).
+
+## Handling Failure
 
 When connecting a remote actor, `connect` method should be given a callback which is fired on disconnect.
 There is no catch all solution for recovering a disconnect to a remote actor. Because its undefined which messages actually have reached the remote actor, most of the time a stop actor + reset + reconnect will be the only available option.
