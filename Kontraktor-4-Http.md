@@ -211,8 +211,8 @@ const KPromise = kontraktor.KPromise;
 const decodingHelper = new kontraktor.DecodingHelper();
 class Babel {
   browserifyInternal(filePath,babelopts) {
+    const prom = new KPromise();
     try {
-      const prom = new KPromise();
       var res = browserify(filePath, {
         debug: !!babelopts.debug
       })
@@ -224,10 +224,11 @@ class Babel {
         } else
           prom.complete(decodingHelper.jobj("BabelResult",{ code: ""+buff, err: null }),null);
       });
-      return prom;
     } catch (e) {
       console.error(e);
+      prom.complete(null,e)
     }
+    return prom;
   }
 }
 
