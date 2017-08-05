@@ -184,8 +184,8 @@ communicate with a java implemented service.
 typically java objects received from a kontraktor-java service have the json form
 ```json
 {
-  typ: 'x.y.javaclass',
-  obj: { field: 'value', .. }
+  "typ": "x.y.javaclass",
+  "obj": { "field": "value", .. }
 }
 ```
 usually this can be processed easily (Tip: Stick to simple types, Map, List, Arrays, String). However it can be somewhat tricky
