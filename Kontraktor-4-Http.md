@@ -24,11 +24,212 @@ to load a single large application file instead of loading hundreds of smallish 
 (Example: http://juptr.io)
 
 # JavaScript interop
-## API
-## Encoding
-## Browser
-## Nodejs
+Kontraktor provides some npm modules enabling communication of browser or nodejs processes with
+a java implemented remote kontraktor service. There is also support to implement a remote service
+with javascript and connect it from java clients/services.
 
+Kontraktor-javascript currently is not as broad regarding network transport and communication support.
+
+Limitations:
+* only json encoding supported
+
+javascript implemented clients (nodejs/browser):
+* http-longpoll and websockets are available to connect kontraktor-java
+
+javascript implemented services (nodejs):
+* websockets only
+* no support for dynamic exposure of sub-actors (just a single facade actor)
+* no support for actor-remote-references
+
+## API
+
+## Kontraktor-Client
+
+The npm kontraktor-client package makes use of es6 proxies in order to enable seamless invocation of methods on a remote actor reference.
+This can be turned off (KCLient option), one has to use `tell( methodname, arg0,arg1,.. )` for `void` remote methods, and 
+`ask( methodname, arg0,arg1,.. )` from remote methods returning a Promise.
+
+>**Remote methods returning an IPromise need to be called preceding a '$'** (as javascript
+actually has no access to meta data and remoting needs to know in advance wether a remote promise
+will be mapped)
+
+**Example**
+
+The following example contains most important variants:
+* void method
+* methods returning a promise
+* a method having a callback
+* a Pojo in an argument 
+* a method using "Unkown" as type
+* RemoteRefs: by creating another instance and returning it, a remoteref is returned. calls on this remoteref actually talk
+to this second instance (`createAnotherOne`). Note: cleanup is missing, this will leak memory ..
+
+```java
+public class TestActor extends Actor<TestActor> {
+
+    public IPromise<String> getName() {
+        return "TestActor "+System.identityHashCode(this);
+    }
+    
+    public void plain( String arg, int arg1 ) {
+        System.out.println("plain "+arg+" "+arg1);
+    }
+
+    public IPromise<String> plainPromise(String arg, int arg1 ) {
+        return new Promise("plainPromise " + arg + " " + arg1);
+    }
+
+    public IPromise<String> plainCallback(String arg, int arg1, Callback cb ) {
+        cb.pipe(arg).pipe(arg1).finish();
+        return new Promise<>("plainCallback " + arg + " " + arg1);
+    }
+
+    public IPromise<TestPojo> plainPojo(TestPojo in) {
+        return new Promise(in);
+    }
+
+    public void plainUnknown(Unknown in) {
+        System.out.println("unknown"+in);
+    }
+
+    public void simpleTypes( String[] arr, int[] iarr ) {
+        System.out.println(Arrays.toString(arr));
+        System.out.println(Arrays.toString(iarr));
+    }
+
+    public IPromise<TestActor> createAnotherOne(String name) {
+        TestActor TestActor = AsActor(TestActor.class,getScheduler()); // use same thread to run it
+        return new Promise<>(TestActor); // remoteref !!
+    }
+
+    ///////////////////////////////// startup /////////////////////////////////////////////////////////
+
+    public static void main(String[] args) {
+        new HttpPublisher(Actors.AsActor(TestActor.class),"localhost", "/test", 8888)
+            .coding(new Coding(SerializerType.JsonNoRef))
+            .publish( x -> System.out.println("DISCONNECTED:"+x));
+    }
+}
+```
+
+javascript client (note: browser example would look similar but use different import mechanics dependent on using babel, Http4k or whatever)
+
+>**Note the preceding '$' on non-void methods**
+
+```javascript
+const kontraktorClient = require("kontraktor-client");
+
+const KClient = kontraktorClient.KClient;
+const KPromise = kontraktorClient.KPromise;
+const coder = new kontraktorClient.DecodingHelper();
+const kclient = new KClient();
+
+kclient.useProxies(true).connect("http://localhost:8888/test").then( (app,e) => {
+  app.plain( "Hello", 1);
+  
+  app.$getName().then((r, e) => {
+    console.log("facade name:", r, e);
+  });
+
+  app.$plainPromise( "Hello", 1 ).then((r, e) => {
+    console.log("plainPromise returned ", r, e);
+  });
+  
+  app.$plainCallback( "hello", 1, (r, e) => {
+    console.log("plainCallback returned ", r, e);
+  });
+  
+  const pojo = coder.jobj(
+    "org.nustaq.sometest.TestPojo",
+    {
+      aMap: coder.jmap({"A": 1, "B": 2}),
+      strings: coder.jcoll("list", ['1', '2', '3'])
+    }
+  );
+  app.$plainPojo( pojo ).then( (r, e) => {
+    console.log("plainPojo returned ", r, e);
+  });
+  
+  app.simpleTypes(["A", "B", "C"], [1, 2, 3, -5]);
+  
+  app.plainUnknown({
+    x: "pasd",
+    yyy: [1, 23, 1123, 123, 123, -1123],
+    z: {text: "Halli"}
+  });
+  
+  app.$createAnotherOne("otherActor").then((other, err) => {
+    if (other)
+      other.$getName().then((r, e) => console.log("othername:" + r));
+    else
+      console.error('failed to create dynamic actor ', other, err);
+  });
+});
+```
+
+### Browser
+
+## kontraktor-server
+
+## Common API
+
+### class DecodingHelper
+
+As kontraktor uses fast-serialization to transform java objects to json, resulting json
+objects might look somewhat 'awkward', however there is API to hook into decoding and apply 
+transformation to incoming json messages as well as API to generate valid json structures to 
+communicate with a java implemented service.
+
+typically java objects received from a kontraktor-java service have the json form
+```json
+{
+  typ: 'x.y.javaclass',
+  obj: { field: 'value', .. }
+}
+```
+usually this can be processed easily (Tip: Stick to simple types, Map, List, Arrays, String). However it can be somewhat tricky
+to create valid java-json objects when calling service-methods from a javascript client.
+
+**class DecodingHelper** 
+* **jobj( type, jsObj )** - create a java object with given type from a jsobject
+* **jarray( type, list )** - create a java array of given type from a javascript array. If type is omitted result is Object[]
+* **joa( jsArr )** - create Object[] from a js array
+* **jcoll( type, list )** - encode a valid java collection sequence (e.g. ArrayList) from a javascript list
+* **jmap( type, list )** - create a java Map from either a javascript [key value, .. ] array or 
+in case of Map<String,*>, one can pass a regular js object  
+* **jsmap(jmap)** - the only reverse transformation: create a javascript object from a java Map<String,*>
+
+see also [fast serialization / json encoding](https://github.com/RuedigerMoeller/fast-serialization/wiki/JSON-serialization)
+for detailed information on how to create valid java-json objects.
+
+Its also possible to fall back to "Unkown" class at java service side. Any json will can be expressed as
+a tree of 'Unknown' objects.
+
+```java
+public class JavaXX extends Actor<JavaXX> {
+    public IPromise<String> aMethod(Unknown un) {
+        ...
+    }
+}
+```
+
+```javascript
+remoteservice.aMethod( { any: ['object'], structure: 13 } )
+  .then( (res,err) => {
+    console.log(res,err)
+  })
+```
+
+### class KPromise
+
+```javascript
+class KPromise {
+
+  complete(r,e)
+  then(cb)
+
+}
+```
 # Http4k WebApp / SPA support
 ## Builder
 ### Resource path / link rel='import'

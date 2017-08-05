@@ -278,9 +278,49 @@ java server from the browser (see chapter javascript).
 ### Promise
 
 A Promise is a handle to a future result. Its similar to a "callback created at callee side".
-Kontraktor's Promises work different compared to es6 promises.
 
-Promises are used for asynchronous **request-response** patterns. A Promise can receive exactly on result or error.
+Promises are used for asynchronous **request-response** communication patterns, so
+a Promise can receive exactly on result or error.
+
+Note that Kontraktor's Promises work different compared to es6 promises.
+
+* a promise is created using `ǹew Promise()`. Its 'unresolved', but can be returned immediately to a remote caller. Its used as a handle for
+a result which will be avaiable in the future. The caller can register a result handler using the `then( (result,error) -> {..} )` method
+of the Promise.
+* later on, the emmitter (callee) can 'resolve' the promise by calling `complete(result,error)`. This emits a message which then
+triggers the `then()` handler at caller side (might be remote or inside another actor's thread).
+
+**IPromise** must be used to denote the type of a remoteable method. This is required as various redirectors
+and thread-switching wrappers are required internally for remoting and proper thread isolation.
+
+**Promise** is the actual implementation. Though its not separated properly (proper typing would actually make things more complicated),
+one set of methods is intended for use at caller side (`then()`, `onResult()`, ..) while others are typically used
+on callee side (the method creating and emitting a Promise).
+
+Similar to Callback, there is just one base method for use by the Promise-emiting side (callee)
+
+**void complete( result, error )**
+
+to resolve a promise. There are some convenience methods (`resolve()`,`reject()`, etc.) which internlly just call `complete()`.
+
+at the caller side the "mother-method" is 
+
+**void then( Callback<T, Object> )**
+
+e.g.:
+```java
+remoteActor.getData().then( (result,error) -> {
+    // process result/response/error
+})
+```
+
+There are some convenience methods including chaining like `onResult( .. ).onError(..)`, if result can be ignored (pure trigger): `then( () -> {..})` etc. .
+Its also possible to define a Timeout and and register a TimeoutHandler.
+
+**Example** (service side):
+
+this method creates an unresolved promise. A non-blocking network-request is started, then the promise is returned (still unressolved).
+Once the response to the network request comes in, the promise is finally resolved. 
 
 ```java
 public IPromise<Boolean> findInUrl( URL url, String toFind ) {
@@ -292,20 +332,22 @@ public IPromise<Boolean> findInUrl( URL url, String toFind ) {
 }
 ```
 
-usage:
-```java
-actor.findInUrl( url, "Java" ).then( res -> ... ).catchError( err -> ... ); 
-```
-or handle result and errors with one lambda
+some examples for client side code:
+
 ```java
 actor.findInUrl( url, "Java" ).then( (res, err) -> ... ); 
 ```
-or return another promise and execute the chained one therafter (ordered execution):
+or separate handlers for result and error
+
+```java
+actor.findInUrl( url, "Java" ).onResult( res -> ... ).onError( err -> ... ); 
+```
+or return another promise and execute the chained one therafter:
 ```java
 actor.findInUrl( url, "Java" ).thenAnd( (res, err) -> { 
         ...; return promise; 
     })
-    .then( resOfPromise -> .. )
+    .onResult( resOfPromise -> .. )
     .catchError( catchedErr -> .. ); 
 ```
 or use a timeout
