@@ -89,6 +89,7 @@ The following example contains most important variants:
 to this second instance (`createAnotherOne`). Note: cleanup is missing, this will leak memory ..
 
 First, the **Java 'service'** we will be talking to:
+
 ```java
 public class TestActor extends Actor<TestActor> {
 
