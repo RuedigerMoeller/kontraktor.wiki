@@ -33,10 +33,10 @@ Kontraktor-javascript currently is not as broad regarding network transport and 
 Limitations:
 * only json encoding supported
 
-javascript implemented clients (nodejs/browser):
-* http-longpoll and websockets are available to connect kontraktor-java
+**Javascript clients** (nodejs/browser):
+* http-longpoll and websockets are available to connect with kontraktor-java
 
-javascript implemented services (nodejs):
+**Javascript implemented services/servers** (nodejs):
 * websockets only
 * no support for dynamic exposure of sub-actors (just a single facade actor)
 * no support for actor-remote-references
@@ -46,8 +46,8 @@ javascript implemented services (nodejs):
 ## Kontraktor-Client
 
 The npm kontraktor-client package makes use of es6 proxies in order to enable seamless invocation of methods on a remote actor reference.
-This can be turned off (KCLient option), one has to use `tell( methodname, arg0,arg1,.. )` for `void` remote methods, and 
-`ask( methodname, arg0,arg1,.. )` from remote methods returning a Promise.
+If this is turned off (KCLient option), one has to use `tell( methodname, arg0,arg1,.. )` for `void` remote methods, and 
+`ask( methodname, arg0,arg1,.. )` for remote methods returning a Promise.
 
 >**Remote methods returning an IPromise need to be called preceding a '$'** (as javascript
 actually has no access to meta data and remoting needs to know in advance wether a remote promise
