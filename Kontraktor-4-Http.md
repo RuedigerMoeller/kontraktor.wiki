@@ -195,9 +195,15 @@ kclient.useProxies(true).connect("http://localhost:8888/test").then( (app,e) => 
 
 ### Browser
 
+TODO
+
 ## kontraktor-server
 
+todo
+
 ## Common API
+
+Helpers for client and server usage scenarios.
 
 ### class DecodingHelper
 
@@ -257,14 +263,25 @@ class KPromise {
 }
 ```
 # Http4k WebApp / SPA support
+todo
 ## Builder
+todo
 ### Resource path / link rel='import'
+todo
 ### Resource inlining
+todo
 ### Development mode
+todo
 ### Transpilers
+todo
 ### File serving
+todo
 ### Handling raw http requests
+todo
 ## Security
+todo
 ## Long Polling vs WebSockets
+todo
 ## Servlet Adapter
+todo
 
