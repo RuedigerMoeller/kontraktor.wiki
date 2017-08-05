@@ -68,15 +68,14 @@ Limitations:
 
 ## API
 
-## Kontraktor-Client
+## Kontraktor-Client (javascript)
 
 The npm kontraktor-client package makes use of es6 proxies in order to enable seamless invocation of methods on a remote actor reference.
 If this is turned off (KCLient option), one has to use `tell( methodname, arg0,arg1,.. )` for `void` remote methods, and 
 `ask( methodname, arg0,arg1,.. )` for remote methods returning a Promise.
 
->**Remote methods returning an IPromise need to be called preceding a '$'** (as javascript
-actually has no access to meta data and remoting needs to know in advance wether a remote promise
-will be mapped)
+>**Remote methods returning nothing (no return value, void) need to be called prepending a '$'**, else an empty
+promise mapping will be created which might never get cleaned up (as no response is sent by remote party.
 
 ### Example
 
@@ -140,7 +139,7 @@ public class TestActor extends Actor<TestActor> {
 
 The **Javascript Client** (note: browser example would look similar but use different import mechanics dependent on using babel, Http4k or whatever)
 
->**Note the preceding '$' on non-void methods**
+>**Note the prepended '$' on 'void' methods**
 
 ```javascript
 const kontraktorClient = require("kontraktor-client");
@@ -151,13 +150,13 @@ const coder = new kontraktorClient.DecodingHelper();
 const kclient = new KClient();
 
 kclient.useProxies(true).connect("http://localhost:8888/test").then( (app,e) => {
-  app.plain( "Hello", 1);
+  app.$plain( "Hello", 1);
   
-  app.$getName().then((r, e) => {
+  app.getName().then((r, e) => {
     console.log("facade name:", r, e);
   });
 
-  app.$plainPromise( "Hello", 1 ).then((r, e) => {
+  app.plainPromise( "Hello", 1 ).then((r, e) => {
     console.log("plainPromise returned ", r, e);
   });
   
@@ -172,21 +171,21 @@ kclient.useProxies(true).connect("http://localhost:8888/test").then( (app,e) => 
       strings: coder.jcoll("list", ['1', '2', '3'])
     }
   );
-  app.$plainPojo( pojo ).then( (r, e) => {
+  app.plainPojo( pojo ).then( (r, e) => {
     console.log("plainPojo returned ", r, e);
   });
   
-  app.simpleTypes(["A", "B", "C"], [1, 2, 3, -5]);
+  app.$simpleTypes(["A", "B", "C"], [1, 2, 3, -5]);
   
-  app.plainUnknown({
+  app.$plainUnknown({
     x: "pasd",
     yyy: [1, 23, 1123, 123, 123, -1123],
     z: {text: "Halli"}
   });
   
-  app.$createAnotherOne("otherActor").then((other, err) => {
+  app.createAnotherOne("otherActor").then((other, err) => {
     if (other)
-      other.$getName().then((r, e) => console.log("othername:" + r));
+      other.getName().then((r, e) => console.log("othername:" + r));
     else
       console.error('failed to create dynamic actor ', other, err);
   });
@@ -197,7 +196,7 @@ kclient.useProxies(true).connect("http://localhost:8888/test").then( (app,e) => 
 
 TODO
 
-## kontraktor-server
+## Kontraktor-Server (javascript)
 
 **Example**: a server providing a babel+browserify daemon service using kontraktor.
 note its targeted to java clients (decodingHelper calls to format proper java-json). Ofc it also can be used
