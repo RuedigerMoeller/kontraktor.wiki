@@ -234,6 +234,9 @@ class Babel {
 const server = new kontraktor.KontraktorServer(new Babel(),{port:3999},decodingHelper);
 ```
 
+###Connecting a javascript service from java
+todo
+
 ## Common API
 
 Helpers for client and server usage scenarios.
