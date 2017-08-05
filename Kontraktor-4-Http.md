@@ -64,6 +64,7 @@ The following example contains most important variants:
 * RemoteRefs: by creating another instance and returning it, a remoteref is returned. calls on this remoteref actually talk
 to this second instance (`createAnotherOne`). Note: cleanup is missing, this will leak memory ..
 
+First, the **Java 'service'** we will be talking to:
 ```java
 public class TestActor extends Actor<TestActor> {
 
@@ -112,7 +113,7 @@ public class TestActor extends Actor<TestActor> {
 }
 ```
 
-javascript client (note: browser example would look similar but use different import mechanics dependent on using babel, Http4k or whatever)
+The **Javascript Client** (note: browser example would look similar but use different import mechanics dependent on using babel, Http4k or whatever)
 
 >**Note the preceding '$' on non-void methods**
 
