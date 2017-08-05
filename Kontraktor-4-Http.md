@@ -203,7 +203,7 @@ in case of Map<String,*>, one can pass a regular js object
 see also [fast serialization / json encoding](https://github.com/RuedigerMoeller/fast-serialization/wiki/JSON-serialization)
 for detailed information on how to create valid java-json objects.
 
-Its also possible to fall back to "Unkown" class at java service side. Any json will can be expressed as
+Its also possible to fall back to "Unkown" class at java service side. Any json can be expressed as
 a tree of 'Unknown' objects.
 
 ```java
