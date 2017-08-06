@@ -164,7 +164,7 @@ kclient.useProxies(true).connect("http://localhost:8888/test").then( (app,e) => 
   app.$plainCallback( "hello", 1, (r, e) => {
     console.log("plainCallback returned ", r, e);
   });
-  
+  // construct java deserializable Pojo (see below)
   const pojo = coder.jobj(
     "org.nustaq.sometest.TestPojo",
     {
@@ -191,6 +191,19 @@ kclient.useProxies(true).connect("http://localhost:8888/test").then( (app,e) => 
       console.error('failed to create dynamic actor ', other, err);
   });
 });
+
+public class TestPojo implements Serializable {
+    Map aMap = new HashMap();
+    List<String> strings = new ArrayList<>();
+
+    public TestPojo() {
+        aMap.put("A",1);
+        aMap.put("B",1);
+        strings.add("1");
+        strings.add("2");
+        strings.add("3");strings.add("4");
+    }
+}
 ```
 
 ### Browser
@@ -235,7 +248,7 @@ class Babel {
 const server = new kontraktor.KontraktorServer(new Babel(),{port:3999},decodingHelper);
 ```
 
-###Connecting a javascript service from java
+### Connecting a javascript service from java
 todo
 
 ## Common API
