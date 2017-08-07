@@ -63,8 +63,6 @@ Limitations:
 
 **Javascript implemented services/servers** (nodejs):
 * websockets only
-* no support for dynamic exposure of sub-actors (just a single facade actor)
-* no support for actor-remote-references
 
 ## API
 
@@ -94,7 +92,7 @@ First, the **Java 'service'** we will be talking to:
 public class TestActor extends Actor<TestActor> {
 
     public IPromise<String> getName() {
-        return "TestActor "+System.identityHashCode(this);
+        return new Promise("TestActor "+System.identityHashCode(this));
     }
     public void plain( String arg, int arg1 ) {
         System.out.println("plain "+arg+" "+arg1);
@@ -124,8 +122,8 @@ public class TestActor extends Actor<TestActor> {
     ///////////////////////////////// startup /////////////////////////////////////////////////////////
 
     public static void main(String[] args) {
-        new HttpPublisher(Actors.AsActor(TestActor.class),"localhost", "/test", 8888)
-            .coding(new Coding(SerializerType.JsonNoRef))
+        new HttpPublisher(AsActor(TestActor.class),"localhost", "/test", 8888)
+            .serType(SerializerType.JsonNoRef)
             .publish( x -> System.out.println("DISCONNECTED:"+x));
     }
 }
