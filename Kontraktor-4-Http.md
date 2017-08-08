@@ -151,7 +151,7 @@ kclient.connect("ws://localhost:3999","WS").then( (remote,e) => {
 
 });
 ```
-Because of the dynamic nature JavaScript provides, there are some differences to kontraktor-java:
+Because of the dynamic nature of JavaScript, there are some differences to kontraktor-java:
 
 * if a method does not return a Promise, but a regular JavaScript object, a Promise is automatically
 generated. So return type on client side is always 'none' or Promise.
