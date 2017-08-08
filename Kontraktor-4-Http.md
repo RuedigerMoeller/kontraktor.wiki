@@ -358,13 +358,6 @@ public class TestActor extends Actor<TestActor> {
         return new Promise(in);
     }
 
-    ///////////////////////////////// startup /////////////////////////////////////////////////////////
-
-    public static void main(String[] args) {
-        new HttpPublisher(AsActor(TestActor.class),"localhost", "/test", 8888)
-            .serType(SerializerType.JsonNoRef)
-            .publish( x -> System.out.println("DISCONNECTED:"+x));
-    }
 }
 
 // Pojo
