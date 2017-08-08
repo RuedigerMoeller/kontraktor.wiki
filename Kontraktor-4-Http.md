@@ -216,7 +216,7 @@ public class TypedGreeterClient {
 }
 ```
 
-#### cross language Callbacks
+#### Cross language Callbacks
 
 (see also [code examples java](https://github.com/RuedigerMoeller/kontraktor/tree/trunk/examples/docsamples/src/main/java/docsamples/jsinterop)
 and [matching javascript examples](https://github.com/RuedigerMoeller/kontraktor/tree/trunk/examples/docsamples/src/main/javascript).
@@ -329,7 +329,7 @@ in case of Map<String,*>, one can pass a regular js object
 see also [fast serialization / json encoding](https://github.com/RuedigerMoeller/fast-serialization/wiki/JSON-serialization)
 for detailed information on how to create valid java-json objects.
 
-Its also possible to fall back to "Unkown" class at java service side. Any json can be expressed as
+Its also possible to fall back to "Unknown" class at java service side. Any json can be expressed as
 a tree of 'Unknown' objects.
 
 ```java
@@ -345,6 +345,101 @@ remoteservice.aMethod( { any: ['object'], structure: 13 } )
   .then( (res,err) => {
     console.log(res,err)
   })
+```
+
+**Example**
+
+think of the following Pojo argument of a service:
+```java
+// service
+public class TestActor extends Actor<TestActor> {
+
+    public IPromise<TestPojo> plainPojo(TestPojo in) {
+        return new Promise(in);
+    }
+
+    ///////////////////////////////// startup /////////////////////////////////////////////////////////
+
+    public static void main(String[] args) {
+        new HttpPublisher(AsActor(TestActor.class),"localhost", "/test", 8888)
+            .serType(SerializerType.JsonNoRef)
+            .publish( x -> System.out.println("DISCONNECTED:"+x));
+    }
+}
+
+// Pojo
+public class TestPojo implements Serializable {
+    Map aMap = new HashMap();
+    List<String> strings = new ArrayList<>();
+    String someString;
+    //[..]
+}
+```
+
+javascript client
+```javascript
+const kontraktorClient = require("kontraktor-client");
+const coder = new kontraktorClient.DecodingHelper();
+
+new kontraktorClient.KClient().useProxies(true).connect("http://localhost:8888/test").then( (app,e) => {
+
+  // construct java deserializable Pojo (see above)
+  const pojo = coder.jobj(
+    "docsamples.jsinterop.javaserves.TestPojo",
+    {
+      aMap: coder.jmap({"A": 1, "B": 2}),
+      strings: coder.jcoll("list", ['1', '2', '3']),
+      someString: 'Blabla'
+    }
+  );
+  app.plainPojo( pojo ).then( (r, e) => {
+    console.log("plainPojo returned ", r, e);
+  });
+
+})
+```
+
+Note that java objects received by a transformed, so **you cannot pass a java object received back to a 
+java service** without 'reformatting' JSon as outlined above. Reasoning is, that its more important for
+productivity to receive ~well formatted json objects as roundtrip scenarios are rare.
+
+How the incoming java-object looks like (automatically transformed by kontraktor-client):
+```
+{ 
+  strings: [ '1', '2', '3', _typ: 'list' ],
+  aMap: [ 'A', 1, 'B', 2, _typ: 'map' ],
+  someString: 'Blabla',
+  _typ: 'docsamples.jsinterop.javaserves.TestPojo' 
+}
+```
+
+a dump of this snippet (from above) 
+```javascript
+coder.jobj(
+  "docsamples.jsinterop.javaserves.TestPojo",
+  {
+    aMap: coder.jmap({"A": 1, "B": 2}),
+    strings: coder.jcoll("list", ['1', '2', '3']),
+    someString: 'Blabla'
+  }
+)
+```
+yields the json a java service expects (see also fast-serialization JSon doc's):
+```
+{
+  "typ": "docsamples.jsinterop.javaserves.TestPojo",
+  "obj": {
+    "aMap":{
+      "typ":"map",
+      "obj": [2,"A",1,"B",2]
+    },
+    "strings": {
+      "typ":"list",
+      "obj": [3,"1","2","3"]
+    },
+    "someString":"Blabla"
+  }
+}
 ```
 
 ### class KPromise
