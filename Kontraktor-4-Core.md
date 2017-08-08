@@ -2,7 +2,6 @@
 Table of Contents
 =================
 
-   * [Table of Contents](#table-of-contents)
    * [Overview](#overview)
       * [What's an Actor](#whats-an-actor)
       * [How is this implemented in Kontraktor](#how-is-this-implemented-in-kontraktor)
@@ -12,6 +11,7 @@ Table of Contents
          * [Callback](#callback)
          * [Promise](#promise)
    * [Distributed Actors](#distributed-actors)
+      * [Facade and Remote References](#facade-and-remote-references)
       * [remote call scheduling](#remote-call-scheduling)
       * [Remote References](#remote-references)
       * [Limits](#limits)
@@ -224,7 +224,6 @@ actor.streamMyName( (ch,err) -> {
         System.out.print(ch);
 });
 ```
-
 
 **Remoting, Lifecycle**
 
@@ -451,8 +450,105 @@ ConnectableActor (org.nustaq.kontraktor.remoting.base)
   WebSocketConnectable (org.nustaq.kontraktor.remoting.websockets)
 ```
 
-
 todo: benchmarks encoding
+
+## Facade and Remote References
+
+Kontraktor is connection oriented, this means there is no central registry tracking location and
+availability of services/actors (one can build one on top ofc).
+
+[[img/remoterefs.png]]
+
+Its important to understand the lifecycle and mechanics when creating actors dynamically and passing
+references to a dynamically created actor to remote clients in order to prevent memory leaks and security 
+holes.
+
+* the 'facade' Actor is the initially published actor. It's the only (singleton) connectable central all clients
+connect to.
+* a facade actor might schedule subactors and pass references to it to remote clients. Its possible
+to create a server side actor for each connecting client e.g. in order to cache data related to the client.
+* a facade might also create other singleton actors (e.g. AdminAPIActor). This way its possible to provide
+services depending on client role/credentials.
+* Actor-Remote mapping is bound to the physical connection, its impossible to gain access to ActorInstances published
+to other clients, so e.g. conditionally granting access to an AdminAPIActor is safe.
+
+###Facade Sub-Actor Example: a WebApp
+
+Let's take a Login-Based WebApp. The facade consists of a public API with only 2 methods:
+* login(user,pwd) returning a "WebSessionActor" if successful
+* register() managing the creation of valid client credentials
+
+(simplified code based on a real app)
+```java
+public class MyWebApp extends Actor<MyWebApp> {
+    
+    public IPromise<WebSessionActor> login(String user, String pw, String jwt) {
+        Promise res = new Promise();
+        getCredentials(user,pw,jwt).then( (authres, err) -> {
+            if ( err != null ) {
+                res.reject(err);
+            } else {
+                WebSessionActor sess = AsActor( 
+                    WebSessionActor.class, 
+                    sessionThreads[(int) (Math.random()*sessionThreads.length)]
+                );
+                sess.init(self(),authres).then( (res,err) -> {
+                    if ( err == null ) {
+                        res.resolve(sess);
+                    } else
+                        res.reject(err);
+                });
+            }
+        });
+        return res;
+    }
+
+    @Local // not callable by remote clients
+    public IPromise<AdminAPIActor> getAdminAPI() {
+    }
+
+}
+```
+If user and password are valid, a newly started WebSessionActor is scheduled and is returned (via promise) to the
+remote client. Note that there is a fixed set of Schedulers (~Threads) such that hundred or even thousands of
+session actors share one thread.
+
+The remote reference passed is available only to the client who called the login method, its impossible
+to break this as the mapping of ID => ActorInstance is bound to the pysical connection (socket, websocket or http session). 
+
+We can hold client specific state in this WebSessionActor or (better) cache frequently required client related 
+data.
+
+The WebSessionActor implements the API used by a logged in client. Again: its impossible for any outside
+intruder to obtain access without having passed the login() authentication method.
+
+```java
+public class WebSessionActor extends Actor<WebSessionActor> {
+    
+    MyWebApp app; // initialized in init() above
+    
+    // [....]
+    
+    public IPromise<AdminAPIActor> getAdminAPI() {
+        if ( isAdmin() ) {
+            // return global adminapi singleton actor
+            return resolve(app.getAdminAPI()); // == return new Promise(app.getAdminAPI())
+        }
+        return reject("access denied"); // == return new Promise(null,"access denied")
+    }
+
+}
+
+public class AdminAPIActor extends Actor<WebSessionActor> {
+    // [.. administrative functionality ...]
+} 
+```
+###Lifecycle of remoted "SubActors"
+
+Once the connection of a client closes, dynamically scheduled Actors are not stopped or GC'ed.
+An application explicitely has to call `stop()` on connection/client private actors.
+Pure exposure like `AdminAPIActor` in example above don't need any special cleanup, as the mapping
+id => actorproxy is cleaned up automatically once the connection object is discarded.
 
 ## remote call scheduling
 
@@ -718,24 +814,27 @@ public IPromise<String> get( final String url ) {
 
 ## Classpath and distributed deployment
 
-As kontraktor uses (fast-)serialization for marshalling/unmarshalling, distributed actor systems are version coupled: Each Node requires all classes involved in communication (sent inbetween remoted actors) in its classpath.
+As kontraktor uses (fast-)serialization for marshalling/unmarshalling, distributed actor systems are version coupled: 
+Each Node requires all classes involved in communication (sent inbetween remoted actors) in its classpath.
 
 In order to update a single node only, care has to be taken not to change classes which are part of the remotable method signatures.
 
-Popular belief is, that this is a serialization specific problem, however if one thinks about it: 
+A simple solution is, to always update all nodes, this is even reuqired if remote lambda execution is used (`Spore`s). As `Spore`'s 
+are an expert feature, usually its safe to update single nodes as long all classes part of public method arguments are unchanged.
+A safe way to enable sngle node updates is to have a dedicated jar defining actor stubs and related classes which can be used by clients and subclassed
+for the real implementation. 
 
-*Systems communicating need an agreement about the structure of data they exchange*. 
-
-If binary formats such as protocol buffers are used, one needs to share the message definition files, for json its common to have the agreement "in the code" (probably the worst option longterm).
+Examples can be found [here](https://github.com/RuedigerMoeller/kontraktor/tree/trunk/examples/non-shared-classpath) and 
+[here](https://github.com/RuedigerMoeller/kontraktor/tree/trunk/examples/docsamples/src/main/java/docsamples/jsinterop/jsserves/typedclient).
 
 ## Handling Failure
 
 When connecting a remote actor, `connect` method should be given a callback which is fired on disconnect.
-There is no catch all solution for recovering a disconnect to a remote actor. Because its undefined which messages actually have reached the remote actor, most of the time a stop actor + reset + reconnect will be the only available option.
+There is no catch all solution to recover from a disconnect. Because its undefined which messages actually have reached the remote actor, most of the time a stop actor + reset + reconnect will be the only available option.
 
 Advanced mechanisms such as acknowledged message transfer have to be added at application level (e.g. sequence important messages or let them be acknowledged by the receiver).
 
-Published Actors can listen to clients disconnecting by implementing the `RemotedActor` interface:
+SubActors can listen to disconnects by implementing the `RemotedActor` interface:
 e.g.:
 ```java
 public class MyHttpAppSession extends Actor<MyHttpAppSession> implements RemotedActor {
