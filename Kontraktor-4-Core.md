@@ -61,6 +61,52 @@ The proxy object ( **'self()'** ) is thread safe and can be passed to any outer 
 
 # Actors in Code
 
+The following code defines and publishes a Greeting Service using WebSockets and JSON encoded
+messages:
+ 
+```java
+public class Greeter extends Actor<Greeter> {
+
+    public IPromise<String> greet(String name, long duration ) {
+        Promise res = new Promise();
+        delayed(duration,() -> res.resolve("Hello "+name));
+        return res;
+    }
+
+    public static void main(String[] args) {
+        new WebSocketPublisher()
+            .facade(AsActor(Greeter.class))
+            .serType(SerializerType.JsonNoRef)
+            .urlPath("/")
+            .port(3999)
+            .publish();
+    }
+}
+```
+
+A client:
+```java
+public class PlainGreeterClient {
+    public static void main(String[] args) {
+        Greeter remote = (Greeter) new WebSocketConnectable()
+            .actorClass(Greeter.class)
+            .url("ws://localhost:3999")
+            .serType(SerializerType.JsonNoRef)
+            .connect( (x,y) -> System.out.println("disconnect " + x+" "+y)).await();
+
+        remote.greet("World", 1000)
+            .then( r -> System.out.println(r) );
+    }
+}
+```
+
+This covers the basic idea of kontraktor: An Actor is defined by a class fulfilling some conventions.
+This actor then can be remoted (nonblocking, asynchronous) using various network transports and encodings
+(fast-serialization, json, ..).
+
+Even without remoting/networking: By encapsulating threads, data and behaviour into a single unit, 
+complexity of concurrency is reduced ("Shared nothing - message passing" instead of "Shared state - synchronzing").  
+
 ## Creating an Actor
 
 **1. Define an Actor**
@@ -99,6 +145,10 @@ public class MyActor<T extends MyActor> extends Actor<T> {
 MyActor act = Actors.AsActor(act); // act == act.self() - a proxy
 act.init();
 ```
+
+`AsActor` constructs and returns a threadsafe ActorProxy (==self()) and starts the eventloop on a thread
+dedicated to run this particular actor. It's possible to explictely pass a scheduler as a second argument
+in order to run several actors on a single thread.
 
 **3. keep `this` secret, use `self()` instead**
 
@@ -395,8 +445,10 @@ The following transport options for publishing (=server) are available
 
 The following encodings are available (they all directly support Java's Serializable and Externalizable interfaces, so zero to none extra work for application code):
 
- * fast serialization binary (java to java only). Best performance.
- * Json (java to java, java to javascript).
+ * fast serialization binary (java to java only). Best performance. Can encode arbitrary complex
+ object graphs.
+ * JsonNoRef (java to java, java to javascript). **Note: as this encoding does not support 
+ reference restauration (no cyclic structures), care must be taken on arguments of remoted methods.
  * **[deprecated]** minbin binary json (java to java, java to javascript).
 
 Code example of common Publishers:
