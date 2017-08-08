@@ -63,7 +63,7 @@ The proxy object ( **'self()'** ) is thread safe and can be passed to any outer 
 
 ## Creating an Actor
 
-**1. Defining an Actor**
+**1. Define an Actor**
 
 As the "real" actor implementation must not be exposed to the outer world (read "other threads"), all public 
 methods are automatically transformed to asynchronous "actor messages". 
@@ -72,25 +72,12 @@ As asynchronous messages cannot return a result (because that's synchronous), th
 ```java
 public class MyActor<T extends MyActor> extends Actor<T> {
   
-  // an async redirection on the proxy object will be generated for this
-  public void officialActorMessage(String greet) {
-    System.println("Hello "+greet);
-  }
-
-  // an async redirection on the proxy object will be generated for this.
-  // Request-Response using Promises
+  // async Request-Response pattern using Promises
   public IPromise<Long> whatTimeIsIt() {
     return new Promise(System.currentTimeMillis());
   }
 
-  // an async redirection on the proxy object will be generated for this.
-  public void withCallback(String arg, Callback callback) { 
-    callback.pipe("Hello"); 
-    callback.pipe(arg); 
-    callback.finish(); 
-  }
-
-  // these are ordinary synchronous helpers accessible from within the actor only
+  // these are ordinary synchronous methods accessible from within the actor only
   private String normalHelperMethod() { return "nothing special with me"; }
   protected String normalHelperMethod1() { return "nothing special with me"; }
 
@@ -121,10 +108,10 @@ childActor.init( self() );
 When passing references to the outer world (other actors or multithreaded code) always pass self() instead of this.
 
 
-**4. publish it on the network**
+**4. publish it on a network**
 
 ```java
-new TCPPublisher(act, 4001).publish();
+new TCPNIOPublisher(act, 4001).publish();
 ```
 There are more "connectors" in addition to TCP available in the kontraktor-http package (Http Longpoll, WebSockets).
 
