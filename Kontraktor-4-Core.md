@@ -559,67 +559,6 @@ id => actorproxy is cleaned up automatically once the connection object is disca
 
 todo:thread, encoding time, batching
 
-## Remote References
-
-Consider the following actor implementation making up a Service for GUI clients:
-
-```java
-public class MyHttpApp extends Actor<MyHttpApp> {
-    [...]
-    public IPromise<MyHttpAppSession> login( String user, String pwd ) {
-        Promise result = new Promise<>();
-        if ( "admin".equals(user) ) {
-            // deny access for admin's :)
-            result.reject("Access denied");
-        } else {
-            MyHttpAppSession sess = AsActor(MyHttpAppSession.class,clientScheduler);
-            sess.setThrowExWhenBlocked(true);
-            sess.init( self() );
-            result.resolve(sess);
-            sessionCount++;
-        }
-        return result;
-    }
-    [...]
-```
-
-todo: different subactors based on role
-
-A client first connects to the "facade" actor `MyHttpApp`, then sends a `login(u,p)` message (aka calls `login()` on the remote reference after connecting).    
-  If the authentication is successful, at server side a session actor is created (sharing a thread with other session actors) and a reference to the session actor is sent back.   
-
-  The serialization layer of kontraktor (fast-serialization) detects the actor reference during encoding and automatically registers an id to later route messages targeted at the actor reference behind the scenes.
-
-client code would look like this:  
-```java
-ConnectableActor connectable =
-    new WebSocketConnectable(MyHttpApp.class, "ws://localhost:8080/ws")
-        .serType(SerializerType.JsonNoRef);
-
-connectable
-    .connect( null ).then( (app,err) -> {
-        myApp = (MyHttpApp) app;
-        myApp.login("dummy", "dummy").then( (session, error) -> {
-            System.out.println("** login complete: "+session+" **");
-        });
-    });
-```
-or less asyncy (using await, caveat!)
-```java
-ConnectableActor connectable =
-    new WebSocketConnectable(MyHttpApp.class, "ws://localhost:8080/ws")
-        .serType(SerializerType.JsonNoRef);
-
-MyHttpApp myApp = (MyHttpApp) connectable.connect(null).await(); 
-MyHttpAppSession session = myApp.login("dummy", "dummy").await();
-System.out.println("** login complete: "+session+" **");
-// errors are transformed to exceptions by 'await()'
-```
-
-The client now holds two remote references: `myApp` and `session`.
-
-todo: lifecycle, remote vs local, immutable args
-
 ## Limits
 
 Its very important to understand both scheduling and remoting only scan and transform
