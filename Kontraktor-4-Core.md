@@ -640,7 +640,7 @@ So now for the pitfall (embedded callback objects instead of putting them to met
 
 ```java
 public class PitFall implements Serializable {
-    public PitFall( Promise p, Callback cb ) { .... }
+    public PitFall( Callback cb ) { .... }
     Callback cb; // WRONG: this promise will be wrongly scheduled and not correctly remoted
 }
 
