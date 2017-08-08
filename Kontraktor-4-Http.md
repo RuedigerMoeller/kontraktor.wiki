@@ -1,13 +1,15 @@
 Table of Contents
 =================
 
+   * [Table of Contents](#table-of-contents)
    * [Overview](#overview)
-   * [JavaScript interop](#javascript-interop)
+   * [JavaScript](#javascript)
       * [API](#api)
-      * [Kontraktor-Client](#kontraktor-client)
+      * [Kontraktor-Client (javascript)](#kontraktor-client-javascript)
          * [Example](#example)
          * [Browser](#browser)
-      * [kontraktor-server](#kontraktor-server)
+      * [Kontraktor-Server (javascript)](#kontraktor-server-javascript)
+         * [Connecting a Javascript Service from java](#connecting-a-javascript-service-from-java)
       * [Common API](#common-api)
          * [class DecodingHelper](#class-decodinghelper)
          * [class KPromise](#class-kpromise)
@@ -27,11 +29,9 @@ Table of Contents
 
 kontraktor-http ..
 
+* provides npm modules to connect java service from nodejs or browser
+* provides npm modules to implement a kontraktor service in JavaScript
 * adds more network connectors to kontraktor: HttpConnector (Long Poll, Push) and WebSocketConnector
-* embeds Undertow web server
-* contains javascript npm modules for use of kontraktor in nodejs and browser 
-* java clients talking to remote javascript implemented actors
-* javascript clients talking to remote java implemented actors
 * fundamentals of session handling/timeout/cleanup for browser clients
 
 In addition, optimizations + packaging for webapps ('Http4k' on top of undertow):
@@ -48,7 +48,7 @@ to load a single large application file instead of loading hundreds of smallish 
 
 (Example: http://juptr.io)
 
-# JavaScript interop
+# JavaScript
 Kontraktor provides some npm modules enabling communication of browser or nodejs processes with
 a java implemented remote kontraktor service. There is also support to implement a remote service
 with javascript and connect it from java clients/services.
@@ -204,44 +204,105 @@ TODO
 
 ## Kontraktor-Server (javascript)
 
-**Example**: a server providing a babel+browserify daemon service using kontraktor.
-note its targeted to java clients (decodingHelper calls to format proper java-json). Ofc it also can be used
-from a kontraktor javascript client.
+Kontraktor provides an easy way to expose an ES6 class to other JavaScript or Java processes.
  
+**Greeter Service:**
 ```javascript
-const browserify = require('browserify');
 const kontraktor = require("kontraktor-server");
 const KPromise = kontraktor.KPromise;
 
-const decodingHelper = new kontraktor.DecodingHelper();
-class Babel {
-  browserifyInternal(filePath,babelopts) {
-    const prom = new KPromise();
-    try {
-      var res = browserify(filePath, {
-        debug: !!babelopts.debug
-      })
-      .transform("babelify", { presets: babelopts.presets, extensions: [".tsx", ".ts", ".js", ".jsx"] })
-      .bundle( (err,buff) => {
-        if ( err ) {
-          console.log(err);
-          prom.complete(decodingHelper.jobj("BabelResult",{ code: null, err: ''+err }),null);
-        } else
-          prom.complete(decodingHelper.jobj("BabelResult",{ code: ""+buff, err: null }),null);
-      });
-    } catch (e) {
-      console.error(e);
-      prom.complete(null,e)
-    }
-    return prom;
+class Greeter {
+
+  greet(aString,time) {
+    const res = new KPromise();
+    setTimeout( () => res.complete("Hello " + aString,null), time );
+    return res;
   }
+
 }
 
-const server = new kontraktor.KontraktorServer(new Babel(),{port:3999},decodingHelper);
+const server = new kontraktor.KontraktorServer(new Greeter(),{port:3999});
 ```
 
-### Connecting a javascript service from java
-todo
+**Greeter Client**
+
+```javascript
+const kontraktorClient = require("kontraktor-client");
+const kclient = new kontraktorClient.KClient();
+
+kclient.connect("ws://localhost:3999","WS").then( (remote,e) => {
+
+  remote.greet('Kontraktor',1000).then( (r, e) =>
+    console.log("received: '"+r+"'")
+  );
+
+});
+```
+Because of the dynamic nature JavaScript provides, there are some differences to kontraktor-java:
+
+* if a method does not return a Promise, but a regular JavaScript object, a Promise is automatically
+generated. So return type on client side is always 'none' or Promise.
+* Remote Sub-Actor Refs need explicit creation
+* for JavaScript remote services, only websocket/json transport is supported
+
+### Connecting a Javascript Service from java
+
+There are two ways to connect from Java:
+* untyped. `tell' (if Promise is returned) and `ask` (for void methods) methods are
+available to invoke remote methods.
+* typed. A Dummy Actor reflecting proper methods an types is provided. This can be used
+to enable type safe invocation and code completion.
+
+**Untyped Greeter Client**
+
+```java
+public class UntypedGreeterClient {
+
+    public static void main(String[] args) {
+        Actor remote = (Actor) new WebSocketConnectable()
+            .actorClass(Actor.class)
+            .url("ws://localhost:3999")
+            .serType(SerializerType.JsonNoRef)
+            .connect((x, y) -> System.out.println("disconnect " + x + " " + y)).await();
+
+        remote.ask("greet","Kontraktor", 1000 )
+            .then((r, e) -> System.out.println(r));
+    }
+}
+```
+
+**Typed Greeter Client**
+
+As remote proxy generation requires subclasses of `Actor`, we cannot use interfaces here,
+so an empty implementation is provided:
+```java
+public class IGreeter extends Actor<IGreeter> {
+
+    public IPromise<String> greet(String name, long duration ) {
+        throw new NotImplementedException(); //DUMMY
+    }
+
+}
+```
+
+actual typed client code is like
+```java
+public class TypedGreeterClient {
+
+    public static void main(String[] args) {
+        IGreeter remote = (IGreeter) new WebSocketConnectable()
+            .actorClass(IGreeter.class)
+            .url("ws://localhost:3999")
+            .serType(SerializerType.JsonNoRef)
+            .connect( (x,y) -> System.out.println("disconnect " + x+" "+y)).await();
+
+        remote.greet("World", 1000)
+            .then( r -> System.out.println(r) );
+    }
+
+}
+```
+
 
 ## Common API
 
