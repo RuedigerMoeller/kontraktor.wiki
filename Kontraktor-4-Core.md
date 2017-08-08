@@ -474,7 +474,7 @@ services depending on client role/credentials.
 * Actor-Remote mapping is bound to the physical connection, its impossible to gain access to ActorInstances published
 to other clients, so e.g. conditionally granting access to an AdminAPIActor is safe.
 
-###Facade Sub-Actor Example: a WebApp
+### Facade Sub-Actor Example: a WebApp
 
 Let's take a Login-Based WebApp. The facade consists of a public API with only 2 methods:
 * login(user,pwd) returning a "WebSessionActor" if successful
