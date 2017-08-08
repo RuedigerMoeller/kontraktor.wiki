@@ -437,7 +437,7 @@ yields the json a java service expects (see also fast-serialization JSon doc's):
 
 ### class KPromise
 
-KPromise works differently compared to ES6 Promises, it's similar to kontraktor-java promises 
+KPromise works different compared to ES6 Promises, it's similar to kontraktor-java promises 
 (see [Kontraktor-Core documentation](https://github.com/RuedigerMoeller/kontraktor/wiki/Kontraktor-4-Core)))
 
 ```javascript
