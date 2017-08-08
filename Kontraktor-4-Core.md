@@ -236,8 +236,8 @@ not equal 'CNT' (for continue). If values are emitted to a callback after that, 
 won't receive the value, as internal maps have been cleand up. As a callback is not bidirectional
 only the sending side (the server above) can close ('finish') a callback.
 
-The **JavaScript** implementation does not support 'convenience' method, so only the base method 
-'complete(r,e)' is available.
+The **JavaScript** implementation does not support 'convenience' method, so only basic methods 
+`complete(r,e)`, `reject(.)`, `resolve(.)` are available.
 
 example server javascript implementation
 
@@ -272,7 +272,8 @@ kclient.connect("ws://localhost:3998","WS").then( (remote,e) => {
 });
 ```
 Note: kontraktor-js has some limitations as its primary target was to be able to connect a
-java server from the browser (see chapter javascript).
+java server from the browser 
+(for details on JavaScript see [kontraktor-http docs](https://github.com/RuedigerMoeller/kontraktor/wiki/Kontraktor-4-Http) chapter javascript).
 
 >**There can only be one callback in an actor method signature and it has to be the last parameter**
 
@@ -392,7 +393,8 @@ with valid credials.
 E.g. a service in a microservice cluster might ask a service registry for a 
 connectable of a particular service and then connect to it. This way a client can connect to services without prior knowledge about
 encoding and network transport used at deploy time.
-* **Connector**. A connector manages the client side of an actor-connecting client, its usually created implicitely by calling `connect`.
+* **Connector**. A connector manages the client side of an actor-connecting client, its usually created implicitely by calling `connect` 
+on a `ConnectableActor` instance.
 
 The following transport options for publishing (=server) are available
 
