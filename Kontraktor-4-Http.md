@@ -6,7 +6,7 @@ Table of Contents
    * [JavaScript](#javascript)
       * [API](#api)
       * [Kontraktor-Client (javascript)](#kontraktor-client-javascript)
-         * [Example](#example)
+         * [Connecting a Java Service from JavaScript](#connecting-a-java-service-from-javascript)
          * [Browser](#browser)
       * [Kontraktor-Server (javascript)](#kontraktor-server-javascript)
          * [Connecting a Javascript Service from java](#connecting-a-javascript-service-from-java)
@@ -29,7 +29,7 @@ Table of Contents
 
 kontraktor-http ..
 
-* provides npm modules to connect java service from nodejs or browser
+* provides npm modules to connect java service(s) from nodejs or browser
 * provides npm modules to implement a kontraktor service in JavaScript
 * adds more network connectors to kontraktor: HttpConnector (Long Poll, Push) and WebSocketConnector
 * fundamentals of session handling/timeout/cleanup for browser clients
@@ -75,7 +75,7 @@ If this is turned off (KCLient option), one has to use `tell( methodname, arg0,a
 >**Remote methods returning nothing (no return value, void) need to be called prepending a '$'**, else an empty
 promise mapping will be created which might never get cleaned up (as no response is sent by remote party.
 
-### Example
+### Connecting a Java Service from JavaScript
 
 First, the **Java 'service'** we will be talking to:
 (exposed via Http Long-Poll Publisher, see below for websocket example)
