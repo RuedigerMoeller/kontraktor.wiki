@@ -41,13 +41,6 @@ In addition, optimizations + packaging for webapps ('Http4k' on top of undertow)
 * minification of js
 * machinery to integrate transpilers (babel/jsx, coffeescript included)
 
-All preprocessing is done **dynamically**, no build step required, no file clutter. In **development mode** files are served without minification/inlining, when running in **production mode** optimization takes place upon first request and is cached.
-
-Http4K in production mode generates a single huge index.html from your application (however its possible to partition those). As bandwidth is improving every year, but latency stays constant (physics) its usually faster 
-to load a single large application file instead of loading hundreds of smallish fragments. The limiting factor is latency, not bandwidth.
-
-(Example: http://juptr.io)
-
 # JavaScript
 Kontraktor provides some npm modules enabling communication of browser or nodejs processes with
 a java implemented remote kontraktor service. There is also support to implement a remote service
@@ -458,7 +451,24 @@ class KPromise {
 ```
 
 # Http4k WebApp / SPA support
-todo
+
+Http4k is a layer on top of Undertow and Kontraktor specialized on SPA clients.
+
+Features:
+* true non-blocking/asynchronous Java-Server
+* tight cross language integration
+* inlining of polymer-style imports (link tag, rel='import')
+* inlining of scripts, css
+* minification of js
+* machinery to integrate transpilers (babel/jsx, coffeescript included)
+
+All preprocessing is done **dynamically**, no build step required, no file clutter. In **development mode** files are served without minification/inlining, when running in **production mode** optimization takes place upon first request and is cached.
+
+Http4K in production mode generates a single huge index.html from your application (however its possible to partition those). As bandwidth is improving every year, but latency stays constant (physics) its usually faster 
+to load a single large application file instead of loading hundreds of smallish fragments. The limiting factor is latency, not bandwidth.
+
+(Example: http://juptr.io)
+
 ## Builder
 todo
 ### Resource path / link rel='import'
