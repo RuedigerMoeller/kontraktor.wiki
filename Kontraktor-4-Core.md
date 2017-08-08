@@ -12,7 +12,9 @@ Table of Contents
          * [Promise](#promise)
    * [Distributed Actors](#distributed-actors)
       * [Facade and Remote References](#facade-and-remote-references)
-      * [remote call scheduling](#remote-call-scheduling)
+         * [Facade Sub-Actor Example: a WebApp](#facade-sub-actor-example-a-webapp)
+         * [Lifecycle of remoted "SubActors"](#lifecycle-of-remoted-subactors)
+      * [Remote call scheduling](#remote-call-scheduling)
       * [Remote References](#remote-references)
       * [Limits](#limits)
    * [Javascript](#javascript)
@@ -546,14 +548,14 @@ public class AdminAPIActor extends Actor<WebSessionActor> {
     // [.. administrative functionality ...]
 } 
 ```
-###Lifecycle of remoted "SubActors"
+### Lifecycle of remoted "SubActors"
 
 Once the connection of a client closes, dynamically scheduled Actors are not stopped or GC'ed.
 An application explicitely has to call `stop()` on connection/client private actors.
 Pure exposure like `AdminAPIActor` in example above don't need any special cleanup, as the mapping
 id => actorproxy is cleaned up automatically once the connection object is discarded.
 
-## remote call scheduling
+## Remote call scheduling
 
 todo:thread, encoding time, batching
 
