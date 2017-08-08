@@ -461,8 +461,8 @@ availability of services/actors (one can build one on top ofc).
 
 [[img/remoterefs.png]]
 
-Its important to understand the lifecycle and mechanics when creating actors dynamically and passing
-references to a dynamically created actor to remote clients in order to prevent memory leaks and security 
+Its important to understand the lifecycle and mechanics passing
+references of a dynamically created actor to remote clients. Else one risks memory leaks and security 
 holes.
 
 * the 'facade' Actor is the initially published actor. It's the only (singleton) connectable central all clients
