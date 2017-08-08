@@ -507,6 +507,7 @@ public class MyWebApp extends Actor<MyWebApp> {
 
     @Local // not callable by remote clients
     public IPromise<AdminAPIActor> getAdminAPI() {
+      ...
     }
 
 }
