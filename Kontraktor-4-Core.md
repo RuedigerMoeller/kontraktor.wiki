@@ -589,7 +589,6 @@ So now for the pitfall (embedded callback objects instead of putting them to met
 ```java
 public class PitFall implements Serializable {
     public PitFall( Promise p, Callback cb ) { .... }
-    Promise aPromise; // WRONG: this promise will be wrongly scheduled and not correctly remoted
     Callback cb; // WRONG: this promise will be wrongly scheduled and not correctly remoted
 }
 
@@ -598,7 +597,6 @@ public class OtherActor extends Actor<OtherActor> {
         pitfall.cb.stream("I'll come in a foreign thread"); // wrong
         pitfall.cb.stream("I'll come in a foreign thread"); // wrong
         pitfall.cb.finish();
-        pitFall.aPromise.resolve("I'll come in a foreign thread"); //wrong
     }
 }
 ```
@@ -614,17 +612,17 @@ Then decompose the Pitfall instance to plain kontraktor primitives of a helpter 
 @CallersideMethod public void doSomething( Pitfall pitfall ) {
    // executed at receiver side, now decompose to primitives and
    // properly callback remote sender
-   __doSomething( pitfall.cb, pitfall.aPromise );
+   __doSomething( pitfall.cb );
 }
 
-public void __doSomething( Callback pitfallCB, IPromise pitfallPromise ) {
+public void __doSomething( Callback pitfallCB) {
     // executed at sender side with proper remote forwarding  
 }
 ```
 
 # Javascript 
 
-Its possible to connect with java actors from java script from the browser as well as nodejs.
+Its possible to connect Java actors from JavaScript in the browser as well as nodejs.
 Its also possible to write services using javascript and connect them from remote.
 
 see [Kontraktor Http](https://github.com/RuedigerMoeller/kontraktor/wiki/Kontraktor-4-Http) 
