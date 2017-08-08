@@ -44,7 +44,7 @@ In addition, optimizations + packaging for webapps ('Http4k' on top of undertow)
 All preprocessing is done **dynamically**, no build step required, no file clutter. In **development mode** files are served without minification/inlining, when running in **production mode** optimization takes place upon first request and is cached.
 
 Http4K in production mode generates a single huge index.html from your application (however its possible to partition those). As bandwidth is improving every year, but latency stays constant (physics) its usually faster 
-to load a single large application file instead of loading hundreds of smallish fragments. The limiting factor is the concurrent connection limit of browsers, not bandwidth.
+to load a single large application file instead of loading hundreds of smallish fragments. The limiting factor is latency, not bandwidth.
 
 (Example: http://juptr.io)
 
@@ -161,7 +161,7 @@ generated. So return type on client side is always 'none' or Promise.
 ### Connecting a Javascript Service from java
 
 There are two ways to connect from Java:
-* untyped. `tell' (if Promise is returned) and `ask` (for void methods) methods are
+* untyped. `tell` (if Promise is returned) and `ask` (for void methods) methods are
 available to invoke remote methods.
 * typed. A Dummy Actor reflecting proper methods an types is provided. This can be used
 to enable type safe invocation and code completion.
@@ -216,6 +216,85 @@ public class TypedGreeterClient {
 }
 ```
 
+#### cross language Callbacks
+
+(see also [code examples java](https://github.com/RuedigerMoeller/kontraktor/tree/trunk/examples/docsamples/src/main/java/docsamples/jsinterop)
+and [matching javascript examples](https://github.com/RuedigerMoeller/kontraktor/tree/trunk/examples/docsamples/src/main/javascript).
+ as well as general [Kontraktor-Core documentation](https://github.com/RuedigerMoeller/kontraktor/wiki/Kontraktor-4-Core)
+ regarding promises and callbacks).
+
+
+```javascript
+const kontraktor = require("kontraktor-server");
+
+class KServer {
+
+  withCallback(astring, callback) {
+    callback.complete("hello",'CNT');
+    callback.complete(astring,'CNT');
+    callback.complete(null,null);
+  }
+
+}
+
+const server = new kontraktor.KontraktorServer(new KServer(),{port:3998});
+```
+
+JavaScript client call (note '$' because `withPromise` does not return anything)
+```javascript
+kclient.connect("ws://localhost:3998","WS").then( (remote,e) => {
+
+  remote.$withCallback('its me', (r, e) => {
+    console.log("withCallback received ", r, e);
+  });
+
+})
+```
+
+Untyped java client
+```java
+public class UntypedSampleServiceClient {
+    public static void main(String[] args) {
+        Actor remote = (Actor)new WebSocketConnectable()
+            .actorClass(Actor.class)
+            .url("ws://localhost:3998")
+            .serType(SerializerType.JsonNoRef)
+            .connect( (x,y) -> System.out.println("disconnect " + x+" "+y)).await();
+
+        remote.tell("withCallback",
+            "Hi",
+            (Callback) (r, e) -> System.out.println("callback:"+r+" "+e)
+        );
+    }
+}
+```
+
+Typed java client:
+```java
+// type declaring dummy
+public class ISampleService extends Actor<ISampleService> {
+
+    public void withCallback(String astring, Callback callback) {
+        throw new NotImplementedException();
+    }
+}
+
+// usage:
+public class TypedSampleServiceClient {
+    public static void main(String[] args) {
+        ISampleService remote = (ISampleService) new WebSocketConnectable()
+            .actorClass(ISampleService.class)
+            .url("ws://localhost:3998")
+            .serType(SerializerType.JsonNoRef)
+            .connect( (x,y) -> System.out.println("disconnect " + x+" "+y)).await();
+
+        remote.withCallback(
+            "Hi",
+            (r, e) -> System.out.println("callback:"+r+" "+e)
+        );
+    }
+}
+```
 
 ## Common API
 
@@ -270,14 +349,26 @@ remoteservice.aMethod( { any: ['object'], structure: 13 } )
 
 ### class KPromise
 
+KPromise works differently compared to ES6 Promises, it's similar to kontraktor-java promises 
+(see [Kontraktor-Core documentation](https://github.com/RuedigerMoeller/kontraktor/wiki/Kontraktor-4-Core)))
+
 ```javascript
 class KPromise {
-
-  complete(r,e)
-  then(cb)
+  
+  // Emitter side
+  
+  // send result or error to promise, makes it complete
+  // can be called once
+  complete(r,e) {}
+  reject(err) {}     // === complete(null,error)
+  resolve(result) {} // === complete(result,null)
+  
+  // receiver side, add a callback handling result or error
+  then(cb) {}
 
 }
 ```
+
 # Http4k WebApp / SPA support
 todo
 ## Builder
