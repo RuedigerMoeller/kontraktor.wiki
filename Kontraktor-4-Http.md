@@ -106,7 +106,7 @@ kclient.connect("http://localhost:8888/test").then( (remote,e) => {
 
 ### Browser
 
-TODO
+TODO, meanwhile check [this example](https://github.com/RuedigerMoeller/kontraktor/tree/trunk/examples/http-ws-javascript-es6)
 
 ## Kontraktor-Server (javascript)
 
@@ -468,6 +468,8 @@ Http4K in production mode generates a single huge index.html from your applicati
 to load a single large application file instead of loading hundreds of smallish fragments. The limiting factor is latency, not bandwidth.
 
 (Example: http://juptr.io)
+
+check [this example](https://github.com/RuedigerMoeller/kontraktor/tree/trunk/examples/http-ws-javascript-es6)
 
 ## Builder
 todo

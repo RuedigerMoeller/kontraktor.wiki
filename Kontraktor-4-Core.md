@@ -28,7 +28,8 @@ Table of Contents
   
 # Overview
 
-Kontraktor provides an abstraction layer to build distributed applications (SOA, microservices, client server, webapps, p2p) with little effort and high flexibility.
+Kontraktor provides an abstraction layer to build distributed applications (SOA, microservices, client server, webapps, p2p) 
+with little effort and high flexibility in Java and JavaScript.
 
 The smallest distributable entity is an **Actor** (or eventloop, isolate, async service ..), made up by an asynchronous API.
 These actors can be distributed physically as needed using various networking "connectors" (tcp, websockets, http). Of course they can also run inside a single process providing a message passing concurrency paradigm instead of traditional multi threading.
@@ -76,7 +77,7 @@ public class Greeter extends Actor<Greeter> {
     public static void main(String[] args) {
         new WebSocketPublisher()
             .facade(AsActor(Greeter.class))
-            .serType(SerializerType.JsonNoRef)
+            .serType(SerializerType.FSTSer)
             .urlPath("/")
             .port(3999)
             .publish();
@@ -91,7 +92,7 @@ public class PlainGreeterClient {
         Greeter remote = (Greeter) new WebSocketConnectable()
             .actorClass(Greeter.class)
             .url("ws://localhost:3999")
-            .serType(SerializerType.JsonNoRef)
+            .serType(SerializerType.FSTSer)
             .connect( (x,y) -> System.out.println("disconnect " + x+" "+y)).await();
 
         remote.greet("World", 1000)
