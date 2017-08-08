@@ -77,125 +77,38 @@ promise mapping will be created which might never get cleaned up (as no response
 
 ### Example
 
-The following example contains most important variants:
-* void method
-* methods returning a promise
-* a method having a callback
-* a Pojo in an argument 
-* a method using "Unkown" as type
-* RemoteRefs: by creating another instance and returning it, a remoteref is returned. calls on this remoteref actually talk
-to this second instance (`createAnotherOne`). Note: cleanup is missing, this will leak memory ..
-
 First, the **Java 'service'** we will be talking to:
-
+(exposed via Http Long-Poll Publisher, see below for websocket example)
 ```java
-public class TestActor extends Actor<TestActor> {
+public class Greeter extends Actor<Greeter> {
 
-    public IPromise<String> getName() {
-        return new Promise("TestActor "+System.identityHashCode(this));
+    public IPromise<String> greet(String name, long duration ) {
+        Promise res = new Promise();
+        delayed(duration,() -> res.resolve("Hello "+name));
+        return res;
     }
-    public void plain( String arg, int arg1 ) {
-        System.out.println("plain "+arg+" "+arg1);
-    }
-    public IPromise<String> plainPromise(String arg, int arg1 ) {
-        return new Promise("plainPromise " + arg + " " + arg1);
-    }
-    public IPromise<String> plainCallback(String arg, int arg1, Callback cb ) {
-        cb.pipe(arg).pipe(arg1).finish();
-        return new Promise<>("plainCallback " + arg + " " + arg1);
-    }
-    public IPromise<TestPojo> plainPojo(TestPojo in) {
-        return new Promise(in);
-    }
-    public void plainUnknown(Unknown in) {
-        System.out.println("unknown"+in);
-    }
-    public void simpleTypes( String[] arr, int[] iarr ) {
-        System.out.println(Arrays.toString(arr));
-        System.out.println(Arrays.toString(iarr));
-    }
-    public IPromise<TestActor> createAnotherOne(String name) {
-        TestActor testActor = AsActor(TestActor.class,getScheduler()); // use same thread to run it
-        return new Promise<>(testActor); // remoteref !!
-    }
-
-    ///////////////////////////////// startup /////////////////////////////////////////////////////////
 
     public static void main(String[] args) {
-        new HttpPublisher(AsActor(TestActor.class),"localhost", "/test", 8888)
+        new HttpPublisher(AsActor(Greeter.class),"localhost", "/test", 8888)
             .serType(SerializerType.JsonNoRef)
             .publish( x -> System.out.println("DISCONNECTED:"+x));
     }
-}
 
-public class TestPojo implements Serializable {
-    Map aMap = new HashMap();
-    List<String> strings = new ArrayList<>();
-
-    public TestPojo() {
-        aMap.put("A",1);
-        aMap.put("B",1);
-        strings.add("1");
-        strings.add("2");
-        strings.add("3");strings.add("4");
-    }
 }
 ```
 
 The **Javascript Client** (note: browser example would look similar but use different import mechanics dependent on using babel, Http4k or whatever)
-
->**Note the prepended '$' on 'void' methods**
-
 ```javascript
 const kontraktorClient = require("kontraktor-client");
+const kclient = new kontraktorClient.KClient();
 
-const KClient = kontraktorClient.KClient;
-const KPromise = kontraktorClient.KPromise;
-const coder = new kontraktorClient.DecodingHelper();
-const kclient = new KClient();
+kclient.connect("http://localhost:8888/test").then( (remote,e) => {
 
-kclient.useProxies(true).connect("http://localhost:8888/test").then( (app,e) => {
-  app.$plain( "Hello", 1);
-
-  app.getName().then((r, e) => {
-    console.log("facade name:", r, e);
-  });
-
-  app.plainPromise( "Hello", 1 ).then((r, e) => {
-    console.log("plainPromise returned ", r, e);
-  });
-
-  app.plainCallback( "hello", 1, (r, e) => {
-    console.log("plainCallback returned ", r, e);
-  });
-  // construct java deserializable Pojo (see below)
-  const pojo = coder.jobj(
-    "docsamples.jsinterop.javaserves.TestPojo",
-    {
-      aMap: coder.jmap({"A": 1, "B": 2}),
-      strings: coder.jcoll("list", ['1', '2', '3'])
-    }
+  remote.greet('Kontraktor',1000).then( (r, e) =>
+    console.log("received: '"+r+"'")
   );
-  app.plainPojo( pojo ).then( (r, e) => {
-    console.log("plainPojo returned ", r, e);
-  });
 
-  app.$simpleTypes(["A", "B", "C"], [1, 2, 3, -5]);
-
-  app.$plainUnknown({
-    x: "pasd",
-    yyy: [1, 23, 1123, 123, 123, -1123],
-    z: {text: "Halli"}
-  });
-
-  app.createAnotherOne("otherActor").then((other, err) => {
-    if (other)
-      other.getName().then((r, e) => console.log("othername:" + r));
-    else
-      console.error('failed to create dynamic actor ', other, err);
-  });
 });
-
 ```
 
 ### Browser
@@ -224,7 +137,7 @@ class Greeter {
 const server = new kontraktor.KontraktorServer(new Greeter(),{port:3999});
 ```
 
-**Greeter Client**
+**Greeter Client** (same as above, but different connector)
 
 ```javascript
 const kontraktorClient = require("kontraktor-client");
