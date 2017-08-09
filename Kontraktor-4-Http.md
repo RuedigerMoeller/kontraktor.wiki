@@ -457,37 +457,228 @@ Http4k is a layer on top of Undertow and Kontraktor specialized on SPA clients.
 Features:
 * true non-blocking/asynchronous Java-Server
 * tight cross language integration
-* inlining of polymer-style imports (link tag, rel='import')
+* inlining of html imports (link rel='import')
 * inlining of scripts, css
 * minification of js
 * machinery to integrate transpilers (babel/jsx, coffeescript included)
 
-All preprocessing is done **dynamically**, no build step required, no file clutter. In **development mode** files are served without minification/inlining, when running in **production mode** optimization takes place upon first request and is cached.
+All preprocessing is done **dynamically**, so no build step is required. In **development mode** files are served without minification/inlining, when running in **production mode** optimization takes place upon first request and is cached.
 
 Http4K in production mode generates a single huge index.html from your application (however its possible to partition those). As bandwidth is improving every year, but latency stays constant (physics) its usually faster 
 to load a single large application file instead of loading hundreds of smallish fragments. The limiting factor is latency, not bandwidth.
 
-Check out [this example](https://github.com/RuedigerMoeller/kontraktor/tree/trunk/examples/http-ws-javascript-es6)
-for a basic SPA skeleton example (incl. packaging, server push, session handling, websocket or longpoll)
+Check out [spa example](https://github.com/RuedigerMoeller/kontraktor/tree/trunk/examples/http-ws-javascript-es6)
+for a Single Page Application skeleton example (incl. packaging, server push, login+session handling, websocket or longpoll, inlink handling)
 
-## Builder
-todo
-### Resource path / link rel='import'
-todo
-### Resource inlining
-todo
-### Development mode
-todo
-### Transpilers
-todo
+Check out [html-import example](https://github.com/RuedigerMoeller/kontraktor/tree/trunk/examples/http-ws-javascript-es6) for minimal
+example demonstrating html-imports (and shim).
+
+## Server Builder
+
+In order to configure a webserver, a builder api is provided. Its up to the app developer which parts of the configuration should be
+exposed in a configuration file and what file format is used (not part of kontraktor-http, see kontraktor-web if a more frameworky 
+approach is preferred).
+
+**Example** (from [html-import example](https://github.com/RuedigerMoeller/kontraktor/tree/trunk/examples/http-ws-javascript-es6) )
+```java
+// create server actor
+MyWebApp myHttpApp = AsActor(MyWebApp.class);
+myHttpApp.init(); // async !
+
+Http4K.Build("localhost", 8081)
+    .resourcePath("/") // url path
+        .elements("./src/main/web","./src/main/node_modules")
+        .allDev(DEVMODE)
+        .buildResourcePath()
+    .httpAPI("/api", myHttpApp)
+        .serType(SerializerType.JsonNoRef)
+        .setSessionTimeout(5*60_000)
+        .buildHttpApi()
+    .build();
+```
+
+configures and starts a WebApp server backed by an actor handling client calls via Htttp/Json kontraktor remoting.
+
+### Resource path
+
+The "resourcePath" component provides packaging, mapping and preprocessing of resources used by your web app 
+(html, css, js, transpilation, html imports).
+
+#### elements
+
+`elements(path,path1)` constructs a virtual file root. E.g. `elements("./src/web", "./bower_components", "./web/node_modules") will
+create a virtual file root consisting of all subdirectories of the directory list given. Once a GET request is received, these
+directories are searched in order for the first match.
+
+This enables:
+* shortening of pathes in your html/javascript code
+* 'mount' a common js-component directory without the need to copy javascript libs to each project
+
+Note that's its an option. Its easy to shoot oneself in the foot getting all too trickiy with resource path (especially when 
+using relative pathes in html-imports). 
+
+#### allDev - Development mode
+
+This defines wether the resourcePath component runs in development (no packaging/bundling/caching) or production mode.
+Note that this actually breaks down to several subsettings. In case of problems with packaging (e.g. app runs in devmode, but not
+prodmode) it can be useful to turn off specific features in order to chase a problem.
+
+actual implementation:
+```java
+    public BldResPath allDev(boolean dev) {
+        inline(!dev); // inline css, js and imports
+        stripComments(!dev);
+        minify(!dev);
+        cacheAggregates(!dev); // cache aggregated files (changes in single files are ignored until next serever restart)
+        compress(!dev);
+        return this;
+    }
+```
+
+**Prodmode Packaging**
+
+In Prodmode, resources are inlined (css, html-import, scripts) and minified. All GET requests to 
+files ending with "index.html" are transformed. Its possible this way to split your app by having 
+e.g. "index.html", "blogeditor**index.html**" etc. .
+
+>Sometimes you don't want a file to get inlined (e.g. src is dynamic), set the attribute ´no-inline="true"´ to the
+tag.
+
+#### html imports
+
+(see example [html-import example](https://github.com/RuedigerMoeller/kontraktor/tree/trunk/examples/http-ws-javascript-es6) )
+Html imports (`<link rel='import' href='..'>`) are inlined in prodmode, this involves correction of relative pathes in images, scripts
+ etc. . Both path correction and inlining of a html-import can be prevented completely by doing 
+ `allDev(true).inline(false)` in the builder or punctually using the `no-inline='true'` attribute.
+
+Currently only Chrome support html imports out of the box, so you need to use chrome when in devmode.
+
+>relative pathes given in html import href attribute have to be according to the virtual file root constructed by `èlements()`,
+not according to actual directory structure. Trouble can be avoided if `èlements()` consists of a single file root.
+
+#### Transpilers
+
+Its possiblbe to transform files based on ending before sending out the response.
+```java
+Http4K.Build(cfg.getHost(), cfg.getPort())
+[..]
+    .resourcePath("/")
+        .elements( .. ).allDev(DEV)
+        .transpile("jsx",new JSXTranspiler().opts(new BabelOpts().debug(DEV)))
+        .buildResourcePath()
+[..]
+    .build();
+```
+
+interface transpiler:
+```java
+public interface TranspilerHook {
+    byte[] transpile(File f) throws TranspileException;
+}
+```
+
+>Transpiled artifacts are not inlined in ProdMode
+
+Currently there is no special support for sourcemaps, this will be adressed in a future release.
+
+#### Handling raw http requests
+
+Frequently its required to handle incoming links with special pathes (e.g. registration confirmation link out of a mail, 
+generate a print preview, dynamic redirection, .. ).
+
+```java
+Http4K.Build(cfg.getHost(), cfg.getPort())
+    .resourcePath("/")
+        .elements( .. )
+        .handlerInterceptor( exchange -> {
+            // can be used to intercept (e.g. redirect or raw response) all requests coming in on this resourcepath
+            String requestPath = exchange.getRequestPath();
+            if ( requestPath == null || !requestPath.startsWith("/direct/") ) {
+                return false; // continue default processing
+            }
+            exchange.dispatch();
+            myHttpApp.handleDirectRequest(exchange);
+            return true;
+        })
+        .buildResourcePath()
+    .build();
+```
+
+Note that the call to `myHttpApp.handleDirectRequest` is an asynchronous call on the web app actor proxy (actual method
+will run inside webapp actor's thread). The exchange object given is direct undertow API.
+
+A response could look like this (WebApp Actor):
+
+```java
+public void handleDirectRequest(HttpServerExchange exchange) {
+    exchange.setResponseCode(200);
+    exchange.getResponseHeaders().put(Headers.CONTENT_TYPE, "text/html; charset=utf-8");
+    exchange.getResponseSender().send( "<html>Hello</html>" );
+}
+```
+
 ### File serving
-todo
-### Handling raw http requests
-todo
-## Security
-todo
+
+`fileRoot(urlpath,directory)` simply publishes a filetree. Other than with resource path, no transformations or
+preprocessing is applied to served content. 
+
+```java
+Http4K.Build(cfg.getHost(), cfg.getPort())
+    .fileRoot("files", "./x/y/files")
+    [..]
+    .build()
+```
+
+### Http API (adaptive long poll)
+
+The http remoting connector uses "adaptive long polling" to achieve server push. The kontraktor-client 
+starts long polling as soon an unreplied promise or an active callback exists. If there are no outstanding
+responses or subscriptions (callbacks), no long polling is performed.
+
+This way there is no request overhead in case your web app does not require server push.
+
+```java
+MyHttpApp myHttpApp = AsActor(MyHttpApp.class);
+[..]
+Http4K.Build("localhost", 8080)
+    .resourcePath("/")
+        .elements(..)
+        .buildResourcePath()
+        .httpAPI("/api", myHttpApp)
+            .serType(SerializerType.JsonNoRef)
+            .setSessionTimeout(5*60_000)
+            .buildHttpApi()
+    .build();
+```
+
+### WebSocket API
+
+```java
+MyHttpApp myHttpApp = AsActor(MyHttpApp.class);
+[..]
+Http4K.Build("localhost", 8080)
+    .resourcePath("/")
+        .elements(..)
+        .buildResourcePath()
+    .websocket("/ws", myHttpApp)
+        .serType(SerializerType.JsonNoRef)
+        .build()
+    .build();
+```
+
+Note that session aliveness is checked by cyclic pinging with websockets.
+
 ## Long Polling vs WebSockets
+
 todo
+
+## Security
+
+### SSL
+
+### Remoting
+
 ## Servlet Adapter
+
 todo
 
