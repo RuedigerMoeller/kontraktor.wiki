@@ -467,9 +467,8 @@ All preprocessing is done **dynamically**, no build step required, no file clutt
 Http4K in production mode generates a single huge index.html from your application (however its possible to partition those). As bandwidth is improving every year, but latency stays constant (physics) its usually faster 
 to load a single large application file instead of loading hundreds of smallish fragments. The limiting factor is latency, not bandwidth.
 
-(Example: http://juptr.io)
-
-check [this example](https://github.com/RuedigerMoeller/kontraktor/tree/trunk/examples/http-ws-javascript-es6)
+Check out [this example](https://github.com/RuedigerMoeller/kontraktor/tree/trunk/examples/http-ws-javascript-es6)
+for a basic SPA skeleton example (incl. packaging, server push, session handling, websocket or longpoll)
 
 ## Builder
 todo
