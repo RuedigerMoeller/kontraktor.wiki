@@ -150,4 +150,4 @@ which serves as a base class for your server start up Java main class.
 
 Disclaimer: I am only testing under Linux, so there might be path related issues under windows or mac.
 
-see (example)[https://github.com/RuedigerMoeller/kontraktor/tree/trunk/examples/react-with-babel]
+see [example](https://github.com/RuedigerMoeller/kontraktor/tree/trunk/examples/react-with-babel)
