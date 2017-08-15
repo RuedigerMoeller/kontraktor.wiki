@@ -106,7 +106,26 @@ kclient.connect("http://localhost:8888/test").then( (remote,e) => {
 
 ### Browser
 
-TODO, meanwhile check [this example](https://github.com/RuedigerMoeller/kontraktor/tree/trunk/examples/http-ws-javascript-es6)
+Easiest way is to get latest client bundles from unpkg.com.
+
+```
+wget -O kontraktor-common.js https://unpkg.com/kontraktor-common/kontraktor-common.js
+wget -O kontraktor-client.js https://unpkg.com/kontraktor-client/kontraktor-client.js
+```
+(both are available also via npm).
+
+```html
+<script src="kontraktor-common.js"></script>
+<script src="kontraktor-client.js"></script>
+```
+
+there is a ES5 client for use in older browsers (onyl tell/ask semantics):
+```
+#wget -O js4k.js https://unpkg.com/kontraktor-common/js4k.js
+```
+
+check examples, e.g. [this example](https://github.com/RuedigerMoeller/kontraktor/tree/trunk/examples/http-ws-javascript-es6)
+for real world code.
 
 ## Kontraktor-Server (javascript)
 
