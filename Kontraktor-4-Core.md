@@ -15,7 +15,6 @@ Table of Contents
          * [Facade Sub-Actor Example: a WebApp](#facade-sub-actor-example-a-webapp)
          * [Lifecycle of remoted "SubActors"](#lifecycle-of-remoted-subactors)
       * [Remote call scheduling](#remote-call-scheduling)
-      * [Remote References](#remote-references)
       * [Limits](#limits)
    * [Javascript](#javascript)
    * [Advanced topics](#advanced-topics)

@@ -1,3 +1,15 @@
+Table of Contents
+=================
+
+   * [React/JSX support](#reactjsx-support)
+      * [react-intrinsic](#react-intrinsic)
+         * [ES6 Import polyfill](#es6-import-polyfill)
+            * [Development/Production mode](#developmentproduction-mode)
+            * [Limits of ES6 import shim](#limits-of-es6-import-shim)
+            * [klibmap](#klibmap)
+            * [configuring http4k](#configuring-http4k)
+      * [react with babel](#react-with-babel)
+
 # React/JSX support
 
 Kontraktor-Http comes with two transpilers for
