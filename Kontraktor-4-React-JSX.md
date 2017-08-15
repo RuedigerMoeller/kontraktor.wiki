@@ -26,9 +26,9 @@ requiring an extra build step.
 
 ## react-intrinsic
 
-see a basic example (here)[https://github.com/RuedigerMoeller/kontraktor/tree/trunk/examples/react-intrinsic-minimal] 
-(based kontraktor-http), a more framework'y example (relying on kontraktor-web) can
-be found (here)[https://github.com/RuedigerMoeller/kontraktor/tree/trunk/examples/react-no-babel].
+see a basic example [here](https://github.com/RuedigerMoeller/kontraktor/tree/trunk/examples/react-intrinsic-minimal) 
+(based on kontraktor-http), a more framework'y example (relying on kontraktor-web) can
+be found [here](https://github.com/RuedigerMoeller/kontraktor/tree/trunk/examples/react-no-babel).
 
 ### ES6 Import polyfill
 
@@ -69,7 +69,7 @@ use a jsx validating IDE for editing (e.g. intellij).
 It took like 17 years for the javascript ecosystem to figure out that a reliable and
 standardized import system is a fundamental feature, therefore several standards have evolved
 which led to some pain and variation when using javascript libraries in a frontend app.
-Dependent on the import-flavour used, libs use a differ in packaging.
+Dependent on the import-flavour used, libs differ in packaging.
 
 In order to provide a proper polyfill, kontraktor-jsx establishes a map
  of `[library file name] => () => libraryObject` in order to properly resolve import statements.
