@@ -69,7 +69,7 @@ use a jsx validating IDE for editing (e.g. intellij).
 It took like 17 years for the javascript ecosystem to figure out that a reliable and
 standardized import system is a fundamental feature, therefore several standards have evolved
 which led to some pain and variation when using javascript libraries in a frontend app.
-Dependent on the import-flavour used, libs differ in packaging.
+Depending on the import-flavour used, libs differ in packaging.
 
 In order to provide a proper polyfill, kontraktor-jsx establishes a map
  of `[library file name] => () => libraryObject` in order to properly resolve import statements.
@@ -142,7 +142,7 @@ Http4K.Build("localhost", 8080)
     .build();
 ```
 
-if you go with the more opinionated kontraktor-web, the default configuration can be tweaked overriden
+if you go with the more opinionated kontraktor-web, the default configuration can be tweaked
 either by app.kson configuration file or (for rare options) by overriding methods of `UndertowWebServerMain` 
 which serves as a base class for your server start up Java main class.
 
