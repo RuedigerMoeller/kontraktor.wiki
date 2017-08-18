@@ -129,7 +129,7 @@ there is a ES5 client for use in older browsers (onyl tell/ask semantics):
 #wget -O js4k.js https://unpkg.com/kontraktor-common/js4k.js
 ```
 
-check examples, e.g. [this example](https://github.com/RuedigerMoeller/kontraktor/tree/trunk/examples/http-ws-javascript-es6)
+check examples, e.g. [this example](https://github.com/RuedigerMoeller/kontraktor/tree/trunk/examples/webapp-spa/http-ws-javascript-es6)
 for real world code.
 
 ## Kontraktor-Server (javascript)
@@ -491,10 +491,10 @@ All preprocessing is done **dynamically**, so no build step is required. In **de
 Http4K in production mode generates a single huge index.html from your application (however its possible to partition those). As bandwidth is improving every year, but latency stays constant (physics) its usually faster 
 to load a single large application file instead of loading hundreds of smallish fragments. The limiting factor is latency, not bandwidth.
 
-Check out [spa example](https://github.com/RuedigerMoeller/kontraktor/tree/trunk/examples/http-ws-javascript-es6)
+Check out [spa example](https://github.com/RuedigerMoeller/kontraktor/tree/trunk/examples/webapp-spa/http-ws-javascript-es6)
 for a Single Page Application skeleton example (incl. packaging, server push, login+session handling, websocket or longpoll, inlink handling)
 
-Check out [html-import example](https://github.com/RuedigerMoeller/kontraktor/tree/trunk/examples/http-ws-javascript-es6) for minimal
+Check out [html-import example](https://github.com/RuedigerMoeller/kontraktor/tree/trunk/examples/webapp-spa/html-import-sample) for minimal
 example demonstrating html-imports (and shim).
 
 ## Server Builder
@@ -503,7 +503,7 @@ In order to configure a webserver, a builder api is provided. Its up to the app 
 exposed in a configuration file and what file format is used (not part of kontraktor-http, see kontraktor-web if a more frameworky 
 approach is preferred).
 
-**Example** (from [html-import example](https://github.com/RuedigerMoeller/kontraktor/tree/trunk/examples/http-ws-javascript-es6) )
+**Example**
 ```java
 // create server actor
 MyWebApp myHttpApp = AsActor(MyWebApp.class);
@@ -570,7 +570,7 @@ tag.
 
 #### html imports
 
-(see example [html-import example](https://github.com/RuedigerMoeller/kontraktor/tree/trunk/examples/http-ws-javascript-es6) )
+(see example [html-import example](https://github.com/RuedigerMoeller/kontraktor/tree/trunk/examples/webapp-spa/html-import-sample) )
 Html imports (`<link rel='import' href='..'>`) are inlined in prodmode, this involves correction of relative pathes in images, scripts
  etc. . Both path correction and inlining of a html-import can be prevented completely by doing 
  `allDev(true).inline(false)` in the builder or punctually using the `no-inline='true'` attribute.

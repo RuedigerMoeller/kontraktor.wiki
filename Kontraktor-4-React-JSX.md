@@ -8,6 +8,7 @@ Table of Contents
             * [Limits of ES6 import shim](#limits-of-es6-import-shim)
             * [klibmap](#klibmap)
             * [configuring http4k](#configuring-http4k)
+            * [Integrating 3rd party react libs](#integrating-3rd-party-react-libs)
       * [react with babel](#react-with-babel)
 
 # React/JSX support
@@ -26,9 +27,9 @@ requiring an extra build step.
 
 ## react-intrinsic
 
-see a basic example [here](https://github.com/RuedigerMoeller/kontraktor/tree/trunk/examples/react-intrinsic-minimal) 
+see a basic example [here](https://github.com/RuedigerMoeller/kontraktor/tree/trunk/examples/webapp-spa/react-intrinsic-minimal) 
 (based on kontraktor-http), a more framework'y example (relying on kontraktor-web) can
-be found [here](https://github.com/RuedigerMoeller/kontraktor/tree/trunk/examples/react-no-babel).
+be found [here](https://github.com/RuedigerMoeller/kontraktor/tree/trunk/examples/webapp-spa/react-no-babel).
 
 ### ES6 Import polyfill
 
@@ -146,8 +147,19 @@ if you go with the more opinionated kontraktor-web, the default configuration ca
 either by app.kson configuration file or (for rare options) by overriding methods of `UndertowWebServerMain` 
 which serves as a base class for your server start up Java main class.
 
+#### Integrating 3rd party react libs
+
+Currently kontraktor does not shim node's npm require, so best is to fall back to amd/front end builds.
+
+see test/playground [project](https://github.com/RuedigerMoeller/kontraktor/tree/trunk/examples/webapp-spa/react-test-playground)
+which I use to test integration of various third party frameworks (e.g. react-bootstrap)
+
+Future releases of kontraktor/react will add
+* native processing of npm packages/commonjs imports ("require")
+* add google's clojure compiler for production mode (advanced dead code elimination)
+
 ## react with babel
 
 Disclaimer: I am only testing under Linux, so there might be path related issues under windows or mac.
 
-see [example](https://github.com/RuedigerMoeller/kontraktor/tree/trunk/examples/react-with-babel)
+see [example](https://github.com/RuedigerMoeller/kontraktor/tree/trunk/examples/webapp-spa/react-with-babel)

@@ -805,7 +805,7 @@ are an expert feature, usually its safe to update single nodes as long all class
 A safe way to enable sngle node updates is to have a dedicated jar defining actor stubs and related classes which can be used by clients and subclassed
 for the real implementation. 
 
-Examples can be found [here](https://github.com/RuedigerMoeller/kontraktor/tree/trunk/examples/non-shared-classpath) and 
+Examples can be found [here](https://github.com/RuedigerMoeller/kontraktor/tree/trunk/examples/misc/non-shared-classpath) and 
 [here](https://github.com/RuedigerMoeller/kontraktor/tree/trunk/examples/docsamples/src/main/java/docsamples/jsinterop/jsserves/typedclient).
 
 ## Handling Failure
