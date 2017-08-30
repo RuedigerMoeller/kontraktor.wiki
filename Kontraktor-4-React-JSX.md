@@ -59,7 +59,7 @@ the official spec.
 Namely:
 * The **export** keyword is ignored, instead kontraktor automatically exports all top level
 objects of a .jsx file.
-* **default exports** are not supported
+* **default exports** are supported
 * the `*` operator in imports is not supported
 
 In addition, the jsx parser does not provide too detailed error messages, so its recommended to
