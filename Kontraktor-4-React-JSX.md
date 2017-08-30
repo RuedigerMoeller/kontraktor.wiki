@@ -27,9 +27,7 @@ requiring an extra build step.
 
 ## react-intrinsic
 
-see a basic example [here](https://github.com/RuedigerMoeller/kontraktor/tree/trunk/examples/webapp-spa/react-intrinsic-minimal) 
-(based on kontraktor-http), a more framework'y example (relying on kontraktor-web) can
-be found [here](https://github.com/RuedigerMoeller/kontraktor/tree/trunk/examples/webapp-spa/react-no-babel).
+see a basic example [here](https://github.com/RuedigerMoeller/InstrinsicReactJSX) 
 
 ### ES6 Import polyfill
 
@@ -149,7 +147,7 @@ which serves as a base class for your server start up Java main class.
 
 #### Integrating 3rd party react libs
 
-Currently kontraktor does shim node's npm require, so best is to stick to npm.
+Kontraktor does shim node's npm require, if an import cannot be resolved, a lookup on npmjs website is done and missing packages and dependencies are installed.
 
 see example [project](https://github.com/RuedigerMoeller/InstrinsicReactJSX)
 
