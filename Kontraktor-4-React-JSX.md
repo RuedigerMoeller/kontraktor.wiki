@@ -149,17 +149,14 @@ which serves as a base class for your server start up Java main class.
 
 #### Integrating 3rd party react libs
 
-Currently kontraktor does not shim node's npm require, so best is to fall back to amd/front end builds.
+Currently kontraktor does shim node's npm require, so best is to stick to npm.
 
-see test/playground [project](https://github.com/RuedigerMoeller/kontraktor/tree/trunk/examples/webapp-spa/react-test-playground)
-which I use to test integration of various third party frameworks (e.g. react-bootstrap)
+see example [project](https://github.com/RuedigerMoeller/InstrinsicReactJSX)
 
-Future releases of kontraktor/react will add
-* native processing of npm packages/commonjs imports ("require")
-* add google's clojure compiler for production mode (advanced dead code elimination)
+Future releases of kontraktor/react might add
+* intelligent runtime-adaptive bundling/slicing 
+* add further optimization (e.g. google's clojure compiler for production mode)
 
 ## react with babel
 
-Disclaimer: I am only testing under Linux, so there might be path related issues under windows or mac.
-
-see [example](https://github.com/RuedigerMoeller/kontraktor/tree/trunk/examples/webapp-spa/react-with-babel)
+Disclaimer: I am only testing under Linux, so there might be path related issues under windows or mac. Pls report.
