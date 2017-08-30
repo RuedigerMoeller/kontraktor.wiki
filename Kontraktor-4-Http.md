@@ -494,7 +494,7 @@ to load a single large application file instead of loading hundreds of smallish 
 Check out [spa example](https://github.com/RuedigerMoeller/kontraktor/tree/trunk/examples/webapp-spa/http-ws-javascript-es6)
 for a Single Page Application skeleton example (incl. packaging, server push, login+session handling, websocket or longpoll, inlink handling)
 
-Check out [html-import example](https://github.com/RuedigerMoeller/kontraktor/tree/trunk/examples/webapp-spa/html-import-sample) for minimal
+Check out [html-import example](https://github.com/RuedigerMoeller/kontraktor/tree/trunk/examples/webapp-spa/misc/html-import-sample) for minimal
 example demonstrating html-imports (and shim).
 
 ## Server Builder
