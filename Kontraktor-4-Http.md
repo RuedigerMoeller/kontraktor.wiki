@@ -700,7 +700,26 @@ todo
 
 ### SSL
 
+Though the underlying undertow server supports SSL, kontraktor does not make any attempt on supporting
+this. Use a **reverse proxy** like HAProxy or nginx in order to add https on-top of a kontraktor
+server. It just does not make sense to have this implemented within each component, just re-use the
+excellent and efficient implementations of available reverse proxies (and that's also an inkarnation of
+'microservice' pattern).
+
 ### Remoting
+
+As message routing involves reflective access, special caution needs to be taken for public facing
+web servers. Therefore the facade Actor (e.g. your App main Actor) can be tagged with
+@Secured. If the facade actor is tagged like that, only methods having the @Remoted annotations
+will be reachable from remote calls (Warning: if you forget @Remoted, you'll see a "unknown method" error
+server side). If the facade is tagged @Secured, all sub actors (e.g. session actors) of the facade
+are also @Secured.
+
+A simpler (but unsafer) variant is the opposite: An Actor method which should not be calleable from remote
+can be tagged @Local.
+
+Note that @Secured makes it technically **impossible** for a remote process to call not-@Remoted methods.
+Its safe.
 
 ## Servlet Adapter
 

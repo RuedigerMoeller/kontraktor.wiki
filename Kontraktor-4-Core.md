@@ -875,4 +875,9 @@ public IPromise<MyHttpAppSession> login( String user, String pwd ) {
 [...]
 }
 ```
-todo: logging
+## Logging
+
+By default kontraktor logs (asyncronously) to System.out. You can set a global Logging
+delegate using `Log.Lg.setLogWrapper()`. As the kontraktor Logger is asynchronous (it's also an Actor),
+sometimes its useful to turn this off as your preferred logging system is already asynchronous.
+Call `Log.SetSynchronous()` in order to avoid double queueing.
