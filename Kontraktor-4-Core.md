@@ -34,7 +34,7 @@ The smallest distributable entity is an **Actor** (or eventloop, isolate, async 
 These actors can be distributed physically as needed using various networking "connectors" (tcp, websockets, http). Of course they can also run inside a single process providing a message passing concurrency paradigm instead of traditional multi threading.
 
 As Kontraktor frees applications from networking and marshalling details, it provides a mighty abstraction with many use cases. In
-addition, message passing system designs also ease polyglot applications. Though java is primary target platform, there are modules
+addition, message passing system designs also ease polyglott applications. Though java is primary target platform, there are modules
 to support interoperation with javascript (both browser and nodejs).
 
 ## What's an Actor
@@ -47,7 +47,8 @@ An actor can be seen as a class which methods are not executed directly, but are
 As there is plenty of information on the web regarding the Actor Model and Node's Event Loop I won't dig deeper here. The following insights should be present:
 
 * as the message is executed delayed (its queued), the result of a computation is available "some time later", so it can only be made available to the caller asynchronously.
-* Promises and Callbacks are used to map and handle asynchronous calls/results in a simple way. The code of a `Promise.then` handler or a callback is always executed in the thread of the caller (at least in kontraktor, some frameworks get this wrong).
+* Promises and Callbacks are used to map and handle asynchronous calls/results in a simple way. The code of a `Promise.then` handler or a callback 
+is always executed in the thread of the calling actor (at least in kontraktor, some frameworks get this wrong).
 
 ## How is this implemented in Kontraktor
 
@@ -55,7 +56,13 @@ Other approaches to implement Actors require the definition of "Message Classes"
 
 [[img/kactor.png]]
 
-The proxy object ( **'self()'** ) is thread safe and can be passed to any outer multithreaded code or other actors. Even more: the proxy object can be remoted transparently, either by explicitely "publishing" it on a network or implicitely by returning it from a remoted actor method. As kontraktor makes heavy use of (fast-)serialization, application code has not to deal with remoting details such as network protocol or en-/decoding.
+The proxy object ( **'self()'** ) is thread safe and can be passed to any outer multithreaded code or other actors. 
+Even more: the proxy object can be remoted transparently, either by explicitely "publishing" it on a network or implicitely by returning it from a remoted actor method. As kontraktor makes heavy use of (fast-)serialization, application code has not to deal with remoting details such as network protocol or en-/decoding.
+
+**Convention:** all **public** methods of an 'Actor'-Class are made async and make up the actors message interface. **Protected** and **private** methods
+are executed synchronous. Because of this, all **public** methods can only return **IPromise** as they are executed async inside the
+actors main thread. If you think about it: As the actor pradigm binds state to an executing thread, this makes perfect sense to 
+decouple **public** methods from the callers execution thread.
  
 **Remoting:** instead of putting a message on the queue, it gets serialized, sent over the network and is put on the mailbox queue of the remote target actor. This way it does not make a difference wether one talks to a local or a remoted actor instance.
 
