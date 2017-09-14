@@ -3,11 +3,11 @@
 ## Why async
 
 The main issue with synchronous/multithreaded request processing is the limit in the number of threads. 
-Especially if a rest service needs to talk to other services via network (e.g. in a microservice or SOA system),
-the overall system throughput is determined by the maximum number of concurrent requests-in-flight, 
+Usually a rest service needs to talk to other services via network (e.g. database or other services (microservice or SOA)),
+the overall system throughput is determined by the maximum number of concurrent requests (in-flight), 
 not by raw processing power.
-Therefore async processing (does not require a thread-per-request) excel on throughput, even if raw performance
-test (single client-single server throughput benchmark) suggest a different result (see nodejs vs java servlet based apps).
+Therefore async processing (does not require a thread-per-request) excels on throughput, even if raw single client 
+performance tests suggest a different result (see nodejs vs java servlet based apps).
 
 ## Kontraktor
 
