@@ -27,9 +27,7 @@ requiring an extra build step.
 
 ## react-intrinsic
 
-see a basic example [here](https://github.com/RuedigerMoeller/kontraktor/tree/trunk/examples/webapp-spa/react-intrinsic-minimal) 
-(based on kontraktor-http), a more framework'y example (relying on kontraktor-web) can
-be found [here](https://github.com/RuedigerMoeller/kontraktor/tree/trunk/examples/webapp-spa/react-no-babel).
+see a basic example [here](https://github.com/RuedigerMoeller/InstrinsicReactJSX) 
 
 ### ES6 Import polyfill
 
@@ -59,7 +57,7 @@ the official spec.
 Namely:
 * The **export** keyword is ignored, instead kontraktor automatically exports all top level
 objects of a .jsx file.
-* **default exports** are not supported
+* **default exports** are supported
 * the `*` operator in imports is not supported
 
 In addition, the jsx parser does not provide too detailed error messages, so its recommended to
@@ -149,17 +147,14 @@ which serves as a base class for your server start up Java main class.
 
 #### Integrating 3rd party react libs
 
-Currently kontraktor does not shim node's npm require, so best is to fall back to amd/front end builds.
+Kontraktor does shim node's npm require, if an import cannot be resolved, a lookup on npmjs website is done and missing packages and dependencies are installed.
 
-see test/playground [project](https://github.com/RuedigerMoeller/kontraktor/tree/trunk/examples/webapp-spa/react-test-playground)
-which I use to test integration of various third party frameworks (e.g. react-bootstrap)
+see example [project](https://github.com/RuedigerMoeller/InstrinsicReactJSX)
 
-Future releases of kontraktor/react will add
-* native processing of npm packages/commonjs imports ("require")
-* add google's clojure compiler for production mode (advanced dead code elimination)
+Future releases of kontraktor/react might add
+* intelligent runtime-adaptive bundling/slicing 
+* add further optimization (e.g. google's clojure compiler for production mode)
 
 ## react with babel
 
-Disclaimer: I am only testing under Linux, so there might be path related issues under windows or mac.
-
-see [example](https://github.com/RuedigerMoeller/kontraktor/tree/trunk/examples/webapp-spa/react-with-babel)
+Disclaimer: I am only testing under Linux, so there might be path related issues under windows or mac. Pls report.
