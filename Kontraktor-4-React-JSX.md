@@ -25,15 +25,20 @@ requiring an extra build step.
 * DEPRECTAED **react-babel**. This requires node6 and babel installed. It starts a demon in order to
 make use of babel and browserifies extensive transpilation and packaging
 
-## react-intrinsic
+## React-Intrinsic
+
+Kontraktor contains a pure java implementation of npm, packaging and jsx-transpilation (with some limitations).
 
 see a basic example [here](https://github.com/RuedigerMoeller/InstrinsicReactJSX) 
 
+### (J)NPM 
+
+
+
 ### ES6 Import polyfill
 
-As browser's do not yet implement ES6 import's and because even then, without http 2.0
-browser implemented imports will be inefficient (hundreds of requests), its required to
-do packaging server side (or using a build script).
+Browser's do not yet implement ES6 import's and even then, without broad adaption of http 2.0
+packaging and bundling will be required for web apps.
 
 #### Development/Production mode
 
