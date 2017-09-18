@@ -35,8 +35,9 @@ see a basic example [here](https://github.com/RuedigerMoeller/InstrinsicReactJSX
 
 Kontraktor provides a pure java implementation of npm. Once an import is discovered inside a .jsx file, jnpm automatically installs required libraries and their dependencies in a node_modules subdirectory on demand. It's also possible to directly use npm as kontraktors (production mode) bundler is capable to evaluate and bundle npm style library directories (node_modules) [however it's limited to a single node_modules dir per project, no node_modules_path, no hierarchical lookup].
 
-Example: a http4k webserver config with jsx transpilation + http+websocket based API.
+Once the first request is done to a .jsx based webapp, jnpm will try to `npm install` missing libraries found in `import` statements. E.g. `ìmport React, {Component} from 'react'` will install react to configured node_modules dir if not already present. It's possible to specify version boundaries in a `jnpm.kson` file.
 
+**Example:** a http4k webserver config with jsx transpilation + http+websocket based API.
 ```java
 Http4K.Build("localhost", 8080)
         .resourcePath("/")
@@ -57,6 +58,19 @@ Http4K.Build("localhost", 8080)
             .sendSid(true)
             .buildWebsocket()
         .build();
+```
+
+**Example:** jnpm.kson config
+JNPMConfig {
+  versionMap:
+    {
+      react :  "~15.6.1"
+      react-dom :  "~15.6.1"
+      material-ui: "~0.19.0"
+    }
+  repo: "http://registry.npmjs.org/"
+  transformFunction: "React.createElement"
+}
 ```
 
 ### ES6 Import polyfill
