@@ -116,15 +116,15 @@ export default FeedsState;
 In addition, the jsx parser does not provide too detailed error messages, so its recommended to
 use a jsx validating IDE for editing (e.g. intellij).
 
-#### klibmap
+#### Klibmap
+
+_**Recommendation: If one makes use of kontraktor's jnpm "java-npm" implementation (or directly uses npm),_
+_definition of "klbimap" is superfluous. The easiest way is just to use npm or jnpm to manage dependencies. Kontraktor can properly resolve and package libraries contained in a node_modules subdirectory, it does not support more than one node_modules directories (so basically you need your own copy of node_modules per project)**_
+
 
 It took like 17 years for the javascript ecosystem to unite onto a single import scheme, therefore several standards have evolved
 which led to some pain and variation when using javascript libraries in a frontend app.
 Depending on the import-flavour used, libs differ in packaging.
-
-**Recommendation: If one makes use of kontraktor's jnpm "java-npm" implementation (or directly uses npm),
-definition of "klbimap" is superfluous. The easiest way is just to use npm or jnpm to manage dependencies. Kontraktor can properly resolve and package libraries contained in a node_modules subdirectory, it does not support more than one node_modules directories (so basically you need your own copy of node_modules per project)**
-
 
 In order to support a proper polyfill, kontraktor-jsx establishes a map
  of `[library file name] => () => libraryObject` in order to "fake" imported library objects.
