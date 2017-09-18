@@ -61,6 +61,7 @@ Http4K.Build("localhost", 8080)
 ```
 
 **Example:** jnpm.kson config
+```json
 JNPMConfig {
   versionMap:
     {
