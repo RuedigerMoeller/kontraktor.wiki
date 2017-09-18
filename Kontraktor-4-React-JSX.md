@@ -15,8 +15,6 @@ Table of Contents
 
 Kontraktor-Http comes with two transpilers for
 
-* **react-babel**. This requires node6 and babel installed. It starts a demon in order to
-make use of babel and browserifies extensive transpilation and packaging
 * **react-intrinsic**. This one uses a java implemented JSX Transpiler. No additional tools are required for this. The react intrinsic
 transpiler relies on browser support for basic ES6 (classes). It only does react jsx transformations
 and provides a polyfill for ES6 imports and the Object-spread operator. 
@@ -24,6 +22,8 @@ All modern browsers (Chrome, Safari, Edge)
 support ES6 basic features (lambdas, proxies, classes) at time of writing.
 Packaging + Minification is handled by the kontraktor webserver (prod/dev mode) without
 requiring an extra build step.
+* DEPRECTAED **react-babel**. This requires node6 and babel installed. It starts a demon in order to
+make use of babel and browserifies extensive transpilation and packaging
 
 ## react-intrinsic
 
@@ -60,18 +60,30 @@ objects of a .jsx file.
 * **default exports** are supported
 * the `*` operator in imports is not supported
 
+Example for import/export syntaxes understood by kontraktor-jsx
+```javascript
+import { HashRouter, Route, Switch, Redirect } from 'react-router-dom'
+import { AppActions,Store as AppStore } from "./store.jsx";
+import React, {Component} from 'react';
+export class AppStore extends EventEmitter { .. }
+export default FeedsState;
+```
+
 In addition, the jsx parser does not provide too detailed error messages, so its recommended to
 use a jsx validating IDE for editing (e.g. intellij).
 
 #### klibmap
 
-It took like 17 years for the javascript ecosystem to figure out that a reliable and
-standardized import system is a fundamental feature, therefore several standards have evolved
+It took like 17 years for the javascript ecosystem to unite onto a single import scheme, therefore several standards have evolved
 which led to some pain and variation when using javascript libraries in a frontend app.
 Depending on the import-flavour used, libs differ in packaging.
 
-In order to provide a proper polyfill, kontraktor-jsx establishes a map
- of `[library file name] => () => libraryObject` in order to properly resolve import statements.
+**Recommendation: If one makes use of kontraktor's jnpm "java-npm" implementation (or directly uses npm),
+definition of "klbimap" is superfluous. The easiest way is just to use npm or jnpm to manage dependencies. Kontraktor can properly resolve and package libraries contained in a node_modules subdirectory, it does not support more than one node_modules directories (so basically you need your own copy of node_modules per project)**
+
+
+In order to support a proper polyfill, kontraktor-jsx establishes a map
+ of `[library file name] => () => libraryObject` in order to "fake" imported library objects.
  
 For javascript libraries exporting objects to global `window` object, it might be required to
 construct a 'virtual' library object.
@@ -112,7 +124,6 @@ construct a 'virtual' library object.
 
 </html>
 ```
-
 an import statement like `import {Component} from 'react.js'` then simply looks up 
 `klibmap['react']['Component']`. Note lib name is taken without the .js extension.
 The polyfill still provides **proper scope encapsulation**: No definitions are leaked to the browsers
