@@ -33,7 +33,31 @@ see a basic example [here](https://github.com/RuedigerMoeller/InstrinsicReactJSX
 
 ### (J)NPM 
 
+Kontraktor provides a pure java implementation of npm. Once an import is discovered inside a .jsx file, jnpm automatically installs required libraries and their dependencies in a node_modules subdirectory on demand. It's also possible to directly use npm as kontraktors (production mode) bundler is capable to evaluate and bundle npm style library directories (node_modules) [however it's limited to a single node_modules dir per project, no node_modules_path, no hierarchical lookup].
 
+Example: a http4k webserver config with jsx transpilation + http+websocket based API.
+
+```java
+Http4K.Build("localhost", 8080)
+        .resourcePath("/")
+            .elements("./src/main/web/client","./src/main/web/lib","./src/main/web/node_modules")
+            .transpile("jsx",
+                new JSXIntrinsicTranspiler(DEVMODE)
+                    .configureJNPM("./src/main/web/node_modules","./src/main/web/jnpm.kson")
+                    .autoJNPM(true)
+            )
+            .allDev(DEVMODE)
+            .buildResourcePath()
+        .httpAPI("/api", app)
+            .serType(SerializerType.JsonNoRef)
+            .setSessionTimeout(10_000) // extra low to showcase session resurrection
+            .buildHttpApi()
+        .websocket("/ws",app)
+            .serType(SerializerType.JsonNoRef)
+            .sendSid(true)
+            .buildWebsocket()
+        .build();
+```
 
 ### ES6 Import polyfill
 
