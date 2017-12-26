@@ -9,7 +9,7 @@ Kontraktor-Http comes with:
 
 see example [here](https://github.com/RuedigerMoeller/InstrinsicReactJSX)
 
-## Environment/tools
+## Environment / Tools
 
 Development requires an up-to-date chrome/safari/firefox browser. I am testing with chrome dev tools, so its recommended to use chrome for development.
 
@@ -34,7 +34,7 @@ the example reduces to a single request (index.html) with a size of 100kb.
 Kontraktor provides a pure java implementation of npm. Once an import is discovered inside a .jsx file, jnpm automatically installs required libraries and their dependencies in a 'node_modules' subdirectory on demand. 
 
 differences to npm:
-* only a flat 'node_modules' directory is used/search. Cascaded/global 'node_module' directories are not supported.
+* only a flat 'node_modules' directory is used/searched. Cascaded/global 'node_module' directories are not supported.
 * jnpm does not read/write a 'package.json' file. Instead it reads 'jnpm.kson' where one can place version boundaries for specific npm modules (see example project). It's possible to use npm later on as jnpm's creates exactly the same folder structure as npm.
 * in order to "make clean", just delete your 'node_module' and press refresh on the browser, jnpm will automatically download and reinstall all missing packages then.
 * jnpm never updates node modules automatically (it sticks with the version found in local 'node_modules'). See 'make clean' above on how to update you local npm modules to newest versions.
