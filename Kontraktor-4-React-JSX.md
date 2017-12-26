@@ -147,7 +147,7 @@ The following limits apply to kontraktor-http's hot reloading
 In order to enable hot-reload:
 * enable it on the transpiler `.hmr(DEVMODE)`
 * publish kontraktors devmode only filewatcher with `.hmrServer(DEVMODE)`
-* **Important:** In order to avoid losing state by redefining your main app with each reload, put your render statement in a hot-reload detection condition like:
+* **Important:** In order to avoid losing state by redefining your main app with each reload, put your root render statement in a hot-reload detection condition like:
 ```jsx
 if ( typeof _kHMR === 'undefined' ) { // only load once, not when doing hot reloading
   global.app = <App/>;
@@ -156,6 +156,7 @@ if ( typeof _kHMR === 'undefined' ) { // only load once, not when doing hot relo
 }
 ```
 * set global `window._kreactapprender` to the result of `ReactDOM.render` (see above).
+* add `import {KClient} from 'kontraktor-client` statement to your index.jsx
 
 ## configuring http4k
 
