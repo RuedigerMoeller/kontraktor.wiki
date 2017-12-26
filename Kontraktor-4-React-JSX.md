@@ -104,6 +104,98 @@ export default FeedsState;
 In addition, the jsx parser does not provide too detailed error messages, so its recommended to
 use a jsx validating IDE for editing (e.g. intellij).
 
+## ES6 
+
+In development mode, kontraktor relies on es-6 browser support (e.g. chrome, firefox, ..), there are some exceptions:
+
+* **object spread polyfill** (really important for react) can be turned off (in case browsers implement it)    
+in `JSXParser.SHIM_OBJ_SPREAD`. Note '...' is only polyfilled for **objects** not arrays or argument lists.
+* **For all ES6 features beyond object spread and import/export you rely on the browser implementation** (e.g. ...rest) in development mode, for production use clojure compiler integration to transpile down to es5.
+
+The code for klibmap lookup and spread polyfill can be tweaked by overriding `JSXIntrinsicTranspiler.getInitialShims()`.
+
+## building / production mode
+
+When running in production mode, first request triggers bundling. The result is cached in memory, so changes to sources won't apply.
+
+As this might be error prone (e.g. jnpm suddenly fetcing missing npm modules or so), its possible to generate a single bundle by setting a "distribution" directory in the 'resourcepath' builder.
+
+```java
+   // (PRODMODE only: look (and create if not present) static build artefact for budled index.html [avoids rebundling on first request in prodmode]
+   // Warning: you need to delete this file in order to force a rebuild then
+   .productionBuildDir(new File("./dist") )
+```
+
+If a prebuilt bundle is present, kontraktor-http will deliver this one instead of building one (in production mode). If the bundle is not present, kontraktor-http will generate and save it.
+
+## transpiling to ES5 in production
+
+Add `.jsPostProcessors(new ClojureJSPostProcessor()) // uses google clojure transpiler to ES5 (PRODMODE only)` to resourcepath builder.
+By default kontraktor-http will just bundle and minify, so relies on ES6 support of browser then (fine with newer chrome/firefox/safari/edge).
+
+## Hot Reloading / Live Editing
+
+In devmode, kontraktor supports a blazing fast live editing feature for react apps. A downside of this is, that the breakpoints inside the browser's debug tools won't work anymore. User the `debugger;` statement (via live reloading) to workaround this (AKA: write 'debugger;' where your want to debug, then save for live-reload.
+
+The following limits apply to kontraktor-http's hot reloading
+* only top level definitions can be live reloaded (classes, function, objects)
+* top level object structures are overwritten, if you want to keep module-local applications state, mark the object/function by setting **`statefulObject._kNoHMR=true'**.
+* adding / removing imports or classes will most probably fail and require a refresh
+* need to use 'debugger;' statement to set breakpoints
+* a module is re-executed on hot reload. If you do initial stuff (set-up network connections, init your store) in your modules init code, ensure this kind of stuff is not re-executed on hot-reload by testing `if ( typeof _kHMR === 'undefined') { // code here is executed once, not on module-hot-reload}`.
+
+In order to enable hot-reload:
+* enable it on the transpiler `.hmr(DEVMODE)`
+* publish kontraktors devmode only filewatcher with `.hmrServer(DEVMODE)` (actually resolves to `websocket("/hotreloading", FileWatcher.get()).serType(SerializerType.JsonNoRef).buildWebsocket();`)
+* **Important:** In order to avoid losing state by redefining your main app with each reload, put your render statement in a hot-reload detection condition like:
+```jsx
+if ( typeof _kHMR === 'undefined' ) { // only load once, not when doing hot reloading
+  global.app = <App/>;
+  // required for hot reloading
+  window._kreactapprender = ReactDOM.render(global.app,document.getElementById("root"));
+}
+```
+* set global `window._kreactapprender` to the result of `ReactDOM.render` (see above).
+
+## configuring http4k
+
+The following bulder example configures:
+* a resourcepath pointing to the 'classpath' of your react/js frontend.
+* registers a transpiler for .jsx files
+* defines two communication flavors to let you app talk to the java backend a) http long-poll b) websockets
+* sets up a 'distribution' directory to get a statically saved build
+* enables on-demand jnpm module installation (devmode)
+* enables hot-reload (attention: some tweaks to app code reqired, see above)
+* sets a session timeout for kontraktors built in actor-per client session handling
+
+```java
+Http4K.Build("localhost", 8080)
+    .resourcePath("/")
+        .elements("./src/main/web/client","./src/main/web/lib","./src/main/web/node_modules")
+        .transpile("jsx",
+            new JSXIntrinsicTranspiler(DEVMODE)
+                .configureJNPM("./src/main/web/node_modules","./src/main/web/jnpm.kson")
+                .autoJNPM(true)
+                .hmr(DEVMODE) // support required for hot reloading
+        )
+        .allDev(DEVMODE)
+        .jsPostProcessors(new ClojureJSPostProcessor()) // uses google clojure transpiler to ES5 (PRODMODE only)
+        // (PRODMODE only: look (and create if not present) static build artefact for budled index.html [avoids rebundling on first request in prodmode]
+        // Warning: you need to delete this file in order to force a rebuild then
+        .productionBuildDir(new File("./dist") )
+        .buildResourcePath()
+    .httpAPI("/api", app)
+        .serType(SerializerType.JsonNoRef)
+        .setSessionTimeout(10_000) // extra low to showcase session resurrection
+        .buildHttpApi()
+    .websocket("/ws",app)
+        .serType(SerializerType.JsonNoRef)
+        .sendSid(true)
+        .buildWebsocket()
+    .hmrServer(DEVMODE) // hot reloading file tracking server
+    .build();
+```
+
 ## adding non-npm packages / libraries: klibmap
 
 <b><i>Recommendation: If one makes use of kontraktor's "java-npm" implementation (or directly uses npm), definition of "klibmap" is superfluous.</b> 
@@ -155,30 +247,5 @@ an import statement like `import {Component} from 'react.js'` then simply looks 
 The polyfill still provides **proper scope encapsulation**: No definitions are leaked to the browsers
 `window` object,
 
-## ES6 
 
-In development mode, kontraktor relies on es-6 browser support (e.g. chrome, firefox, ..), there are some exceptions:
-
-* **object spread polyfill** (really important for react) can be turned off (in case browsers implement it)    
-in `JSXParser.SHIM_OBJ_SPREAD`. Note '...' is only polyfilled for **objects** not arrays or argument lists.
-* **For all ES6 features beyond object spread and import/export you rely on the browser implementation** (e.g. ...rest) in development mode, for production use clojure compiler integration to transpile down to es5.
-
-The code for klibmap lookup and spread polyfill can be tweaked by overriding `JSXIntrinsicTranspiler.getInitialShims()`.
-
-## configuring http4k
-
-```java
-Http4K.Build("localhost", 8080)
-    .resourcePath("/")
-        .elements("./src/main/web/client","./src/main/web/lib")
-        .transpile("jsx", new JSXIntrinsicTranspiler(DEVMODE,!DEVMODE))
-        .allDev(DEVMODE)
-        .buildResourcePath()
-    .httpAPI("/api", app)
-        .serType(SerializerType.JsonNoRef)
-        .setSessionTimeout(TimeUnit.MINUTES.toMillis(30))
-        .buildHttpApi()
-    .build();
-```
-
-Disclaimer: I am only testing under Linux, so there might be path related issues on wind or mac. Pls report.
+**Disclaimer: I am only testing under Linux, so there might be path related issues on wind or mac. Pls report.**
