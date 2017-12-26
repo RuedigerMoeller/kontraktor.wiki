@@ -155,14 +155,17 @@ an import statement like `import {Component} from 'react.js'` then simply looks 
 The polyfill still provides **proper scope encapsulation**: No definitions are leaked to the browsers
 `window` object,
 
-**object spread polyfill** (really important for react) can be turned off (in case browsers implement it)    
-in `JSXParser.SHIM_OBJ_SPREAD`. Note '...' is only polyfilled for **objects** not arrays or argument lists.
+## ES6 
 
-**For all ES6 features beyond object spread and import/export you rely on the browser implementation** (e.g. ...rest) in development mode, for production use clojure compiler integration to transpile down to es5.
+In development mode, kontraktor relies on es-6 browser support (e.g. chrome, firefox, ..), there are some exceptions:
+
+* **object spread polyfill** (really important for react) can be turned off (in case browsers implement it)    
+in `JSXParser.SHIM_OBJ_SPREAD`. Note '...' is only polyfilled for **objects** not arrays or argument lists.
+* **For all ES6 features beyond object spread and import/export you rely on the browser implementation** (e.g. ...rest) in development mode, for production use clojure compiler integration to transpile down to es5.
 
 The code for klibmap lookup and spread polyfill can be tweaked by overriding `JSXIntrinsicTranspiler.getInitialShims()`.
 
-#### configuring http4k
+## configuring http4k
 
 ```java
 Http4K.Build("localhost", 8080)
@@ -178,20 +181,4 @@ Http4K.Build("localhost", 8080)
     .build();
 ```
 
-if you go with the more opinionated kontraktor-web, the default configuration can be tweaked
-either by app.kson configuration file or (for rare options) by overriding methods of `UndertowWebServerMain` 
-which serves as a base class for your server start up Java main class.
-
-#### Integrating 3rd party react libs
-
-Kontraktor does shim node's npm require, if an import cannot be resolved, a lookup on npmjs website is done and missing packages and dependencies are installed.
-
-see example [project](https://github.com/RuedigerMoeller/InstrinsicReactJSX)
-
-Future releases of kontraktor/react might add
-* intelligent runtime-adaptive bundling/slicing 
-* add further optimization (e.g. google's clojure compiler for production mode)
-
-## react with babel
-
-Disclaimer: I am only testing under Linux, so there might be path related issues under windows or mac. Pls report.
+Disclaimer: I am only testing under Linux, so there might be path related issues on wind or mac. Pls report.
