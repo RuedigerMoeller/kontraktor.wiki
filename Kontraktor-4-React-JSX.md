@@ -135,18 +135,18 @@ By default kontraktor-http will just bundle and minify, so relies on ES6 support
 
 ## Hot Reloading / Live Editing
 
-In devmode, kontraktor supports a blazing fast live editing feature for react apps. A downside of this is, that the breakpoints inside the browser's debug tools won't work anymore. User the `debugger;` statement (via live reloading) to workaround this (AKA: write 'debugger;' where your want to debug, then save for live-reload.
+In devmode, kontraktor supports a blazing fast live editing feature for react apps. A downside of this is, that breakpoints done from browser's debug tools won't work anymore. Use the `debugger;` statement (via live reloading) to workaround this (AKA: write 'debugger;' where your want to debug, then save for live-reload).
 
 The following limits apply to kontraktor-http's hot reloading
-* only top level definitions can be live reloaded (classes, function, objects)
-* top level object structures are overwritten, if you want to keep module-local applications state, mark the object/function by setting **`statefulObject._kNoHMR=true'**.
-* adding / removing imports or classes will most probably fail and require a refresh
+* only top level definitions can be live reloaded (classes, functions, objects)
+* top level object structures are overwritten, if you want to keep module-local application state, mark objects/functions by setting **`statefulObject._kNoHMR=true'**.
+* adding / removing imports or classes will most probably fail and require a full browser refresh
 * need to use 'debugger;' statement to set breakpoints
-* a module is re-executed on hot reload. If you do initial stuff (set-up network connections, init your store) in your modules init code, ensure this kind of stuff is not re-executed on hot-reload by testing `if ( typeof _kHMR === 'undefined') { // code here is executed once, not on module-hot-reload}`.
+* a module is re-executed on hot reload. If you do initial stuff (set-up network connections, init your store) in a module's init code, ensure this kind of stuff is not re-executed on hot-reload by testing `if ( typeof _kHMR === 'undefined') { // code here is executed once, not on module-hot-reload}`.
 
 In order to enable hot-reload:
 * enable it on the transpiler `.hmr(DEVMODE)`
-* publish kontraktors devmode only filewatcher with `.hmrServer(DEVMODE)` (actually resolves to `websocket("/hotreloading", FileWatcher.get()).serType(SerializerType.JsonNoRef).buildWebsocket();`)
+* publish kontraktors devmode only filewatcher with `.hmrServer(DEVMODE)`
 * **Important:** In order to avoid losing state by redefining your main app with each reload, put your render statement in a hot-reload detection condition like:
 ```jsx
 if ( typeof _kHMR === 'undefined' ) { // only load once, not when doing hot reloading
@@ -159,7 +159,7 @@ if ( typeof _kHMR === 'undefined' ) { // only load once, not when doing hot relo
 
 ## configuring http4k
 
-The following bulder example configures:
+The following builder example configures:
 * a resourcepath pointing to the 'classpath' of your react/js frontend.
 * registers a transpiler for .jsx files
 * defines two communication flavors to let you app talk to the java backend a) http long-poll b) websockets
