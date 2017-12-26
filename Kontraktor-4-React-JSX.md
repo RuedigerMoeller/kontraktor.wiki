@@ -15,7 +15,7 @@ Development requires an up-to-date chrome/safari/firefox browser. I am testing w
 
 Requires a jdk 8, no node/npm installation is required.
 
-## Development/Production mode
+## Development / Production mode
 
 In **development mode**, http4k does not bundle single jsx files in order to ease debugging.
 Transpiled files are available in a (virtual) debug folder. E.g. chrome:
@@ -114,7 +114,7 @@ in `JSXParser.SHIM_OBJ_SPREAD`. Note '...' is only polyfilled for **objects** no
 
 The code for klibmap lookup and spread polyfill can be tweaked by overriding `JSXIntrinsicTranspiler.getInitialShims()`.
 
-## building / production mode
+## Build / Production mode
 
 When running in production mode, first request triggers bundling. The result is cached in memory, so changes to sources won't apply.
 
@@ -128,7 +128,7 @@ As this might be error prone (e.g. jnpm suddenly fetcing missing npm modules or 
 
 If a prebuilt bundle is present, kontraktor-http will deliver this one instead of building one (in production mode). If the bundle is not present, kontraktor-http will generate and save it.
 
-## transpiling to ES5 in production
+## Transpiling to ES5 in production
 
 Add `.jsPostProcessors(new ClojureJSPostProcessor()) // uses google clojure transpiler to ES5 (PRODMODE only)` to resourcepath builder.
 By default kontraktor-http will just bundle and minify, so relies on ES6 support of browser then (fine with newer chrome/firefox/safari/edge).
@@ -158,12 +158,12 @@ if ( typeof _kHMR === 'undefined' ) { // only load once, not when doing hot relo
 * set global `window._kreactapprender` to the result of `ReactDOM.render` (see above).
 * add `import {KClient} from 'kontraktor-client` statement to your index.jsx
 
-## configuring http4k
+## Configuring Http4k
 
 The following builder example configures:
 * a resourcepath pointing to the 'classpath' of your react/js frontend.
 * registers a transpiler for .jsx files
-* defines two communication flavors to let you app talk to the java backend a) http long-poll b) websockets
+* defines two communication endpoints to let you app talk to the java backend a) http long-poll b) websockets
 * sets up a 'distribution' directory to get a statically saved build
 * enables on-demand jnpm module installation (devmode)
 * enables hot-reload (attention: some tweaks to app code reqired, see above)
