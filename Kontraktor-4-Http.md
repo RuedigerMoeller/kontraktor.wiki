@@ -153,7 +153,7 @@ If this is turned **on** one can call methods on remote actor references directl
 >**Remote methods returning nothing (no return value, void) need to be called prepending a '$'**, else an empty
 promise mapping will be created which might never get cleaned up (as no response is sent by remote party.
 
-# Encoding and decoding Java / JavaScript objects
+# En- and Decoding Java/JavaScript Objects
 
 ## use built in argument mapping 
 
