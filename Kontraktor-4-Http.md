@@ -145,9 +145,7 @@ promise mapping will be created which might never get cleaned up (as no response
 
 ## Encoding and decoding Java / JavaScript objects
 
-### Stick to simple things ..
-
-1. use built in argument mapping of String, int, double, String[], int[], double[]
+### use built in argument mapping of String, int, double, String[], int[], double[]
 
 ```java
 public void typeTest( int i, String s, double d, int intarr[], String strarr[], double darr[] )
@@ -158,7 +156,7 @@ server.tell("typeTest", 1, "string", 4, [1,2,3], ["asd","ert"], [ "double", 1,2,
 ```
 **Note:** the double array needs marked explicitely in the first entry, else an int array will be assumed.
 
-2. Use `Unknown` on java side to receive arbitrary json structures
+### Use `Unknown` on java side to receive arbitrary json structures
 
 ```java
 public void typeTest1(Unknown unk)
@@ -175,22 +173,13 @@ Inspect the 'Unknown' instance in your java debugger and check the API to obtain
 
 **Caveat**: for numbers, the corresponding java type is narrowed to minimum. E.g. json '1' will be represented as Byte. When accessing numbers untyped always cast like `((Number)unknown.get("num")).intValue()`.
 
+### Use fast-json-serialization to return/pass java objects to your javascript client
 
+List/Maps/Arrays and serializable Pojo's can be returned by an Promise or Callback. Use the browser's debugger discover the exact structure. 
 
+### Advanced encoding/decoding
 
-
-
-typically java objects received from a kontraktor-java service have the json form
-
-```json
-{
-  "typ": "x.y.javaclass",
-  "obj": { "field": "value", .. }
-}
-```
-
-usually this can be processed easily (Tip: Stick to simple types, Map, List, Arrays, String). However it can be somewhat tricky
-to create valid java-json objects when calling service-methods from a javascript client.
+kontraktor client provides 'DecodingHelper' in order to ease the creation of valid formatted json structures. This way strong typed methods on the server can be called.
 
 **class DecodingHelper** 
 * **jobj( type, jsObj )** - create a java object with given type from a jsobject
@@ -203,112 +192,6 @@ in case of Map<String,*>, one can pass a regular js object
 
 see also [fast serialization / json encoding](https://github.com/RuedigerMoeller/fast-serialization/wiki/JSON-serialization)
 for detailed information on how to create valid java-json objects.
-
-Its also possible to fall back to "Unknown" class at java service side. Any json can be expressed as
-a tree of 'Unknown' objects.
-
-```java
-public class JavaXX extends Actor<JavaXX> {
-    public IPromise<String> aMethod(Unknown un) {
-        ...
-    }
-}
-```
-
-```javascript
-remoteservice.aMethod( { any: ['object'], structure: 13 } )
-  .then( (res,err) => {
-    console.log(res,err)
-  })
-```
-
-**Example**
-
-think of the following Pojo argument of a service:
-```java
-// service
-public class TestActor extends Actor<TestActor> {
-
-    public IPromise<TestPojo> plainPojo(TestPojo in) {
-        return new Promise(in);
-    }
-
-}
-
-// Pojo
-public class TestPojo implements Serializable {
-    Map aMap = new HashMap();
-    List<String> strings = new ArrayList<>();
-    String someString;
-    //[..]
-}
-```
-
-javascript client
-```javascript
-const kontraktorClient = require("kontraktor-client");
-const coder = new kontraktorClient.DecodingHelper();
-
-new kontraktorClient.KClient().useProxies(true).connect("http://localhost:8888/test").then( (app,e) => {
-
-  // construct java deserializable Pojo (see above)
-  const pojo = coder.jobj(
-    "docsamples.jsinterop.javaserves.TestPojo",
-    {
-      aMap: coder.jmap({"A": 1, "B": 2}),
-      strings: coder.jcoll("list", ['1', '2', '3']),
-      someString: 'Blabla'
-    }
-  );
-  app.plainPojo( pojo ).then( (r, e) => {
-    console.log("plainPojo returned ", r, e);
-  });
-
-})
-```
-
-Note that java objects received by a transformed, so **you cannot pass a java object received back to a 
-java service** without 'reformatting' JSon as outlined above. Reasoning is, that its more important for
-productivity to receive ~well formatted json objects as roundtrip scenarios are rare.
-
-How the incoming java-object looks like (automatically transformed by kontraktor-client):
-```
-{ 
-  strings: [ '1', '2', '3', _typ: 'list' ],
-  aMap: [ 'A', 1, 'B', 2, _typ: 'map' ],
-  someString: 'Blabla',
-  _typ: 'docsamples.jsinterop.javaserves.TestPojo' 
-}
-```
-
-a dump of this snippet (from above) 
-```javascript
-coder.jobj(
-  "docsamples.jsinterop.javaserves.TestPojo",
-  {
-    aMap: coder.jmap({"A": 1, "B": 2}),
-    strings: coder.jcoll("list", ['1', '2', '3']),
-    someString: 'Blabla'
-  }
-)
-```
-yields the json a java service expects (see also fast-serialization JSon doc's):
-```
-{
-  "typ": "docsamples.jsinterop.javaserves.TestPojo",
-  "obj": {
-    "aMap":{
-      "typ":"map",
-      "obj": [2,"A",1,"B",2]
-    },
-    "strings": {
-      "typ":"list",
-      "obj": [3,"1","2","3"]
-    },
-    "someString":"Blabla"
-  }
-}
-```
 
 ### class KPromise
 
@@ -332,7 +215,7 @@ class KPromise {
 }
 ```
 
-# Http4k WebApp / SPA support
+# Http4k WebApp Builder and bundling
 
 Http4k is a layer on top of Undertow and Kontraktor specialized on SPA clients.
 
