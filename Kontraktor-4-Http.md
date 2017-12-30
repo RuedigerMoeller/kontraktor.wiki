@@ -296,14 +296,46 @@ actual implementation:
         return this;
     }
 ```
+### handling a link (e.g. from confirmation mail)
 
-**Prodmode Packaging**
+```java
+    .resourcePath("/") // url path
+        .handlerInterceptor( exchange -> {
+            String requestPath = exchange.getRequestPath();
+            if ( requestPath == null || !requestPath.startsWith("/inlink/") ) 
+                return false;
+            // ensure proper threading by dispatching it to the app actor (-thread)
+            exchange.dispatch();
+            myHttpApp.handleDirectRequest(exchange);
+            return true;
+        })
+```
+
+implementation of `handleDirectRequest` on WebApp Actor:
+
+```java
+    public void handleDirectRequest(HttpServerExchange exchange) {
+        Log.Info(this,"direct link path:"+exchange.getRelativePath());
+        exchange.setResponseCode(200);
+        exchange.getResponseHeaders().put(Headers.CONTENT_TYPE, "text/html; charset=utf-8");
+        exchange.getResponseSender().send( "Hello there, "+exchange.getRequestPath() );
+    }
+```
+
+### Prodmode Packaging
 
 In Prodmode, resources are inlined (css, html-import, scripts) and minified. All GET requests to 
 files ending with "index.html" are transformed. Its possible this way to split your app by having 
 e.g. "index.html", "blogeditor**index.html**" etc. .
 
->Sometimes you don't want a file to get inlined (e.g. src is dynamic), set the attribute ´no-inline="true"´.
+>Sometimes you don't want a file to get inlined (e.g. <script src> is dynamic), set the attribute ´no-inline="true"´ (e.g. `<script src='../x.js' no-inline="true"/>`).
+
+### enable google clojure for transpiling down to ES5
+
+(on resourcePath builder element)
+```java
+   .jsPostProcessors(new ClojureJSPostProcessor()) // uses google clojure transpiler to ES5 (PRODMODE only)
+```
 
 ## Transpilers
 
