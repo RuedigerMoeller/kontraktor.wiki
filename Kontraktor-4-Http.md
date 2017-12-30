@@ -145,7 +145,7 @@ promise mapping will be created which might never get cleaned up (as no response
 
 # Encoding and decoding Java / JavaScript objects
 
-## use built in argument mapping of String, int, double, String[], int[], double[]
+## use built in argument mapping 
 
 ```java
 public void typeTest( int i, String s, double d, int intarr[], String strarr[], double darr[] )
