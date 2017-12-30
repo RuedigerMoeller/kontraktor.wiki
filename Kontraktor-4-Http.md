@@ -14,7 +14,7 @@ Kontraktor-http ..
 * fundamentals of session handling/timeout/cleanup/resurrection for browser clients
 * webserver incl. npm emulation, jsx transpilation, bundling
 
-## Communicating with the Java-Actors from Browser
+# Communicating with Java-Actors from Browser
 
 Example:
 ```javascript
@@ -44,7 +44,7 @@ export class App extends Component {
 
 In order to model asynchronous communication, Promises and Callbacks are used. Kontraktor manages transparent mapping of Promises from Java to the JavaScript client.
 
-### Case 1: server function returning nothing (fire and forget)
+## Case 1: server function returning nothing (fire and forget)
 
 Java Server Side Actor:
 ```java
@@ -58,7 +58,7 @@ Browser:
 server.tell("getDate", "data");
 ```
 
-### Case 2: server function returning a Promise
+## Case 2: server function returning a Promise
 
 Java Server Side Actor:
 ```java
@@ -77,7 +77,7 @@ server.ask("greet", "me")
 
 Note that the Promise class of kontraktor differs from ES6-Promises. Its created 'unresolved' and can be resolved/rejected by calling those methods explicitely.
 
-### Case 3: server function using a Callback
+## Case 3: server function using a Callback
 
 **Note:** the callback has to be the last argument in the method and only one callback per method is allowed.
 
@@ -143,9 +143,9 @@ If this is turned **on** one can call methods on remote actor references directl
 >**Remote methods returning nothing (no return value, void) need to be called prepending a '$'**, else an empty
 promise mapping will be created which might never get cleaned up (as no response is sent by remote party.
 
-## Encoding and decoding Java / JavaScript objects
+# Encoding and decoding Java / JavaScript objects
 
-### use built in argument mapping of String, int, double, String[], int[], double[]
+## use built in argument mapping of String, int, double, String[], int[], double[]
 
 ```java
 public void typeTest( int i, String s, double d, int intarr[], String strarr[], double darr[] )
@@ -156,7 +156,7 @@ server.tell("typeTest", 1, "string", 4, [1,2,3], ["asd","ert"], [ "double", 1,2,
 ```
 **Note:** the double array needs marked explicitely in the first entry, else an int array will be assumed.
 
-### Use `Unknown` on java side to receive arbitrary json structures
+## Use `Unknown` on java side to receive arbitrary json structures
 
 ```java
 public void typeTest1(Unknown unk)
@@ -173,11 +173,11 @@ Inspect the 'Unknown' instance in your java debugger and check the API to obtain
 
 **Caveat**: for numbers, the corresponding java type is narrowed to minimum. E.g. json '1' will be represented as Byte. When accessing numbers untyped always cast like `((Number)unknown.get("num")).intValue()`.
 
-### Use fast-json-serialization to return/pass java objects to your javascript client
+## Use fast-json-serialization to return/pass java objects to your javascript client
 
-List/Maps/Arrays and serializable Pojo's can be returned by an Promise or Callback. Use the browser's debugger discover the exact structure. 
+List/Maps/Arrays and serializable Pojo's can be returned by an Promise or Callback. Use the browser's debugger to explore the exact resulting json structure. 
 
-### Advanced encoding/decoding
+## Advanced encoding/decoding
 
 kontraktor client provides 'DecodingHelper' in order to ease the creation of valid formatted json structures. This way strong typed methods on the server can be called.
 
@@ -193,7 +193,7 @@ in case of Map<String,*>, one can pass a regular js object
 see also [fast serialization / json encoding](https://github.com/RuedigerMoeller/fast-serialization/wiki/JSON-serialization)
 for detailed information on how to create valid java-json objects.
 
-### class KPromise
+## class KPromise
 
 KPromise works different compared to ES6 Promises, it's similar to kontraktor-java promises 
 (see [Kontraktor-Core documentation](https://github.com/RuedigerMoeller/kontraktor/wiki/Kontraktor-4-Core)))
@@ -215,34 +215,31 @@ class KPromise {
 }
 ```
 
-# Http4k WebApp Builder and bundling
+# Http4k WebApp Builder 
 
 Http4k is a layer on top of Undertow and Kontraktor specialized on SPA clients.
 
 Features:
 * true non-blocking/asynchronous Java-Server
 * tight cross language integration
-* inlining of html imports (link rel='import')
-* inlining of scripts, css
+* ES6 style import's
+* jsx transpilation
+* optional transpile to ES5 using google clojure compiler
 * minification of js
+* inlining of scripts, css
+* inlining of html-imports (link rel='import')
 * machinery to integrate transpilers (babel/jsx, coffeescript included)
 
 All preprocessing is done **dynamically**, so no build step is required. In **development mode** files are served without minification/inlining, when running in **production mode** optimization takes place upon first request and is cached.
 
-Http4K in production mode generates a single huge index.html from your application (however its possible to partition those). As bandwidth is improving every year, but latency stays constant (physics) its usually faster 
+Http4K in production mode generates a single huge index.html from your application. As bandwidth is improving every year, but latency stays constant (physics) its usually faster 
 to load a single large application file instead of loading hundreds of smallish fragments. The limiting factor is latency, not bandwidth.
 
-Check out [spa example](https://github.com/RuedigerMoeller/kontraktor/tree/trunk/examples/webapp-spa/http-ws-javascript-es6)
-for a Single Page Application skeleton example (incl. packaging, server push, login+session handling, websocket or longpoll, inlink handling)
-
-Check out [html-import example](https://github.com/RuedigerMoeller/kontraktor/tree/trunk/examples/webapp-spa/misc/html-import-sample) for minimal
-example demonstrating html-imports (and shim).
+Check out [React spa example](https://github.com/RuedigerMoeller/InstrinsicReactJSX). In addition there are numerous examples in the kontrakor repository.
 
 ## Server Builder
 
-In order to configure a webserver, a builder api is provided. Its up to the app developer which parts of the configuration should be
-exposed in a configuration file and what file format is used (not part of kontraktor-http, see kontraktor-web if a more frameworky 
-approach is preferred).
+In order to configure a webserver, a builder api is provided. Its up to you to expose selected parameters in some config file.
 
 **Example**
 ```java
@@ -264,12 +261,12 @@ Http4K.Build("localhost", 8081)
 
 configures and starts a WebApp server backed by an actor handling client calls via Htttp/Json kontraktor remoting.
 
-### Resource path
+## Resource path
 
 The "resourcePath" component provides packaging, mapping and preprocessing of resources used by your web app 
 (html, css, js, transpilation, html imports).
 
-#### elements
+### elements
 
 `elements(path,path1)` constructs a virtual file root. E.g. `elements("./src/web", "./bower_components", "./web/node_modules") will
 create a virtual file root consisting of all subdirectories of the directory list given. Once a GET request is received, these
@@ -282,7 +279,7 @@ This enables:
 Note that's its an option. Its easy to shoot oneself in the foot getting all too trickiy with resource path (especially when 
 using relative pathes in html-imports). 
 
-#### allDev - Development mode
+### allDev - Development mode
 
 This defines wether the resourcePath component runs in development (no packaging/bundling/caching) or production mode.
 Note that this actually breaks down to several subsettings. In case of problems with packaging (e.g. app runs in devmode, but not
@@ -306,22 +303,9 @@ In Prodmode, resources are inlined (css, html-import, scripts) and minified. All
 files ending with "index.html" are transformed. Its possible this way to split your app by having 
 e.g. "index.html", "blogeditor**index.html**" etc. .
 
->Sometimes you don't want a file to get inlined (e.g. src is dynamic), set the attribute ´no-inline="true"´ to the
-tag.
+>Sometimes you don't want a file to get inlined (e.g. src is dynamic), set the attribute ´no-inline="true"´.
 
-#### html imports
-
-(see example [html-import example](https://github.com/RuedigerMoeller/kontraktor/tree/trunk/examples/webapp-spa/html-import-sample) )
-Html imports (`<link rel='import' href='..'>`) are inlined in prodmode, this involves correction of relative pathes in images, scripts
- etc. . Both path correction and inlining of a html-import can be prevented completely by doing 
- `allDev(true).inline(false)` in the builder or punctually using the `no-inline='true'` attribute.
-
-Currently only Chrome support html imports out of the box, so you need to use chrome when in devmode.
-
->relative pathes given in html import href attribute have to be according to the virtual file root constructed by `èlements()`,
-not according to actual directory structure. Trouble can be avoided if `èlements()` consists of a single file root.
-
-#### Transpilers
+## Transpilers
 
 Its possiblbe to transform files based on ending before sending out the response.
 ```java
@@ -329,7 +313,12 @@ Http4K.Build(cfg.getHost(), cfg.getPort())
 [..]
     .resourcePath("/")
         .elements( .. ).allDev(DEV)
-        .transpile("jsx",new JSXTranspiler().opts(new BabelOpts().debug(DEV)))
+        .transpile("jsx",
+            new JSXIntrinsicTranspiler(DEVMODE)
+                .configureJNPM("./src/main/web/node_modules","./src/main/web/jnpm.kson")
+                .autoJNPM(true)
+                .hmr(DEVMODE) // support required for hot reloading
+            )
         .buildResourcePath()
 [..]
     .build();
@@ -342,11 +331,7 @@ public interface TranspilerHook {
 }
 ```
 
->Transpiled artifacts are not inlined in ProdMode
-
-Currently there is no special support for sourcemaps, this will be adressed in a future release.
-
-#### Handling raw http requests
+## Handling raw http requests
 
 Frequently its required to handle incoming links with special pathes (e.g. registration confirmation link out of a mail, 
 generate a print preview, dynamic redirection, .. ).
@@ -382,7 +367,7 @@ public void handleDirectRequest(HttpServerExchange exchange) {
 }
 ```
 
-### File serving
+## File serving
 
 `fileRoot(urlpath,directory)` simply publishes a filetree. Other than with resource path, no transformations or
 preprocessing is applied to served content. 
@@ -394,7 +379,7 @@ Http4K.Build(cfg.getHost(), cfg.getPort())
     .build()
 ```
 
-### Http API (adaptive long poll)
+## Http API (adaptive long poll)
 
 The http remoting connector uses "adaptive long polling" to achieve server push. The kontraktor-client 
 starts long polling as soon an unreplied promise or an active callback exists. If there are no outstanding
@@ -416,7 +401,7 @@ Http4K.Build("localhost", 8080)
     .build();
 ```
 
-### WebSocket API
+## WebSocket API
 
 ```java
 MyHttpApp myHttpApp = AsActor(MyHttpApp.class);
@@ -437,9 +422,24 @@ Note that session aliveness is checked by cyclic pinging with websockets.
 
 todo
 
-## Security
+## html imports (DEPRECATED)
 
-### SSL
+Note: html imports have not made it into the standard, so this is deprecated. Once chrome will drop native support of html imports, there is no browser left supporting this in development mode natively (required for debugging) ...
+
+(see example [html-import example](https://github.com/RuedigerMoeller/kontraktor/tree/trunk/examples/webapp-spa/html-import-sample) )
+Html imports (`<link rel='import' href='..'>`) are inlined in prodmode, this involves correction of relative pathes in images, scripts
+ etc. . Both path correction and inlining of a html-import can be prevented completely by doing 
+ `allDev(true).inline(false)` in the builder or punctually using the `no-inline='true'` attribute.
+
+Currently only Chrome support html imports out of the box, so you need to use chrome when in devmode.
+
+>relative pathes given in html import href attribute have to be according to the virtual file root constructed by `èlements()`,
+not according to actual directory structure. Trouble can be avoided if `èlements()` consists of a single file root.
+
+
+# Security
+
+## SSL
 
 Though the underlying undertow server supports SSL, kontraktor does not make any attempt on supporting
 this. Use a **reverse proxy** like HAProxy or nginx in order to add https on-top of a kontraktor
@@ -447,7 +447,7 @@ server. It just does not make sense to have this implemented within each compone
 excellent and efficient implementations of available reverse proxies (and that's also an inkarnation of
 'microservice' pattern).
 
-### Remoting
+## Remoting
 
 As message routing involves reflective access, special caution needs to be taken for public facing
 web servers. Therefore the facade Actor (e.g. your App main Actor) can be tagged with
@@ -462,7 +462,7 @@ can be tagged @Local.
 Note that @Secured makes it technically **impossible** for a remote process to call not-@Remoted methods.
 Its safe.
 
-## Servlet Adapter
+# Servlet Adapter
 
 todo
 
