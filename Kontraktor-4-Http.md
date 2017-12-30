@@ -14,7 +14,7 @@ Kontraktor-http ..
 * fundamentals of session handling/timeout/cleanup/resurrection for browser clients
 * webserver incl. npm emulation, jsx transpilation, bundling
 
-## other Documents and examples:
+## Other Documents and examples:
 
 [React/JSX/JNPM Example](https://github.com/RuedigerMoeller/InstrinsicReactJSX)
 
