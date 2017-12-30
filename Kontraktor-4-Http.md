@@ -124,11 +124,12 @@ hmrcl.connect(addr, "WS").then((conn, err) => {
     });
   });
 ```
+
 ## ES6 Proxies
 
-The kontraktor-client optionally makes use of es6 proxies in order to enable seamless invocation of methods on a remote actor reference.
+kontraktor-client optionally makes use of es6 proxies in order to enable seamless invocation of methods on a remote actor reference.
 
-This is turned on by default, however I recommend to turn this off (browser compatibility).
+This is turned on by default (my bad), however I recommend to turn this off (browser compatibility).
 
 ```javascript
 const kclient = new KClient().useProxies(false);
@@ -142,56 +143,52 @@ If this is turned **on** one can call methods on remote actor references directl
 >**Remote methods returning nothing (no return value, void) need to be called prepending a '$'**, else an empty
 promise mapping will be created which might never get cleaned up (as no response is sent by remote party.
 
-### Connecting a Java Service from JavaScript
-
-First, the **Java 'service'** we will be talking to:
-(exposed via Http Long-Poll Publisher, see below for websocket example)
-```java
-public class Greeter extends Actor<Greeter> {
-
-    public IPromise<String> greet(String name, long duration ) {
-        Promise res = new Promise();
-        delayed(duration,() -> res.resolve("Hello "+name));
-        return res;
-    }
-
-    public static void main(String[] args) {
-        new HttpPublisher(AsActor(Greeter.class),"localhost", "/test", 8888)
-            .serType(SerializerType.JsonNoRef)
-            .publish( x -> System.out.println("DISCONNECTED:"+x));
-    }
-
-}
-```
-
-The **Javascript Client** (note: browser example would look similar but use different import mechanics dependent on using babel, Http4k or whatever)
-```javascript
-const kontraktorClient = require("kontraktor-client");
-const kclient = new kontraktorClient.KClient();
-
-kclient.connect("http://localhost:8888/test").then( (remote,e) => {
-
-  remote.greet('Kontraktor',1000).then( (r, e) =>
-    console.log("received: '"+r+"'")
-  );
-
-});
-```
-
 ## Encoding and decoding Java / JavaScript objects
 
-As kontraktor uses fast-serialization to transform java objects to json, resulting json
-objects might look somewhat 'awkward', however there is API to hook into decoding and apply 
-transformation to incoming json messages as well as API to generate valid json structures to 
-communicate with a java implemented service.
+### Stick to simple things ..
+
+1. use built in argument mapping of String, int, double, String[], int[], double[]
+
+```java
+public void typeTest( int i, String s, double d, int intarr[], String strarr[], double darr[] )
+```
+
+```javascript
+server.tell("typeTest", 1, "string", 4, [1,2,3], ["asd","ert"], [ "double", 1,2,3.23] );
+```
+**Note:** the double array needs marked explicitely in the first entry, else an int array will be assumed.
+
+2. Use `Unknown` on java side to receive arbitrary json structures
+
+```java
+public void typeTest1(Unknown unk)
+```
+
+```javascript
+server.tell("typeTest1", {
+  some: [1, "string", 4, [1,2,3], ["asd","ert"], [ "double", 1,2,3.23]], 
+  stuff: 1, 
+  and: { nested: 'Object'} 
+});
+```
+Inspect the 'Unknown' instance in your java debugger and check the API to obtain the values.
+
+**Caveat**: for numbers, the corresponding java type is narrowed to minimum. E.g. json '1' will be represented as Byte. When accessing numbers untyped always cast like `((Number)unknown.get("num")).intValue()`.
+
+
+
+
+
 
 typically java objects received from a kontraktor-java service have the json form
+
 ```json
 {
   "typ": "x.y.javaclass",
   "obj": { "field": "value", .. }
 }
 ```
+
 usually this can be processed easily (Tip: Stick to simple types, Map, List, Arrays, String). However it can be somewhat tricky
 to create valid java-json objects when calling service-methods from a javascript client.
 
