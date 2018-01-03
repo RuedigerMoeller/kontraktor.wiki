@@ -35,6 +35,24 @@ E.g. an API published under "/api" the request
 
 will result in the method name `getBooks(..)`.
 
+#### Default handlers
+
+if no matching method has been found, an attempt is made to look for a plain 'get' / 'post' .. method named like the http method of the incoming request.
+
+E.g.:
+```java
+    public IPromise get(String[] path, @RequestPath String rpath ) {
+        Log.Info(this,"GET "+rpath);
+        return resolve(404);
+    }
+
+    public IPromise post(String[] path, @RequestPath String rpath, byte[] data ) {
+        Log.Info(this,"POST "+rpath);
+        return resolve(404);
+    }
+
+```
+
 #### Path parameters
 
 Once the method name is determined, kontraktor tries to map arguments of the matching
@@ -56,6 +74,10 @@ The request header is injected into parameters of type `HeaderMap` (if present).
 
 All query parameters are injected into parameters of type `Map<String,Deque<String>>` (if present).
 Additionally its possible to parse single query params using the `@FromQuery` annotation.
+
+**request path** (>=version 4.20.1)
+
+Gets injected into arguments of type `String[]` or annotated with "@RequestPath"
 
 E.g.:
 ```java
