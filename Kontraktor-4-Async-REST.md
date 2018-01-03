@@ -1,4 +1,4 @@
-# Asynchronous REST services with kontraktor
+# Actor-based REST services with kontraktor
 
 ## Why async
 
