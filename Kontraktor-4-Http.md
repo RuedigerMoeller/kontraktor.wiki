@@ -2,8 +2,8 @@
 
 This document focusses on building WebApp's based on kontraktor-http, for microservice related use cases, kontraktor-http just adds 2 new connectors in order to remote actors via http-long-poll and websockets. In addition it provides some annotations to implement REST services using the actor model (see examples).
 
-A Web Server is seen by kontraktor as an Actor which is remoted via Http or WebSocket and json-encoding.
-By connecting, the client obtains a remote-reference to the main Server Actor. It might then call methods (=send Messages) on this remote reference. Its even possible to create "sub-actors" (e.g. subservices / session) and hand out references to those to the remote client.
+An SPA backing Web Server is seen by kontraktor as an Actor which is remoted via Http or WebSocket and json-encoding.
+By connecting, the (JS) client obtains a remote-reference to the main Server Actor. It might then call methods (=send Messages) on this remote reference. Its even possible to create "sub-actors" (e.g. subservices / session) and hand out references to those to the remote client (e.g. to hold per-client serverside state or credentials handling).
 
 The Web Server (Http4k) enforces a pure Single Page Application model: It provides transpilation / bundling of a html client, and expects the client app to talk to the backend using the API provided by the remoted actors on server side. There is no server side html rendering at all. 
 
