@@ -143,6 +143,12 @@ The following limits apply to kontraktor-http's hot reloading
 * adding / removing imports or classes will most probably fail and require a full browser refresh
 * need to use 'debugger;' statement to set breakpoints
 * a module is re-executed on hot reload. If you do initial stuff (set-up network connections, init your store) in a module's init code, ensure this kind of stuff is not re-executed on hot-reload by testing `if ( typeof _kHMR === 'undefined') { // code here is executed once, not on module-hot-reload}`.
+* a new import statement does not require a full refresh if it has been loaded in your app before (So adding a function to a loaded module and importing it from another module works, creating a completely new .jsx file requries a full refresh).
+* use React 16's ErrorBoundaries in order to avoid "blank screen" in case you 'hot-reload' an error destroying your component tree (React 16 only). Simply add 
+```componentDidCatch(error, info) {
+    console.log(error, info);
+  }
+``` to your major container components.
 
 In order to enable hot-reload:
 * enable it on the transpiler `.hmr(DEVMODE)`
