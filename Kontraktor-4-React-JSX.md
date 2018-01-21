@@ -140,7 +140,6 @@ In devmode, kontraktor supports a blazing fast live editing feature for react ap
 The following limits apply to kontraktor-http's hot reloading
 * only top level definitions can be live reloaded (classes, functions, objects)
 * top level object structures are overwritten, if you want to keep module-local application state, mark objects/functions by setting **`statefulObject._kNoHMR=true'**.
-* adding / removing imports or classes will most probably fail and require a full browser refresh
 * need to use 'debugger;' statement to set breakpoints
 * a module is re-executed on hot reload. If you do initial stuff (set-up network connections, init your store) in a module's init code, ensure this kind of stuff is not re-executed on hot-reload by testing `if ( typeof _kHMR === 'undefined') { // code here is executed once, not on module-hot-reload}`.
 * a new import statement does not require a full refresh if it has been loaded in your app before (So adding a function to a loaded module and importing it from another module works, creating a completely new .jsx file requries a full refresh).
