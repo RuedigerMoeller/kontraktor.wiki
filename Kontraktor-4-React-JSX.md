@@ -159,10 +159,9 @@ if ( typeof _kHMR === 'undefined' ) { // only load once, not when doing hot relo
 * set global `window._kreactapprender` to the result of `ReactDOM.render` (see above).
 * add `import {KClient} from 'kontraktor-client` statement to your index.jsx
 
-### Currying fails
+### Currying fails in Hot Reload Mode
 
-Unfortunately currently function scope is lost upon patching.
-so
+Unfortunately currently function scope is lost upon patching, with the following
 ```javascript
 function createTextEditor(width) {
   return (value,rowcfg,rowdata,props) => {
@@ -172,7 +171,7 @@ function createTextEditor(width) {
 
 export const editText = createTextEditor(400);
 ```
-You'll get an 'width is undefined' error. To workaround this, add
+you'll get an 'width is undefined' error. To workaround this, add
 ```javascript
 createTextEditor._kNoHMR = true;
 editText._kNoHMR = true;
