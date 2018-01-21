@@ -159,6 +159,26 @@ if ( typeof _kHMR === 'undefined' ) { // only load once, not when doing hot relo
 * set global `window._kreactapprender` to the result of `ReactDOM.render` (see above).
 * add `import {KClient} from 'kontraktor-client` statement to your index.jsx
 
+### Currying fails
+
+Unfortunately currently function scope is lost upon patching.
+so
+```javascript
+function createTextEditor(width) {
+  return (value,rowcfg,rowdata,props) => {
+    return <Form><TextArea style={{width: width}} value={value}/></Form>;
+  }
+}
+
+export const editText = createTextEditor(400);
+```
+You'll get an 'width is undefined' error. To workaround this, add
+```javascript
+createTextEditor._kNoHMR = true;
+editText._kNoHMR = true;
+```
+This way the code will execute without error, however live editing won't work on those functions.
+
 ## Configuring Http4k
 
 The following builder example configures:
