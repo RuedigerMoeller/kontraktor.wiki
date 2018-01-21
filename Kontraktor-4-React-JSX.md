@@ -77,6 +77,51 @@ JNPMConfig {
   transformFunction: "React.createElement"
 }
 ```
+## Hot Reloading / Live Editing
+
+In devmode, kontraktor supports a blazing fast live editing feature for react apps. A downside of this is, that breakpoints done from browser's debug tools won't work anymore. Use the `debugger;` statement (via live reloading) to workaround this (AKA: write 'debugger;' where your want to debug, then save for live-reload).
+
+The following limits apply to kontraktor-http's hot reloading
+* only top level definitions can be live reloaded (classes, functions, objects)
+* top level object structures are overwritten, if you want to keep module-local application state, mark objects/functions by setting **`statefulObject._kNoHMR=true'**.
+* need to use 'debugger;' statement to set breakpoints
+* a module is re-executed on hot reload. If you do initial stuff (set-up network connections, init your store) in a module's init code, ensure this kind of stuff is not re-executed on hot-reload by testing `if ( typeof _kHMR === 'undefined') { // code here is executed once, not on module-hot-reload}`.
+* a new import statement does not require a full refresh if it has been loaded in your app before (So adding a function to a loaded module and importing it from another module works, creating a completely new .jsx file requries a full refresh).
+* use React 16's ErrorBoundaries in order to avoid "blank screen" in case you 'hot-reload' an error destroying your component tree (React 16 only). Simply add `componentDidCatch(error, info) {console.log(error, info);}` to your major container components.
+
+In order to enable hot-reload:
+* enable it on the transpiler `.hmr(DEVMODE)`
+* publish kontraktors devmode only filewatcher with `.hmrServer(DEVMODE)`
+* **Important:** In order to avoid losing state by redefining your main app with each reload, put your root render statement in a hot-reload detection condition like:
+```jsx
+if ( typeof _kHMR === 'undefined' ) { // only load once, not when doing hot reloading
+  global.app = <App/>;
+  // required for hot reloading
+  window._kreactapprender = ReactDOM.render(global.app,document.getElementById("root"));
+}
+```
+* set global `window._kreactapprender` to the result of `ReactDOM.render` (see above).
+* add `import {KClient} from 'kontraktor-client` statement to your index.jsx
+
+### Currying fails in Hot Reload Mode
+
+Unfortunately currently function scope is lost upon patching, with the following
+```javascript
+function createTextEditor(width) {
+  return (value,rowcfg,rowdata,props) => {
+    return <Form><TextArea style={{width: width}} value={value}/></Form>;
+  }
+}
+
+export const editText = createTextEditor(400);
+```
+you'll get an 'width is undefined' error. To workaround this, add
+```javascript
+createTextEditor._kNoHMR = true;
+editText._kNoHMR = true;
+```
+This way the code will execute without error, however live editing won't work on those functions.
+
 
 ## Limits of ES6 Import emulation
 
@@ -132,51 +177,6 @@ If a prebuilt bundle is present, kontraktor-http will deliver this one instead o
 
 Add `.jsPostProcessors(new ClojureJSPostProcessor()) // uses google clojure transpiler to ES5 (PRODMODE only)` to resourcepath builder.
 By default kontraktor-http will just bundle and minify, so relies on ES6 support of browser then (fine with newer chrome/firefox/safari/edge).
-
-## Hot Reloading / Live Editing
-
-In devmode, kontraktor supports a blazing fast live editing feature for react apps. A downside of this is, that breakpoints done from browser's debug tools won't work anymore. Use the `debugger;` statement (via live reloading) to workaround this (AKA: write 'debugger;' where your want to debug, then save for live-reload).
-
-The following limits apply to kontraktor-http's hot reloading
-* only top level definitions can be live reloaded (classes, functions, objects)
-* top level object structures are overwritten, if you want to keep module-local application state, mark objects/functions by setting **`statefulObject._kNoHMR=true'**.
-* need to use 'debugger;' statement to set breakpoints
-* a module is re-executed on hot reload. If you do initial stuff (set-up network connections, init your store) in a module's init code, ensure this kind of stuff is not re-executed on hot-reload by testing `if ( typeof _kHMR === 'undefined') { // code here is executed once, not on module-hot-reload}`.
-* a new import statement does not require a full refresh if it has been loaded in your app before (So adding a function to a loaded module and importing it from another module works, creating a completely new .jsx file requries a full refresh).
-* use React 16's ErrorBoundaries in order to avoid "blank screen" in case you 'hot-reload' an error destroying your component tree (React 16 only). Simply add `componentDidCatch(error, info) {console.log(error, info);}` to your major container components.
-
-In order to enable hot-reload:
-* enable it on the transpiler `.hmr(DEVMODE)`
-* publish kontraktors devmode only filewatcher with `.hmrServer(DEVMODE)`
-* **Important:** In order to avoid losing state by redefining your main app with each reload, put your root render statement in a hot-reload detection condition like:
-```jsx
-if ( typeof _kHMR === 'undefined' ) { // only load once, not when doing hot reloading
-  global.app = <App/>;
-  // required for hot reloading
-  window._kreactapprender = ReactDOM.render(global.app,document.getElementById("root"));
-}
-```
-* set global `window._kreactapprender` to the result of `ReactDOM.render` (see above).
-* add `import {KClient} from 'kontraktor-client` statement to your index.jsx
-
-### Currying fails in Hot Reload Mode
-
-Unfortunately currently function scope is lost upon patching, with the following
-```javascript
-function createTextEditor(width) {
-  return (value,rowcfg,rowdata,props) => {
-    return <Form><TextArea style={{width: width}} value={value}/></Form>;
-  }
-}
-
-export const editText = createTextEditor(400);
-```
-you'll get an 'width is undefined' error. To workaround this, add
-```javascript
-createTextEditor._kNoHMR = true;
-editText._kNoHMR = true;
-```
-This way the code will execute without error, however live editing won't work on those functions.
 
 ## Configuring Http4k
 
