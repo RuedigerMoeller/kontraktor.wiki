@@ -104,7 +104,7 @@ if ( typeof _kHMR === 'undefined' ) { // only load once, not when doing hot relo
 * set global `window._kreactapprender` to the result of `ReactDOM.render` (see above).
 * add `import {KClient} from 'kontraktor-client` statement to your index.jsx
 
-### Currying fails in Hot Reload Mode
+### Currying ('HOCs') fails in Hot Reload Mode
 
 Unfortunately currently function scope is lost upon patching, with the following
 ```javascript
