@@ -149,7 +149,7 @@ public class MyActor<T extends MyActor> extends Actor<T> {
 **2. Run your actor**
 
 ```java
-MyActor act = Actors.AsActor(act); // act == act.self() - a proxy
+MyActor act = Actors.AsActor(MyActor.class); // act == act.self() - a proxy
 act.init();
 ```
 
