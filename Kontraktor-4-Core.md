@@ -175,7 +175,7 @@ There are more "connectors" in addition to TCP available in the kontraktor-http 
 **5. connect it from another machine/process**
 
 ```java
-ConnectableActor con = TCPConnectable(MyActor.class,"localhost",4001);
+ConnectableActor con = new TCPConnectable(MyActor.class,"localhost",4001);
 MyActor act = (MyActor) con.connect( disconnectCallback );
 ```
 
